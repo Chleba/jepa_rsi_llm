@@ -79,7 +79,7 @@ ls -lh "$EXPORT_DIR" "$EXPORT_DIR/results"
 if [[ -n "$UPLOAD_REPO" ]]; then
     echo ""
     echo "[hf-release] Creating/uploading to Hugging Face Hub repo: $UPLOAD_REPO"
-    "$HF_BIN" repo create "$UPLOAD_REPO" --repo-type model --exist-ok
-    "$HF_BIN" upload "$UPLOAD_REPO" "$EXPORT_DIR" . --repo-type model --commit-message "Upload Qwen4-35B-A3B JEPA-RSI v2 LoRA + Contrastive Tangent Reranker"
+    "$HF_BIN" repos create "$UPLOAD_REPO" --type model --exist-ok
+    "$HF_BIN" upload "$UPLOAD_REPO" "$EXPORT_DIR" . --type model --commit-message "Upload breadwen4-35b-a3b JEPA-RSI LoRA + Contrastive Tangent Reranker"
     echo "[hf-release] Upload complete: https://huggingface.co/$UPLOAD_REPO"
 fi

@@ -2,7 +2,7 @@
 checkpoints/
 data/
 logs/
-hf_export/
+hf_export*/
 models/
 
 # Python / editor caches

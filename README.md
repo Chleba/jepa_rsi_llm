@@ -83,8 +83,12 @@ jepa_rsi/
 ├── README.md                 # This overview
 ├── AGENTS.md                 # Agent/developer session handoff & local paths
 ├── REPORT.md                 # Full step-by-step engineering log, bugs, ablations & Basalt merge analysis
-├── ROADMAP.md                # Next-steps roadmap (Basalt merge, LCB/AIME distillation, Rust/TS/SQL/Bash/Czech)
+├── ROADMAP.md                # Tier 0–3 + v4 roadmap
+├── requirements.txt          # Portable Python dependencies (after CUDA PyTorch)
 ├── LICENSE                   # Apache 2.0
+├── scripts/
+│   ├── setup_env.sh          # One-command fresh-machine venv + FLA + native causal-conv1d bootstrap
+│   └── run_v3_pipeline.sh    # Portable end-to-end v3 train, calibrate, eval, merge & HF upload pipeline
 ├── jepa_rsi/                 # Core Python package + runnable bash pipelines
 │   ├── qwen4_loader.py       # Streaming W4A16 Triton loader + CPU FP8 PLE + QSA LoRA + Qwen4 ChatML/<think>
 │   ├── qwen4_block_jepa.py   # BlockLatentDeltaPredictor (v1), ContrastiveBlockTangentPredictor (v2/v3), losses
@@ -170,19 +174,26 @@ print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
 
 ---
 
-## 6. Honest Limitations, Tier 1 (v3) & Future v4 (`INTACT-JEPA`) Research Direction
+## 6. Honest Limitations, Completed Tier 1 (`v3`) & Active `v4` (`INTACT-JEPA`) Direction
 
-- **Eval regime & anti-benchmaxing:** Confirmed v2 numbers use `reasoning_effort="low"` and `max_new_tokens=640` on held-out splits of the same coding/math families used in training. To distinguish **genuine general reasoning** from in-distribution adaptation, we added:
-  1. A **170-task strictly held-out, non-coding General Intelligence Eval Suite** (`jepa_rsi/prepare_general_eval.py`: **GPQA-Diamond** `n=40`, **MMLU-Pro** `n=70` across 14 disciplines, **BBH Logic** `n=60` — never used for training).
-  2. A **Cross-Domain JEPA Generalization Probe** (`jepa_rsi/probe_jepa_generalization.py`) testing zero-shot `Code ↔ Math` AUROC, layer-depth separability (`b=0..9`), early `<think>` prefix divergence (`25%..100%`), and cross-domain subspace alignment.
-- **Tier 1 (v3 — in progress, see [runbooks/tier1_algorithms_math_plan.md](runbooks/tier1_algorithms_math_plan.md)):**
-  - `fla 0.6.1` + native `sm_120` `causal_conv1d 1.7.0` installed; non-destructive `merge_safetensors.py` and bit-exact `merge_to_basalt.py` built & dry-run verified.
-  - High-effort verified distillation (`260 tok/s` via Basalt) expanded hard-task SFT from `20 → 619` verified rows (`75/102` LiveCodeBench v6, `49/56` AIME 24/25, `193/209` MATH-500 L4–5), with `sympy` algebraic equivalence, dual-effort (`low`/`high`) training, and 5-fold CV calibrated reranking.
-- **Future v4 — Beyond Domain Adapters via [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056)):**
-  While our v2/v3 `ContrastiveBlockTangentPredictor` drew from [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)'s decoupled locus + odd-symmetric fiber over **layer depth (`z_b → z_{b+1}`)**, auditing the original author's [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) repo (Junhan Sun, Hao Zhao, Guofeng Zhang) motivates a deeper v4 architecture for general problem-solving representations (full comparison & research log in [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md)):
-  1. **Temporal Reasoning-Step & Self-Repair JEPA (`z_t → z_{t+1}` & `z_t → sg(z_solved)`):** Shift from layer depth to **problem-solving state transitions** (subproblem decomposition steps and `(failed_attempt + sandbox_error) → verified_fixed_attempt` self-repair turns) using INTACT's exact **isomorphic 4-slot grammar** `[z_t, m_t, z_t * m_t, A(a_{t-1})]` shared across both `m_local = z_{t+1} - z_t` and `m_goal = sg(z_solved) - z_t` — with **no pointwise `‖m_goal − m_local‖₂` penalty** (INTACT's *Conditional Action Quotient* for cross-domain invariance).
-  2. **Characteristic-Function `SIGReg` (+ optional `SADL`):** Upgrade our 4-moment `sigreg_loss` to INTACT's exact Epps-Pulley characteristic-function `SIGReg` (17 knots × 1,024 projections) for stronger collapse prevention.
-  3. **Guarded-A Test-Time Pruning & Steering:** Use the intent/prefix operator to abort failing trajectories early and verify locally instead of spending full compute on blind Best-of-N rollouts (keeping total adapter + head bundle compact at `~40–95 MB`, with `0%` extra latency once LoRA is merged).
+### Honest Current Limitations (Post-v3)
+- **Raw `low`-effort MBPP+ `pass@1` trade-off (`v2` vs. `v3`):** On the 24-task `low`-effort slice, `v3 Cycle 4` hit a new `pass@4` record (**`79.17%`** vs. v2 `75.00%`, HumanEval+ `91.7%` vs. v2 `87.5%`, MBPP+ `pass@4 = 92.3%` vs. `84.6%`), matched `bo4@1 = 75.00%`, and jumped **`+10%` on GPQA-Diamond / `+5%` on MMLU-Pro / `+5.6%` on high-effort LiveCodeBench v6** — *however*, raw `low`-effort MBPP+ `pass@1` dipped from v2's `73.1%` to `61.5%` because a single rank-16 10-layer QSA LoRA split capacity across `low` coding and `high` Olympiad math.
+- **AIME 2025 token ceiling at `2048`:** Both Base and `v3 Cycle 4` scored `0/4` on unseen AIME 2025 at `max_new_tokens=2048` because AIME derivations average `2,000–4,500` tokens (our Basalt distillation solved **`49/56 = 87.5%`** of AIME 24/25 train at `6,144` tokens). Evaluating AIME properly requires `4096–6144` tokens (fast via merged Basalt at `260 tok/s`).
+- **PyTorch GRPO rollout bottleneck:** PyTorch single-token decode is `~13.5 tok/s` (bounded by the 40-layer × 8-expert Python loop in `PackedW4A16Experts`), so 4 dual-effort GRPO cycles take `~2.7 hours` vs. `< 20 min` once wired to Basalt (`260 tok/s`).
+- **Block-9 verifier & single-turn JEPA ceiling (proven by Experiment 1):** Our cross-domain probe ([docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md)) proved that:
+  1. **Block 5 (Layer 23)** outperforms Block 9 (Layer 39) by **`+0.127` Math AUROC** (`0.797` vs. `0.670`) and exhibits a **>20σ cross-domain `(pass − fail)` alignment (`cos = +0.448`)** between Code and Math.
+  2. Single-turn layer-depth tangent scoring (`z_b → z_{b+1}`) adds `0` out-of-fold lift over raw verifier logits at Block 9 (`5/5` CV folds set `w_tan = 0.0`), though it **outperforms the static verifier at 25% `<think>` prefix** (`0.692` vs. `0.657`) and transfers zero-shot `Math → Code` at `0.732` AUROC.
+
+### Completed Tier 1 (`v3` — `breadwen4-35b-a3b`)
+- Installed `fla 0.6.1` + native Blackwell `sm_120` `causal_conv1d 1.7.0` (`3.20s` full `S=512` train step); built non-destructive [merge_safetensors.py](jepa_rsi/merge_safetensors.py) and bit-exact [merge_to_basalt.py](jepa_rsi/merge_to_basalt.py).
+- Collected **619 high-effort verified traces** via Basalt (`260 tok/s`): `75/102` LiveCodeBench v6, `49/56` AIME 24/25, `193/209` MATH-500 L4–5 → **1,047 100%-sandbox-verified dual-effort SFT rows** (`sympy` symbolic verifier + Python sandbox).
+- Confirmed **anti-benchmaxing generalization** on our 60-task strictly held-out non-coding suite (`75.0% → 78.3%`, **GPQA-Diamond `+10%`**, **MMLU-Pro `+5%`**, **`0.8609` zero-shot verifier AUROC**).
+
+### Active `v4` Prototype — Mid-Layer + [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056))
+Guided directly by Experiment 1 and our audit of the original author's [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) repo (full blueprint in [runbooks/v4_intact_jepa_prototype_plan.md](runbooks/v4_intact_jepa_prototype_plan.md)):
+1. **Mid-Layer Invariant Verifier (`Blocks 4–6`, Layers `19, 23, 27`) + Cross-Domain Shift Invariance + Epps-Pulley `SIGReg`:** Moves latent pooling out of Layer 39's token-syntax space into the `+0.448` cross-domain reasoning peak.
+2. **INTACT 4-Slot Temporal Reasoning-Step & Self-Repair Operator:** Shifts JEPA from layer depth to multi-step decomposition and `(failed_attempt + sandbox_error) → verified_fixed_attempt` repair transitions using `[z_t, m_t, z_t * m_t, A(a_{t-1})]` across `m_local = z_{t+1} - z_t` and `m_goal = sg(z_solved) - z_t` (no pointwise `‖m_goal − m_local‖₂` penalty; INTACT's *Conditional Action Quotient*).
+3. **Guarded-A Early-Prefix Pruning:** Prune doomed trajectories at `35%–50%` of `<think>` instead of spending full tokens on blind Best-of-4 rollouts.
 
 ## License & Acknowledgements
 

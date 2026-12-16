@@ -192,3 +192,19 @@ Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
 - **v3 Cycle 4:** `pass@1 = 60.42%` (`+12.5%` vs Base `47.92%`, slightly under v2's `65.62%` on MBPP+ `low` raw `pass@1`), **`latent_bo4@1 = 75.00%`** (matches v2's best, `ver AUROC 0.8902`, `tan AUROC 0.8730`), and **new record `pass@4 = 79.17%`** (`+20.8%` vs Base `58.33%`, `+4.2%` vs v2 `75.00%`; HumanEval+ `91.7% p@1 / 100% p@4`, MBPP+ `92.3% p@4`).
 
 > **Bottom-Line Anti-Benchmaxing Verdict:** v3 is **not** benchmaxing — it genuinely improved PhD-level science (`GPQA-Diamond +10%`), 14-discipline reasoning (`MMLU-Pro +5%`), and contest coding (`LiveCodeBench v6 +5.6%` at `high` effort), while its detached Latent Verifier generalized **zero-shot at `0.8609` AUROC** to completely unseen non-coding, non-math domains! Next up: **v4 Prototype** ([runbooks/v4_intact_jepa_prototype_plan.md](../runbooks/v4_intact_jepa_prototype_plan.md)) with mid-layer `Blocks 4–6` pooling + `INTACT-JEPA` temporal step/self-repair operator.
+
+### Experiment 2 — v4 Gate 4A: `MidLayerInvariantVerifier(Blocks 4,5,6)` + `EppsPulleySIGReg` + Cross-Domain Shift Invariance (2026-12-16)
+- **Script:** [jepa_rsi/test_v4_midlayer_probe.py](../jepa_rsi/test_v4_midlayer_probe.py) + [jepa_rsi/intact_reasoning_jepa.py](../jepa_rsi/intact_reasoning_jepa.py)
+- **Artifact:** [results/v4_gate4a_midlayer.json](../results/v4_gate4a_midlayer.json)
+- **Unit Checks:** `EppsPulleySIGReg` (`isotropic_randn = 0.585` vs. `rank1_collapsed = 86.06` — `147×` separation); `IntactReasoningOperator` 4-slot forward/backward + strict `sg(z)` verified.
+
+| Training Regime (Identical Zero-Leakage Splits) | Code Test (`v3 Blk9 → v4 Mid`) | Math Test (`v3 Blk9 → v4 Mid`) | All Test (`v3 Blk9 → v4 Mid`) |
+| :--- | :---: | :---: | :---: |
+| **`train_code_only`** | `0.8223 →` **`0.8595`** (`+3.7%`) | `0.5503 → 0.5479` *(0-shot)* | `0.6949 →` **`0.7057`** |
+| **`train_math_only`** | `0.5214 →` **`0.6482`** (**`+12.7%`** *0-shot!*) | `0.7243 →` **`0.7925`** (`+6.8%`) | `0.6404 →` **`0.7295`** (`+8.9%`) |
+| **`train_joint`** | `0.8118 →` **`0.8436`** (`+3.2%`) | `0.7312 →` **`0.7925`** (`+6.1%`) | `0.7623 →` **`0.8220`** (**`+6.0%`**) |
+
+- **Early `<think>` Prefix AUROC (`train_joint`, All Test):**
+  - v3 Block-9 (L39): `25%: 0.6485` | `50%: 0.7051` | `75%: 0.7420` | `100%: 0.7623`
+  - **v4 Mid-Layer (L19,23,27):** **`25%: 0.7064`** (`+5.8%`) | **`50%: 0.7648`** *(already beats v3 at 100%!)* | **`75%: 0.8035`** | **`100%: 0.8220`**
+  - Learned layer weights peaked on Block 5 (`[0.322, 0.346, 0.332]`). **GATE 4A PASSED.**
