@@ -118,13 +118,15 @@ b = json.loads(base_p.read_text())
 c = json.loads(cand_p.read_text())
 
 def score_by_src(d):
-    agg = {}
-    for t in d.get("tasks", []):
-        src = t.get("source", "all")
-        agg.setdefault(src, []).append(float(t.get("pass_at_1", 0.0)))
-    out = {k: sum(v) / max(1, len(v)) for k, v in agg.items()}
-    all_v = [float(t.get("pass_at_1", 0.0)) for t in d.get("tasks", [])]
-    out["ALL"] = sum(all_v) / max(1, len(all_v))
+    s = d.get("summary", {})
+    out = {}
+    if "pass@1" in s:
+        out["ALL"] = float(s["pass@1"])
+    for k, v in (s.get("by_source") or {}).items():
+        if isinstance(v, dict) and "pass@1" in v:
+            out[k] = float(v["pass@1"])
+    if not out:
+        raise ValueError("Could not parse summary.pass@1 / summary.by_source from eval JSON")
     return out
 
 bs, cs = score_by_src(b), score_by_src(c)
