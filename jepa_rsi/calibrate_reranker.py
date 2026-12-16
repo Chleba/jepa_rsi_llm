@@ -280,7 +280,7 @@ def score_traces_with_checkpoint(
         if idx % 100 == 0 or idx == len(traces):
             print(f"[calibrate] Scored {idx}/{len(traces)} traces ({len(groups)} tasks)", flush=True)
 
-    controller.remove()
+    controller.detach()
     return dict(groups)
 
 
