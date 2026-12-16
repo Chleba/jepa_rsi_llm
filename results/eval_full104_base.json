@@ -1,0 +1,955 @@
+{
+  "summary": {
+    "cycle_dir": "base",
+    "num_tasks": 104,
+    "n_samples": 4,
+    "pass@1": 0.5361,
+    "latent_bo4@1_verifier": 0.5192,
+    "latent_bo4@1_dual": 0.5192,
+    "pass@4": 0.6731,
+    "verifier_auroc": 0.5051,
+    "tangent_margin_auroc": null,
+    "mean_sigreg": 2.1246,
+    "mean_eff_rank_z9": 69.42,
+    "gate_l2": 0.0,
+    "elapsed_s": 7495.2
+  },
+  "records": [
+    {
+      "task_id": "mbpp/Mbpp/592",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/234",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/793",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc393_d",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/13",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/5",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc399_d",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/261",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc389_f",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/753",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/79",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/244",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/644",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/124",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/798",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/30",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/293",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc398_g",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/281",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc394_a",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/56",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/420",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/777",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/78",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "aime25/14",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "aime25/19",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/15",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/6",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/155",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/145",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/36",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/800",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/586",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/152",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/167",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/57",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/53",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/433",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/131",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc396_b",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc388_c",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/797",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/726",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/22",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc399_c",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/292",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/801",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/44",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/3737",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "aime25/10",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/390",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/579",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc394_f",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/3723",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/436",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/2",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/631",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/101",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/270",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/12",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc400_d",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/456",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc389_g",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/720",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/722",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/763",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/253",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/437",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/8",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc389_a",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/120",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/12",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/620",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/93",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/107",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/42",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/161",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/3",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/170",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc387_f",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/226",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/282",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/139",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/641",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/64",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/428",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/3786",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/743",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/160",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "aime25/26",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/67",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "lcb/abc389_b",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/735",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/69",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/643",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/741",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/728",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/86",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc390_a",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/585",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/751",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/799",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/594",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/4",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+Tasks evaluated : 104 (n_samples=4, total=416 rollouts each)
+BASE   : pass@1= 53.61% | pass@4= 67.31% | time=7495s
+V2_C4  : pass@1= 65.87% | bo4_ver= 72.12% | bo4_dual= 70.19% | pass@4= 77.88% | time=6212s
+DELTA  : pass@1=+12.26% | bo4_dual_vs_base_p1=+16.58% | pass@4=+10.57%
+RERANK : verifier_auroc=0.8567 | tangent_margin_auroc=0.77 | eff_rank_z9=53.54 | sigreg=2.2032
+
+=== PER-BENCHMARK BREAKDOWN ===
+  aime25     (n= 4) | pass@1:   0.0% ->   0.0% ( +0.0%) | bo4_dual:   0.0% | pass@4:   0.0% ->   0.0% ( +0.0%)
+  humaneval  (n=25) | pass@1:  86.0% ->  90.0% ( +4.0%) | bo4_dual: 100.0% | pass@4:  92.0% -> 100.0% ( +8.0%)
+  lcb        (n=18) | pass@1:  45.8% ->  40.3% ( -5.6%) | bo4_dual:  44.4% | pass@4:  50.0% ->  50.0% ( +0.0%)
+  mbpp       (n=57) | pass@1:  45.6% ->  68.0% (+22.4%) | bo4_dual:  70.2% | pass@4:  66.7% ->  82.5% (+15.8%)
+
+=== PAIRED TASK SIGNIFICANCE (104 tasks) ===
+  Pass-count delta : improved=34, regressed=13, tied=57 (two-sided sign-test p=0.003088)
+  pass@4 flips     : newly_solved=13, lost=2 (two-sided McNemar exact p=0.007385)

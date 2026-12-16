@@ -1,0 +1,12 @@
+{"step": 10, "ce_loss": 1.1656, "kl": 0.16019, "grad_norm": 0.803, "lr": 2.95e-05, "vram_gib": 25.35, "elapsed_s": 215.0}
+{"step": 20, "ce_loss": 1.2983, "kl": 0.94651, "grad_norm": 1.352, "lr": 2.82e-05, "vram_gib": 25.42, "elapsed_s": 419.0}
+{"step": 30, "ce_loss": 1.0675, "kl": 0.20918, "grad_norm": 1.102, "lr": 2.6e-05, "vram_gib": 25.55, "elapsed_s": 627.2}
+{"step": 40, "ce_loss": 0.8858, "kl": 0.38383, "grad_norm": 1.81, "lr": 2.33e-05, "vram_gib": 25.55, "elapsed_s": 837.1}
+{"step": 50, "ce_loss": 0.8227, "kl": 0.33118, "grad_norm": 0.814, "lr": 2e-05, "vram_gib": 25.55, "elapsed_s": 1046.7}
+{"step": 60, "ce_loss": 0.8092, "kl": 0.41848, "grad_norm": 2.362, "lr": 1.65e-05, "vram_gib": 25.55, "elapsed_s": 1246.8}
+{"step": 70, "ce_loss": 0.6101, "kl": 0.32069, "grad_norm": 1.02, "lr": 1.3e-05, "vram_gib": 25.55, "elapsed_s": 1453.7}
+{"step": 80, "ce_loss": 0.8237, "kl": 0.51689, "grad_norm": 1.569, "lr": 9.8e-06, "vram_gib": 25.55, "elapsed_s": 1658.1}
+{"step": 90, "ce_loss": 0.66, "kl": 0.42708, "grad_norm": 2.268, "lr": 7e-06, "vram_gib": 25.55, "elapsed_s": 1866.1}
+{"step": 100, "ce_loss": 0.6698, "kl": 0.53676, "grad_norm": 1.534, "lr": 4.8e-06, "vram_gib": 25.55, "elapsed_s": 2069.1}
+{"step": 110, "ce_loss": 0.6224, "kl": 0.46697, "grad_norm": 2.625, "lr": 3.5e-06, "vram_gib": 25.55, "elapsed_s": 2272.8}
+{"step": 120, "ce_loss": 0.5958, "kl": 0.50962, "grad_norm": 1.333, "lr": 3e-06, "vram_gib": 25.86, "elapsed_s": 2482.6}

@@ -1,0 +1,207 @@
+{
+  "humaneval/HumanEval/147": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "humaneval/HumanEval/159": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/264": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "aime25/28": {
+    "attempts": 2,
+    "passes": 0,
+    "retired": false
+  },
+  "lcb/abc388_d": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "aime25/18": {
+    "attempts": 2,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc399_e": {
+    "attempts": 2,
+    "passes": 0,
+    "retired": false
+  },
+  "aime25/6": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "mbpp/Mbpp/637": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "humaneval/HumanEval/23": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc398_b": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/3": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "aime25/22": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "humaneval/HumanEval/65": {
+    "attempts": 2,
+    "passes": 2,
+    "retired": false
+  },
+  "mbpp/Mbpp/128": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "humaneval/HumanEval/28": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc397_c": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/arc195_a": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/131": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "humaneval/HumanEval/14": {
+    "attempts": 2,
+    "passes": 2,
+    "retired": false
+  },
+  "mbpp/Mbpp/787": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "lcb/abc395_f": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "aime25/3": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "mbpp/Mbpp/474": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc393_e": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "humaneval/HumanEval/117": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "aime25/8": {
+    "attempts": 2,
+    "passes": 0,
+    "retired": false
+  },
+  "lcb/abc400_g": {
+    "attempts": 2,
+    "passes": 0,
+    "retired": false
+  },
+  "aime25/25": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "mbpp/Mbpp/126": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "humaneval/HumanEval/59": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/87": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc395_c": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "humaneval/HumanEval/122": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "humaneval/HumanEval/72": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/554": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "aime25/5": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "lcb/abc390_g": {
+    "attempts": 1,
+    "passes": 0,
+    "retired": false
+  },
+  "aime25/0": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/762": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  },
+  "mbpp/Mbpp/560": {
+    "attempts": 1,
+    "passes": 1,
+    "retired": false
+  }
+}

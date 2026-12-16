@@ -1,0 +1,16 @@
+# Large local runtime artifacts (model weights, raw datasets, logs, staged HF export)
+checkpoints/
+data/
+logs/
+hf_export/
+models/
+
+# Python / editor caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+.pytest_cache/
+.DS_Store
+*.tmp
+*.log
