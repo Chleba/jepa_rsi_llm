@@ -63,6 +63,35 @@ tags:
 
 ## Quick Usage
 
+> **Precision-agnostic adapter:** This LoRA targets only Qwen4's **10 native-BF16 Sparse Attention (QSA) layers** (`layers.{3,7,...,39}.self_attn.{q,k,v,o}_proj`). It works identically on **full BF16 `Qwen/Qwen4-35B-A3B`**, on **GPTQ-Int4** (single-GPU 32 GiB), and merged losslessly into **Basalt NVFP4** (`jepa_rsi/merge_to_basalt.py`).
+
+### Option 1 — Full BF16 `Qwen/Qwen4-35B-A3B` (Standard `transformers` + `peft`)
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+
+base_id = "Qwen/Qwen4-35B-A3B"
+tokenizer = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
+model = AutoModelForCausalLM.from_pretrained(
+    base_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True
+)
+# Pin a specific version with revision="v3", or omit for latest main:
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora")
+model.eval()
+
+messages = [
+    {"role": "system", "content": "You are an expert reasoner."},
+    {"role": "user", "content": "Prove that sqrt(2) is irrational."},
+]
+prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=1024, temperature=0.6, do_sample=True)
+print(tokenizer.decode(out[0, inputs.input_ids.shape[1]:], skip_special_tokens=False))
+```
+
+### Option 2 — Single-GPU 32 GiB RTX 5090 (GPTQ-Int4 Routed Experts + BF16 QSA)
+Only needed if fitting Qwen4-35B-A3B into a single 32 GiB GPU (`20.73 GiB` VRAM base):
 ```python
 from peft import PeftModel
 from code.qwen4_loader import load_qwen4_gptq_int4, format_qwen4_chat_prompt, decode_qwen4_completion
@@ -76,6 +105,16 @@ ids = tokenizer(prompt, return_tensors="pt").input_ids.to("cuda:0")
 out = model.generate(ids, max_new_tokens=1024, temperature=0.6, do_sample=True)
 print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
 ```
+
+### Option 3 — Zero-Overhead Merge (BF16 Safetensors or Basalt NVFP4)
+Merge `W + 2 * B @ A` into a standalone model with **0% runtime overhead** using [jepa_rsi_llm](https://github.com/chleba/jepa_rsi_llm):
+- Full BF16/GPTQ safetensors: `python jepa_rsi/merge_safetensors.py --lora ... --out-dir ...`
+- Basalt NVFP4 (~260 tok/s on RTX 5090): `python jepa_rsi/merge_to_basalt.py --lora ... --out-pack breadwen4-35b-a3b-NVFP4.basalt --verify`
+
+---
+
+## Release Tags
+- **`v3`** (`main`) — Dual-effort (`low`/`high`) KL-SFT + 4-cycle GRPO + calibrated detached verifier (`+10%` GPQA-Diamond, `+5%` MMLU-Pro, `+5.6%` LCB v6 `high`, `79.17%` coding `pass@4`).
 
 ## License & Credits
 - **Apache 2.0** (matching `Qwen/Qwen4-35B-A3B`).
