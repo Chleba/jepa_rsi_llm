@@ -150,17 +150,19 @@ def main() -> None:
         )
         prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
         inp = torch.tensor([prompt_ids], dtype=torch.long, device="cuda:0").expand(args.n_samples, -1).contiguous()
-        gen = model.generate(
-            input_ids=inp,
-            attention_mask=torch.ones_like(inp),
-            max_new_tokens=task_max_toks,
-            do_sample=(args.temperature > 0),
-            temperature=max(args.temperature, 1e-5),
-            top_p=0.95,
-            pad_token_id=tokenizer.pad_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-            use_cache=True,
-        )
+        gen_kwargs = {
+            "input_ids": inp,
+            "attention_mask": torch.ones_like(inp),
+            "max_new_tokens": task_max_toks,
+            "do_sample": (args.temperature > 0),
+            "pad_token_id": tokenizer.pad_token_id,
+            "eos_token_id": tokenizer.eos_token_id,
+            "use_cache": True,
+        }
+        if args.temperature > 0:
+            gen_kwargs["temperature"] = args.temperature
+            gen_kwargs["top_p"] = 0.95
+        gen = model.generate(**gen_kwargs)
         completions = [decode_qwen4_completion(tokenizer, row[len(prompt_ids) :].tolist()) for row in gen]
         v_res = batch_verify([task] * len(completions), completions)
         n_pass = sum(int(r.passed) for r in v_res)

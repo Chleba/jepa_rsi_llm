@@ -48,13 +48,9 @@ fi
 PY="$VENV_DIR/bin/python"
 "$PY" -m pip install --upgrade pip setuptools wheel
 
-echo "=== [2/4] Installing PyTorch + Transformers + PEFT + FLA + SymPy ==="
+echo "=== [2/4] Installing PyTorch + requirements.txt (Transformers, PEFT, FLA, SymPy) ==="
 "$PY" -m pip install --index-url "$TORCH_INDEX_URL" torch torchvision
-"$PY" -m pip install \
-  "transformers>=5.6.2" \
-  peft trl safetensors datasets accelerate \
-  sympy tiktoken einops packaging ninja huggingface_hub \
-  flash-linear-attention
+"$PY" -m pip install -r "$REPO_ROOT/requirements.txt"
 
 if [[ "$WITH_CAUSAL_CONV1D" -eq 1 ]]; then
   echo "=== [2b/4] Building causal-conv1d natively for local GPU arch ==="

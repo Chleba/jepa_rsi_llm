@@ -1,0 +1,315 @@
+{
+  "summary": {
+    "cycle_dir": "checkpoints/v3_stage1/cycle_004",
+    "num_tasks": 24,
+    "n_samples": 4,
+    "reasoning_effort": "low",
+    "reranker_weights": {
+      "w_ver": 1.0,
+      "w_tan": 0.0,
+      "use_logit": true,
+      "oof_auroc": 0.8783,
+      "oof_bo_cal": 0.7606,
+      "oof_bo_ver": 0.7606
+    },
+    "pass@1": 0.6042,
+    "latent_bo4@1_verifier": 0.75,
+    "latent_bo4@1_dual": 0.75,
+    "pass@4": 0.7917,
+    "by_source": {
+      "humaneval_plus": {
+        "n": 6,
+        "pass@1": 0.9167,
+        "pass@4": 1.0,
+        "bo4_verifier": 1.0,
+        "bo4_dual": 1.0
+      },
+      "livecodebench_v6": {
+        "n": 5,
+        "pass@1": 0.2,
+        "pass@4": 0.2,
+        "bo4_verifier": 0.2,
+        "bo4_dual": 0.2
+      },
+      "mbpp_plus": {
+        "n": 13,
+        "pass@1": 0.6154,
+        "pass@4": 0.9231,
+        "bo4_verifier": 0.8462,
+        "bo4_dual": 0.8462
+      }
+    },
+    "verifier_auroc": 0.8902,
+    "tangent_margin_auroc": 0.873,
+    "mean_sigreg": 2.3609,
+    "mean_eff_rank_z9": 63.43,
+    "gate_l2": 0.0,
+    "elapsed_s": 1744.2
+  },
+  "records": [
+    {
+      "task_id": "mbpp/Mbpp/592",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/234",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/793",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc393_d",
+      "source": "livecodebench_v6",
+      "effort": "low",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/13",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/5",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc399_d",
+      "source": "livecodebench_v6",
+      "effort": "low",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/261",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc389_f",
+      "source": "livecodebench_v6",
+      "effort": "low",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/753",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/79",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/244",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/644",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/124",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/798",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/30",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/293",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc398_g",
+      "source": "livecodebench_v6",
+      "effort": "low",
+      "passed": 0,
+      "n": 4,
+      "pass@1": 0.0,
+      "pass@4": 0.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/281",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 3,
+      "n": 4,
+      "pass@1": 0.75,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "lcb/abc394_a",
+      "source": "livecodebench_v6",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/56",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/420",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 1,
+      "n": 4,
+      "pass@1": 0.25,
+      "pass@4": 1.0,
+      "bo4_verifier": 0.0,
+      "bo4_dual": 0.0
+    },
+    {
+      "task_id": "mbpp/Mbpp/777",
+      "source": "mbpp_plus",
+      "effort": "low",
+      "passed": 2,
+      "n": 4,
+      "pass@1": 0.5,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    },
+    {
+      "task_id": "humaneval/HumanEval/78",
+      "source": "humaneval_plus",
+      "effort": "low",
+      "passed": 4,
+      "n": 4,
+      "pass@1": 1.0,
+      "pass@4": 1.0,
+      "bo4_verifier": 1.0,
+      "bo4_dual": 1.0
+    }
+  ]
+}

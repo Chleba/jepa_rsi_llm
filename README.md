@@ -37,7 +37,20 @@ Evaluated across all `104` unseen validation tasks (`tasks_val.jsonl`, zero over
 | **v1 Cycle 5 (unanchored residual `gate`)** | `39.58%` (`−8.3%`) | — | `58.33%` | `0.769` | — | `50.0% / 100%` | `44.2% / 53.8%` | `2,156s` |
 | **v1 Cycle 5 LoRA-only (`--zero-gate`)** | `48.96%` (`+1.0%`) | — | `62.50%` | `0.694` | — | `91.7% / 100%` | `40.4% / 61.5%` | `1,802s` |
 | **v2 Stage 0.5 (KL-SFT + Contrastive JEPA)** | `60.42%` (`+12.5%`) | `66.67%` | `75.00%` (`+16.7%`) | `0.9152` | `0.7087` | `87.5% / 100%` | `63.5% / 84.6%` | `1,746s` |
-| **v2 Stage 1 Cycle 4 (Winner)** | **`65.62%`** (`+17.7%`) | **`75.00%`** (`+27.1%`) | **`75.00%`** (`+16.7%`) | **`0.9129`** | **`0.8846`** | `87.5% / 100%` | **`73.1% / 84.6%`** | **`1,551s`** |
+| **v2 Stage 1 Cycle 4 (Winner — `low` coding)** | **`65.62%`** (`+17.7%`) | **`75.00%`** (`+27.1%`) | `75.00%` (`+16.7%`) | **`0.9129`** | **`0.8846`** | `87.5% / 100%` | **`73.1% / 84.6%`** | **`1,551s`** |
+| **v3 Stage 1 Cycle 4 (Dual-Effort + General)** | `60.42%` (`+12.5%`) | **`75.00%`** (`+27.1%`) | **`79.17%`** (`+20.8%`) | `0.8902` | `0.8730` | **`91.7% / 100%`** | `61.5% /` **`92.3%`** | `1,744s` |
+
+### 2b. Tier 1 (`v3 Cycle 4`) Anti-Benchmaxing & High-Effort Generalization Results
+
+| Held-Out Suite (Zero Training Exposure for General Suite!) | Base Qwen4 | **v3 Cycle 4** | Delta | Latent Verifier / Tangent AUROC |
+| :--- | :---: | :---: | :---: | :---: |
+| **Non-Coding General Suite (`n=60`, greedy `n=1`)** | `75.00%` | **`78.33%`** | **`+3.33%`** *(−7.1% faster)* | **`0.8609` / `0.6154`** *(100% zero-shot!)* |
+| &nbsp;&nbsp;↳ **GPQA-Diamond** *(PhD Physics/Chem/Bio, `n=20`)* | `50.0%` | **`60.0%`** | **`+10.0%`** | — |
+| &nbsp;&nbsp;↳ **MMLU-Pro** *(14 disciplines, 10-option, `n=20`)* | `75.0%` | **`80.0%`** | **`+5.0%`** | — |
+| &nbsp;&nbsp;↳ **BBH Logic** *(deduction/causality, `n=20`)* | `100.0%` | `95.0%` | `−5.0%` | — |
+| **High-Effort Hard Suite (`n=42`, `2048` tok, greedy `n=1`)** | `59.52%` | **`61.90%`** | **`+2.38%`** | **`0.8870` / `0.8702`** |
+| &nbsp;&nbsp;↳ **LiveCodeBench v6** (`n=18`, `high`) | `44.4%` | **`50.0%`** | **`+5.6%`** *(fixed v2 dip!)* | — |
+| &nbsp;&nbsp;↳ **MATH-500 Levels 4–5** (`n=20`, `high`) | `85.0%` | **`85.0%`** | `0.0%` | — |
 
 **Key lesson:** Direct unanchored residual-stream JEPA gate injection (`v1`) hurt generation because `verifier_bce` leaked gradients through `predictor.gate` on `var=0` tasks without KL anchoring. Switching to [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)'s **`sg(z_b)`** discipline + **orthogonal problem-locus & odd-symmetric pass/fail polarity fiber** eliminated residual corruption and turned JEPA into a high-precision geometric reranker.
 

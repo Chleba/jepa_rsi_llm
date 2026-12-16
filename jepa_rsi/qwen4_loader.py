@@ -14,7 +14,9 @@ Memory layout (32 GiB VRAM / 62 GiB host RAM):
 from __future__ import annotations
 
 import gc
+import importlib.util
 import json
+import logging
 import os
 import re
 import time
@@ -25,6 +27,22 @@ import torch.nn as nn
 import torch.nn.functional as F
 from safetensors import safe_open
 from transformers import AutoTokenizer, Qwen4MoeConfig, Qwen4MoeForCausalLM
+
+
+class _SuppressExpectedPleDilationFallback(logging.Filter):
+    """Silence transformers' one-time `causal_conv1d_fn` fallback warning ONLY when `causal_conv1d`
+    is actually installed. (All 30 GDN layers use native CUDA `causal_conv1d`; only layer 1's PLE
+    short conv passes `dilation > 1`, which triggers the expected PyTorch fallback.)"""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        return not ("`causal_conv1d_fn` is falling back" in msg and "causal_conv1d" in msg)
+
+
+if importlib.util.find_spec("causal_conv1d") is not None:
+    logging.getLogger("transformers.integrations.hub_kernels").addFilter(
+        _SuppressExpectedPleDilationFallback()
+    )
 
 try:
     import triton
