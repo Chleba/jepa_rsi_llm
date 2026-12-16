@@ -71,7 +71,8 @@ def main() -> None:
     p.add_argument("--traces", default="data/warmstart_traces.jsonl")
     p.add_argument("--extra-distill-jsonl", default="", help="Optional teacher-distilled traces JSONL")
     p.add_argument("--out", default="data/verified_sft.jsonl")
-    p.add_argument("--max-chars", type=int, default=2800, help="Prefer concise passing traces under this char cap")
+    p.add_argument("--max-chars", type=int, default=2800, help="Prefer concise passing low-effort traces under this char cap")
+    p.add_argument("--max-chars-high", type=int, default=9000, help="Char cap for high/xhigh effort reasoning traces")
     args = p.parse_args()
 
     train_tasks = {
@@ -92,7 +93,9 @@ def main() -> None:
             if not r.get("passed"):
                 continue
             comp = r["completion"]
-            if len(comp) > args.max_chars:
+            eff = r.get("reasoning_effort", "low")
+            cap = args.max_chars_high if eff in ("high", "xhigh") else args.max_chars
+            if len(comp) > cap:
                 continue
             has_think = "</think>" in comp
             best_onpolicy.setdefault(tid, []).append((0 if has_think else 1, len(comp), r))
@@ -126,9 +129,10 @@ def main() -> None:
             if kept >= 2:
                 break
 
-    # 2. Optional external teacher distillation traces (sandbox-verified!)
+    # 2. Optional external teacher / high-effort distillation traces (sandbox-verified!)
     n_ext_ok = 0
     if args.extra_distill_jsonl and os.path.exists(args.extra_distill_jsonl):
+        ext_by_tid: Dict[str, List[tuple]] = {}
         for line in open(args.extra_distill_jsonl, "r", encoding="utf-8"):
             if not line.strip():
                 continue
@@ -136,9 +140,26 @@ def main() -> None:
             tid = r.get("task_id")
             if tid not in train_tasks:
                 continue
+            comp = r["completion"]
+            eff = r.get("reasoning_effort", "high")
+            cap = args.max_chars_high if eff in ("high", "xhigh") else args.max_chars
+            if len(comp) > cap:
+                continue
             task = train_tasks[tid]
-            vr = verify_task(task, r["completion"])
+            vr = verify_task(task, comp)
             if vr.passed:
+                has_think = 0 if "</think>" in comp else 1
+                ext_by_tid.setdefault(tid, []).append((has_think, len(comp), eff, comp))
+        for tid, cands in ext_by_tid.items():
+            task = train_tasks[tid]
+            cands.sort(key=lambda x: (x[0], x[1]))
+            seen_c = set()
+            kept = 0
+            for _, _, eff, comp in cands:
+                ck = comp.strip()
+                if ck in seen_c:
+                    continue
+                seen_c.add(ck)
                 sft_rows.append(
                     {
                         "task_id": tid,
@@ -146,12 +167,15 @@ def main() -> None:
                         "origin": "teacher_distill",
                         "system_prompt": task["system_prompt"],
                         "prompt": task["prompt"],
-                        "reasoning_effort": r.get("reasoning_effort", "low"),
-                        "completion": r["completion"],
+                        "reasoning_effort": eff,
+                        "completion": comp,
                     }
                 )
                 covered_ids.add(tid)
                 n_ext_ok += 1
+                kept += 1
+                if kept >= 2:
+                    break
 
     # 3. Verified canonical recovery traces for remaining train tasks (MBPP+ & HumanEval+)
     n_canon_ok = 0

@@ -62,8 +62,9 @@ def main() -> None:
     p.add_argument("--max-tasks", type=int, default=24)
     p.add_argument("--n-samples", type=int, default=4)
     p.add_argument("--max-new-tokens", type=int, default=640)
+    p.add_argument("--high-max-new-tokens", type=int, default=2048, help="Token budget when effort is high/xhigh (in auto mode)")
     p.add_argument("--temperature", type=float, default=0.6)
-    p.add_argument("--reasoning-effort", default="low", choices=["off", "low", "high", "xhigh"])
+    p.add_argument("--reasoning-effort", default="low", choices=["off", "low", "high", "xhigh", "auto"])
     p.add_argument("--out-json", default="")
     args = p.parse_args()
 
@@ -75,6 +76,7 @@ def main() -> None:
 
     v1_predictor: Optional[BlockLatentDeltaPredictor] = None
     v2_tangent: Optional[ContrastiveBlockTangentPredictor] = None
+    reranker_weights: Optional[Dict[str, float]] = None
     verifier = LatentTrajectoryVerifier(hidden_size=hidden_size).to(device="cuda:0", dtype=torch.bfloat16)
 
     if args.cycle_dir:
@@ -100,6 +102,9 @@ def main() -> None:
             v2_tangent.load_state_dict(ckpt["tangent_predictor"])
             verifier.load_state_dict(ckpt["verifier"])
             v2_tangent.eval()
+            if isinstance(ckpt.get("reranker_weights"), dict):
+                reranker_weights = ckpt["reranker_weights"]
+                print(f"[eval] Loaded calibrated reranker_weights={reranker_weights}", flush=True)
             print(f"[eval] Loaded v2 Contrastive Tangent JEPA + Verifier from {v2_path}", flush=True)
         elif os.path.exists(v1_path):
             ckpt = torch.load(v1_path, map_location="cuda:0", weights_only=True)
@@ -132,17 +137,23 @@ def main() -> None:
     t0 = time.perf_counter()
 
     for idx, task in enumerate(val_tasks, start=1):
+        task_effort = task.get("recommended_effort", "low") if args.reasoning_effort == "auto" else args.reasoning_effort
+        task_max_toks = (
+            args.high_max_new_tokens
+            if (args.reasoning_effort == "auto" and task_effort in ("high", "xhigh"))
+            else args.max_new_tokens
+        )
         prompt_text = format_qwen4_chat_prompt(
             system_prompt=task["system_prompt"],
             user_prompt=task["prompt"],
-            reasoning_effort=args.reasoning_effort,
+            reasoning_effort=task_effort,
         )
         prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
         inp = torch.tensor([prompt_ids], dtype=torch.long, device="cuda:0").expand(args.n_samples, -1).contiguous()
         gen = model.generate(
             input_ids=inp,
             attention_mask=torch.ones_like(inp),
-            max_new_tokens=args.max_new_tokens,
+            max_new_tokens=task_max_toks,
             do_sample=(args.temperature > 0),
             temperature=max(args.temperature, 1e-5),
             top_p=0.95,
@@ -158,9 +169,10 @@ def main() -> None:
         p1_list.append(p1)
         p4_list.append(p4)
 
-        task_vscores, task_margins = [], []
+        task_vscores, task_vlogits, task_margins = [], [], []
+        score_max_len = max(1024, len(prompt_ids) + task_max_toks)
         for ci, (comp, vr) in enumerate(zip(completions, v_res)):
-            comp_ids = tokenizer.encode(comp, add_special_tokens=False)[: 1024 - len(prompt_ids)]
+            comp_ids = tokenizer.encode(comp, add_special_tokens=False)[: max(1, min(score_max_len, 2560) - len(prompt_ids))]
             if not comp_ids:
                 comp_ids = [tokenizer.eos_token_id]
             think_txt, _ = split_thinking(comp)
@@ -178,7 +190,8 @@ def main() -> None:
                 _ = model(input_ids=full, use_cache=False)
                 z_blocks = controller.get_block_latents(detach=True)
                 pooled = controller.pooled_final_latent(mask=think_mask, detach=True)
-                v_score = torch.sigmoid(verifier(pooled).float()).item()
+                v_logit = float(verifier(pooled).float().item())
+                v_score = 1.0 / (1.0 + math.exp(-max(min(v_logit, 30.0), -30.0)))
                 if v2_tangent is not None:
                     margin, _ = v2_tangent.score_trajectory(z_blocks, prompt_mask, think_mask)
                 else:
@@ -190,6 +203,7 @@ def main() -> None:
             controller.clear()
 
             task_vscores.append(v_score)
+            task_vlogits.append(v_logit)
             task_margins.append(margin)
             all_labels.append(vr.reward)
             all_vscores.append(v_score)
@@ -201,7 +215,13 @@ def main() -> None:
         bo4_ver_list.append(bo4_v)
 
         if v2_tangent is not None:
-            dual = [0.65 * a + 0.35 * b for a, b in zip(_znorm(task_vscores), _znorm(task_margins))]
+            if reranker_weights is not None:
+                w_v = float(reranker_weights.get("w_ver", 0.65))
+                w_t = float(reranker_weights.get("w_tan", 0.35))
+                v_feat = task_vlogits if reranker_weights.get("use_logit", True) else _znorm(task_vscores)
+                dual = [w_v * a + w_t * b for a, b in zip(v_feat, _znorm(task_margins))]
+            else:
+                dual = [0.65 * a + 0.35 * b for a, b in zip(_znorm(task_vscores), _znorm(task_margins))]
             best_d_idx = max(range(len(dual)), key=lambda i: dual[i])
             bo4_d = float(v_res[best_d_idx].passed)
         else:
@@ -211,6 +231,8 @@ def main() -> None:
         records.append(
             {
                 "task_id": task["task_id"],
+                "source": task.get("source", "unknown"),
+                "effort": task_effort,
                 "passed": n_pass,
                 "n": len(completions),
                 "pass@1": p1,
@@ -230,14 +252,31 @@ def main() -> None:
     m_auroc = _compute_auroc(all_labels, all_margins) if v2_tangent is not None else float("nan")
     gate_l2 = float(v1_predictor.gate.detach().float().norm().item()) if v1_predictor is not None else 0.0
 
+    by_src: Dict[str, List[dict]] = {}
+    for rec in records:
+        by_src.setdefault(rec["source"], []).append(rec)
+    by_source_summary = {
+        src: {
+            "n": len(rs),
+            "pass@1": round(sum(r["pass@1"] for r in rs) / len(rs), 4),
+            "pass@4": round(sum(r["pass@4"] for r in rs) / len(rs), 4),
+            "bo4_verifier": round(sum(r["bo4_verifier"] for r in rs) / len(rs), 4),
+            "bo4_dual": round(sum(r["bo4_dual"] for r in rs) / len(rs), 4),
+        }
+        for src, rs in sorted(by_src.items())
+    }
+
     summary = {
         "cycle_dir": args.cycle_dir or "base",
         "num_tasks": len(val_tasks),
         "n_samples": args.n_samples,
+        "reasoning_effort": args.reasoning_effort,
+        "reranker_weights": reranker_weights,
         "pass@1": round(sum(p1_list) / max(len(p1_list), 1), 4),
         "latent_bo4@1_verifier": round(sum(bo4_ver_list) / max(len(bo4_ver_list), 1), 4),
         "latent_bo4@1_dual": round(sum(bo4_dual_list) / max(len(bo4_dual_list), 1), 4),
         "pass@4": round(sum(p4_list) / max(len(p4_list), 1), 4),
+        "by_source": by_source_summary,
         "verifier_auroc": None if math.isnan(v_auroc) else round(v_auroc, 4),
         "tangent_margin_auroc": None if math.isnan(m_auroc) else round(m_auroc, 4),
         "mean_sigreg": round(sum(sigreg_list) / max(len(sigreg_list), 1), 4),

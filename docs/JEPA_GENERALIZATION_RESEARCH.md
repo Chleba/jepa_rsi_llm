@@ -1,0 +1,123 @@
+# JEPA Generalization & Problem-Solving Representation Research Log
+
+> **Purpose:** Permanent historical record of our scientific investigation into whether the detached Latent JEPA (`ContrastiveBlockTangentPredictor` + `LatentTrajectoryVerifier`) learns **general, domain-invariant problem-solving dynamics** vs. domain-specific surface heuristics ("benchmaxing").
+
+---
+
+## 1. Core Scientific Question: General Capability vs. Benchmaxing
+
+Our v2 baseline (`checkpoints/v2_stage1/cycle_004/`) established strong held-out gains on 104 unseen tasks (`53.61% → 65.87% pass@1`, `67.31% → 77.88% pass@4`, `72.12%` zero-exec `bo4_ver`, `verifier_auroc = 0.8567`, `tangent_margin_auroc = 0.7700`).
+
+However, evaluating solely on held-out splits of the **same** task distributions used in training cannot distinguish between:
+1. **In-distribution format & heuristic alignment** (adapting `<think>` length, code templates, and domain cues — partial "benchmaxing"), vs.
+2. **Domain-invariant problem-solving structure** (latent dynamics of coherent reasoning, decomposition, verification, and error correction that transfer to unseen domains).
+
+---
+
+## 2. Five Research Directions for the JEPA Component
+
+Rather than treating JEPA only as a single-domain auxiliary reranker, we structure our research agenda around five testable properties of problem-solving representations:
+
+### Direction A — Successful vs. Unsuccessful Trajectory Geometry (Depth & Prefix Dynamics)
+- **Question:** How do internal representations of passing vs. failing trajectories diverge across both **network depth** (the 10 Qwen4 block exits: layers `3, 7, 11, ..., 39`) and **reasoning time** (`25% / 50% / 75% / 100%` of `<think>`)?
+- **Falsifiable Test:** Measure per-block linear-probe AUROC (`b=0..9`) and prefix-fraction AUROC (`25%..100%`). Early divergence (`25–50%` of `<think>` achieving `> 0.70` AUROC) enables zero-execution early pruning of doomed trajectories.
+
+### Direction B — Zero-Shot Cross-Domain Transfer (`Code ↔ Math`, and Later `→ Rust / SQL`)
+- **Question:** Do learned latent problem-solving structures transfer zero-shot to an entirely different domain never seen during JEPA training?
+- **Falsifiable Test (2×2 Transfer Matrix):**
+  - Train `ContrastiveBlockTangentPredictor` + `LatentTrajectoryVerifier` on **Code-only** (`mbpp_plus`, `humaneval_plus`, `livecodebench_v6`) → evaluate **zero-shot on Olympiad Math** (`aime24`, `aime25`, `math_l45`).
+  - Train on **Math-only** → evaluate **zero-shot on Python Code**.
+  - **Interpretation Thresholds:**
+    - `Zero-shot AUROC >= 0.70`: Strong evidence of domain-invariant correctness/coherence geometry.
+    - `0.58 <= Zero-shot AUROC < 0.70`: Partial transfer (shared high-level uncertainty/coherence signal mixed with domain-specific features).
+    - `Zero-shot AUROC ~ 0.50`: Domain-specific memorization only → requires explicit invariance training (Direction C).
+
+### Direction C — Domain-Invariant vs. Domain-Specific Subspace Factorization
+- **Question:** Which parts of a solution's hidden representation remain invariant when the domain changes (Python vs. Olympiad Math), and which parts encode domain syntax?
+- **Falsifiable Test:** Measure cosine similarity between the **Code-only** correctness direction `w_code(b)` and the **Math-only** correctness direction `w_math(b)` at every block exit `b=0..9`, plus mean-shift alignment `cos(μ_pass^code - μ_fail^code, μ_pass^math - μ_fail^math)`.
+- **Future Architectural Upgrade:** Factor `ContrastiveBlockTangentPredictor`'s `fiber_rank=16` subspace with cross-domain CKA alignment / domain-adversarial regularization so the polarity fiber isolates domain-invariant reasoning quality while `e_locus` absorbs domain identity.
+
+### Direction D — Error-Correction & Self-Repair Transitions (`z_fail + feedback → z_repaired`)
+- **Question:** How does a problem's latent representation evolve when correcting an incorrect solution?
+- **Planned Experiment (Post-Probe):** Construct `(problem, failed_attempt, deterministic_sandbox_error) → verified_fixed_attempt` pairs across Code and Math, and train a **Repair JEPA** predicting the repaired latent state `z_9(repaired)` from `(z_9(failed), z_9(error))`. Test whether the predicted repair delta vector predicts actual fixability and transfers zero-shot across domains.
+
+### Direction E — Problem Decomposition Dynamics (`z(P) → z(sub_1) → … → z(solution)`)
+- **Question:** How does a problem's representation evolve as it is decomposed into smaller subproblems?
+- **Planned Experiment (Post-Probe):** Segment `<think>` chains into discrete reasoning steps / subgoals and train a **Step-Level JEPA** (`z(step_t) → z(step_{t+1})`). Test whether clean decompositions exhibit lower prediction surprise and tighter latent geodesics than circular/thrashing failures.
+
+---
+
+## 3. Architectural Comparison: `open_solved_jepa` vs. `zju3dv/INTACT-JEPA` vs. Our `jepa_rsi`
+
+We audited the original `zju3dv/INTACT-JEPA` repository ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056), Junhan Sun, Hao Zhao, Guofeng Zhang) directly against `vanwayplus/open_solved_jepa` and our `jepa_rsi/qwen4_block_jepa.py`. They are **two very different JEPA paradigms**:
+
+| Axis | `open_solved_jepa` (Basis of our v2/v3) | `zju3dv/INTACT-JEPA` (Original Author Repo) | Our Current `jepa_rsi` (v2/v3) |
+| :--- | :--- | :--- | :--- |
+| **Core Problem** | Predict tangent displacement `dz` in a frozen embedding manifold conditioned on locus + polarity fiber | End-to-end world model + **search-free inverse intent-to-action controller** (`95.61%` Direct, `96.58%` Guarded A on LeWM robotics) | Verifiable RSI on Qwen4-35B-A3B: KL-SFT + GRPO (QSA LoRA) + detached tangent JEPA/verifier reranker |
+| **Transition Axis** | Tangent vector between paired/perturbed representations | **Temporal state transitions** `z_t → z_{t+1}` and **long-horizon goal** `z_t → sg(z_g)` across 8-frame rollouts | **Layer-depth transitions** `z_b → z_{b+1}` across Qwen4's 10 QSA block exits (`layers 3..39`) |
+| **Input Grammar** | `state_proj(sg(z)) + locus_proj(e_locus)` + bias-free odd fiber `v_dir` | **Isomorphic 4-slot grammar:** `[z_t, m_t, z_t * m_t, A(a_{t-1})]` shared across both `m_local = z_{t+1} - z_t` and `m_goal = sg(z_g) - z_t` | v1 had `[z, dz, z*dz, z-dz]`; v2 uses decoupled `m_base + polarity * m_contrast` |
+| **Gradient Contract** | Strict `sg(z)` on backbone state | **Asymmetric:** `m_local` attaches both `z_t` and `z_{t+1}`; `m_goal` attaches `z_t` and detaches `sg(z_g)`. **No pointwise `||m_goal - m_local||_2` loss!** | Strict `sg(z_b)` (v1 proved unanchored backbone gradients crash HumanEval+ `95.8% → 50.0%`) |
+| **Collapse Regularizer** | Spectral entropy `effective_rank` + CKA + pairwise tangent diff | Exact **Epps-Pulley characteristic-function `SIGReg`** (17 knots × 1,024 projections) + optional **SADL** (`zju3dv/SADL`) | 4-moment `sigreg_loss` (mean/var/skew/kurt) + `effective_rank` + CKA |
+| **Inference Use** | Geometric tangent alignment score | **Direct zero-search policy** (`G_eta(z_t, z_g - z_t, a_{t-1})`) or **Guarded A** local verification (`23.4×` fewer candidates) | Zero-execution Best-of-4 reranking (`bo4_ver` + calibrated `bo4_dual`) |
+
+### What Changes (and What Stays) in Our Logic
+1. **What STAYS intact for v3:**
+   - Do **not** rip out KL-SFT + GRPO or un-detach auxiliary heads on the 35B LLM backbone. INTACT trains a ViT-Tiny/14 encoder end-to-end on continuous robot actions; an LLM's "actions" are discrete tokens, and v1 already proved unanchored auxiliary gradients corrupt Qwen4's residual stream.
+2. **Three High-Value Upgrades to Port from `INTACT-JEPA` for v4 / Generalization Research:**
+   - **Upgrade 1 (Easy, drop-in):** Replace our 4-moment `sigreg_loss` with INTACT's exact characteristic-function `SIGReg` (`module.py:SIGReg`) for collapse monitoring and regularization.
+   - **Upgrade 2 (Directly enables Directions D & E — Decomposition + Self-Repair):** Shift JEPA from **layer-depth (`z_b → z_{b+1}`)** to **reasoning-step / repair-turn temporal transitions (`z_t → z_{t+1}`)** using INTACT's exact isomorphic dual-intent grammar:
+     - `m_t^local = z_{t+1} - z_t` (next reasoning step or error-repair transition)
+     - `m_t^goal = sg(z_solved) - z_t` (remaining intent from current subproblem / failed attempt to verified solved state)
+     - Shared 4-slot operator `[z_t, m_t, z_t * m_t, A(a_{t-1})]` predicting the **reasoning operator / repair strategy / next step representation**, with **no pointwise `||m_goal - m_local||` collapse penalty** (INTACT's *Conditional Action Quotient*: two states across Python and Math are equivalent if they induce the same problem-solving move, even when their raw embeddings differ!).
+   - **Upgrade 3 (Guarded-A Inference):** Instead of blind Best-of-4 full rollouts, use the learned intent/prefix trajectory scorer to propose or early-prune trajectories locally ("Guarded-A for reasoning").
+
+---
+
+## 4. Experimental Protocol & Reproducibility
+
+### A. Cross-Domain Latent JEPA Probe (`Code ↔ Math`)
+- **Probe Script:** [jepa_rsi/probe_jepa_generalization.py](../jepa_rsi/probe_jepa_generalization.py)
+- **Strict Zero-Leakage Grouping:** Every train/test split inside the probe is grouped strictly by `task_id` (75% train tasks / 25% held-out test tasks per domain), so no task appears in both train and test.
+- **Cached Features:** Extracted hidden-state summaries are cached to `results/jepa_probe_features_cache.pt` (CPU FP16) so follow-up subspace & invariance analyses run in seconds without reloading 35B Qwen4.
+- **Structured Results:** Saved verbatim to `results/jepa_generalization_probe.json`.
+
+Command to run (after `checkpoints/v3_sft` completes):
+```bash
+/home/chleba/Documents/inkling-ngram/.venv-torch/bin/python jepa_rsi/probe_jepa_generalization.py \
+  --cycle-dir checkpoints/v3_sft \
+  --traces data/tier1_traces_combined.jsonl \
+  --cache-path results/jepa_probe_features_cache.pt \
+  --out-json results/jepa_generalization_probe.json
+```
+
+### B. Strictly Held-Out Non-Coding General Intelligence Eval Suite (`data/tasks_val_general.jsonl`)
+To guard against benchmaxing and verify zero-regression / general reasoning transfer outside coding & Olympiad math, we maintain a **170-task strictly held-out general benchmark suite** (built via [jepa_rsi/prepare_general_eval.py](../jepa_rsi/prepare_general_eval.py), verified deterministically by `verify_mcq_choice` in [jepa_rsi/verifier.py](../jepa_rsi/verifier.py), and **NEVER used for training**):
+- **GPQA-Diamond (`n=40`, `high` effort):** PhD-level Physics, Chemistry, and Biology multiple-choice reasoning (`fingertap/GPQA-Diamond`).
+- **MMLU-Pro (`n=70`, `low` effort):** 10-option hard reasoning stratified across all 14 disciplines (5 per discipline: biology, business, chemistry, CS, economics, engineering, health, history, law, math, philosophy, physics, psychology, other).
+- **BBH Logic & Deduction (`n=60`, `low` effort):** 10 each across 6 formal reasoning suites (`logical_deduction_five_objects`, `tracking_shuffled_objects_five_objects`, `temporal_sequences`, `causal_judgement`, `formal_fallacies`, `web_of_lies`).
+
+Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
+```bash
+/home/chleba/Documents/inkling-ngram/.venv-torch/bin/python jepa_rsi/eval_rsi.py \
+  --tasks-val data/tasks_val_general.jsonl \
+  --max-tasks 170 --n-samples 1 --temperature 0.0 \
+  --reasoning-effort auto --max-new-tokens 640 --high-max-new-tokens 2048 \
+  --cycle-dir checkpoints/v3_sft \
+  --out-json results/eval_general_v3_sft.json
+```
+
+---
+
+## 5. Historical Experiment Log
+
+### Experiment 0 — Baseline v2 In-Domain Reranking (2026-12-16, Banked)
+- **Checkpoint:** `checkpoints/v2_stage1/cycle_004/`
+- **Eval Set:** `data/tasks_val.jsonl` (104 unseen tasks, 416 v2 rollouts, `reasoning_effort=low`, `640` tok)
+- **Results:**
+  - `verifier_auroc = 0.8567` (`bo4_ver = 72.12%`, `24/30 = 80.0%` on mixed pass/fail tasks)
+  - `tangent_margin_auroc = 0.7700` (`bo4_dual = 70.19%`, uncalibrated `0.65 / 0.35`)
+  - **Limitation:** Evaluated in-domain on coding (AIME was `0/4` pass at `low` effort, so zero cross-domain math validation).
+
+### Experiment 1 — 2×2 Cross-Domain Transfer, Depth Curve, Prefix Curve & Subspace Alignment (`v3_sft`)
+- **Status:** *Queued — will be executed and recorded here automatically once `checkpoints/v3_sft` finishes.*
+- **Artifact:** `results/jepa_generalization_probe.json`

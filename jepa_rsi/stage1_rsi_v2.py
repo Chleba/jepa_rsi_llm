@@ -314,6 +314,10 @@ def main() -> None:
     p.add_argument("--prefix-tokens", type=int, default=256)
     p.add_argument("--answer-tokens", type=int, default=384)
     p.add_argument("--max-seq-len", type=int, default=1024)
+    p.add_argument("--dual-effort", action="store_true", help="Route hard tasks (`recommended_effort=high`) to deep reasoning budgets")
+    p.add_argument("--high-prefix-tokens", type=int, default=1024)
+    p.add_argument("--high-answer-tokens", type=int, default=1024)
+    p.add_argument("--high-max-seq-len", type=int, default=2048)
     p.add_argument("--temperature", type=float, default=0.7)
     p.add_argument("--top-p", type=float, default=0.95)
     p.add_argument("--lr-lora", type=float, default=1e-5)
@@ -405,7 +409,18 @@ def main() -> None:
 
         for t_idx, (task, stepping_stone) in enumerate(batch_tasks, start=1):
             t0 = time.perf_counter()
-            prompt_text = build_prompt_text(task, stepping_stone=stepping_stone, reasoning_effort=args.reasoning_effort)
+            if args.dual_effort and task.get("recommended_effort") in ("high", "xhigh"):
+                t_effort = task["recommended_effort"]
+                t_prefix = args.high_prefix_tokens
+                t_answer = args.high_answer_tokens
+                t_max_seq = args.high_max_seq_len
+            else:
+                t_effort = args.reasoning_effort
+                t_prefix = args.prefix_tokens
+                t_answer = args.answer_tokens
+                t_max_seq = args.max_seq_len
+
+            prompt_text = build_prompt_text(task, stepping_stone=stepping_stone, reasoning_effort=t_effort)
             completions, _ = generate_rollouts_v2(
                 model=model,
                 tokenizer=tokenizer,
@@ -415,12 +430,12 @@ def main() -> None:
                 prompt_text=prompt_text,
                 m_candidates=args.m_candidates,
                 k_keep=args.k_keep,
-                prefix_tokens=args.prefix_tokens,
-                answer_tokens=args.answer_tokens,
+                prefix_tokens=t_prefix,
+                answer_tokens=t_answer,
                 temperature=args.temperature,
                 top_p=args.top_p,
                 rollout_batch=args.rollout_batch,
-                max_seq_len=args.max_seq_len,
+                max_seq_len=t_max_seq,
             )
 
             v_results = batch_verify([task] * len(completions), completions)
@@ -433,14 +448,14 @@ def main() -> None:
             st["passes"] += int(n_pass > 0)
 
             prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
-            max_prompt = max(64, args.max_seq_len // 2)
+            max_prompt = max(64, t_max_seq // 2)
             if len(prompt_ids) > max_prompt:
                 prompt_ids = prompt_ids[-max_prompt:]
             p_len = len(prompt_ids)
 
             encoded = []
             for comp, b_rew, s_rew in zip(completions, bin_rewards, rewards):
-                c_ids = tokenizer.encode(comp, add_special_tokens=False)[: args.max_seq_len - p_len]
+                c_ids = tokenizer.encode(comp, add_special_tokens=False)[: t_max_seq - p_len]
                 if not c_ids:
                     c_ids = [tokenizer.eos_token_id]
                 think_txt, _ = split_thinking(comp)

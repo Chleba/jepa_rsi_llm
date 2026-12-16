@@ -134,30 +134,47 @@ def main() -> None:
             input_ids = input_ids.to("cuda:0")
             target_ids = input_ids[:, p_len:]
 
-            # Reference base logprobs (zero extra model copy!)
+            # Reference base logprobs (zero extra model copy; chunked to keep VRAM flat at S=2048!)
             ref_logp = None
+            n_tok = target_ids.shape[1]
+            chunk_sz = 256
             if args.kl_coef > 0.0:
                 model.eval()
                 with torch.no_grad(), model.disable_adapter():
                     ref_out = model(input_ids=input_ids, use_cache=False)
-                    ref_logits = ref_out.logits[:, p_len - 1 : -1, :].float()
-                    ref_logp = F.log_softmax(ref_logits, dim=-1).gather(-1, target_ids.unsqueeze(-1)).squeeze(-1).detach()
+                    ref_chunks = []
+                    for s0 in range(0, n_tok, chunk_sz):
+                        s1 = min(s0 + chunk_sz, n_tok)
+                        r_log = ref_out.logits[:, p_len - 1 + s0 : p_len - 1 + s1, :].float()
+                        t_sub = target_ids[:, s0:s1]
+                        ref_chunks.append(F.log_softmax(r_log, dim=-1).gather(-1, t_sub.unsqueeze(-1)).squeeze(-1))
+                    ref_logp = torch.cat(ref_chunks, dim=1).detach()
+                    del ref_out, ref_chunks
 
             model.train()
             out = model(input_ids=input_ids, use_cache=False)
-            logits = out.logits[:, p_len - 1 : -1, :].float()
-            ce_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), target_ids.reshape(-1))
+            ce_sum = torch.zeros((), device="cuda:0", dtype=torch.float32)
+            kl_sum = torch.zeros((), device="cuda:0", dtype=torch.float32)
+            for s0 in range(0, n_tok, chunk_sz):
+                s1 = min(s0 + chunk_sz, n_tok)
+                c_log = out.logits[:, p_len - 1 + s0 : p_len - 1 + s1, :].float()
+                t_sub = target_ids[:, s0:s1]
+                lp = F.log_softmax(c_log, dim=-1).gather(-1, t_sub.unsqueeze(-1)).squeeze(-1)
+                ce_sum = ce_sum + (-lp.sum())
+                if ref_logp is not None:
+                    kl_diff = (ref_logp[:, s0:s1] - lp).clamp(-10.0, 10.0)
+                    kl_sum = kl_sum + (torch.exp(kl_diff) - kl_diff - 1.0).sum()
 
+            ce_loss = ce_sum / max(n_tok, 1)
             loss = ce_loss
             kl_val = 0.0
             if ref_logp is not None:
-                curr_logp = F.log_softmax(logits, dim=-1).gather(-1, target_ids.unsqueeze(-1)).squeeze(-1)
-                kl_diff = (ref_logp - curr_logp).clamp(-10.0, 10.0)
-                kl_pen = (torch.exp(kl_diff) - kl_diff - 1.0).mean()
+                kl_pen = kl_sum / max(n_tok, 1)
                 loss = loss + args.kl_coef * kl_pen
                 kl_val = kl_pen.item()
 
             (loss / args.grad_accum).backward()
+            del out
             step_ce += ce_loss.item() / args.grad_accum
             step_kl += kl_val / args.grad_accum
 
