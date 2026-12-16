@@ -74,21 +74,30 @@ jepa_rsi/
 ├── LICENSE                   # Apache 2.0
 ├── jepa_rsi/                 # Core Python package + runnable bash pipelines
 │   ├── qwen4_loader.py       # Streaming W4A16 Triton loader + CPU FP8 PLE + QSA LoRA + Qwen4 ChatML/<think>
-│   ├── qwen4_block_jepa.py   # BlockLatentDeltaPredictor (v1), ContrastiveBlockTangentPredictor (v2), losses
+│   ├── qwen4_block_jepa.py   # BlockLatentDeltaPredictor (v1), ContrastiveBlockTangentPredictor (v2/v3), losses
 │   ├── preflight.py          # Hardware/VRAM/Triton/zero-init/backward preflight gate
-│   ├── verifier.py           # Isolated Python subprocess sandbox + balanced-brace math verifier
+│   ├── verifier.py           # Python subprocess sandbox + SymPy algebraic math + GPQA/MMLU-Pro/BBH MCQ verifiers
 │   ├── prepare_data.py       # Stratified train/val splitter + on-policy PyTorch trace collector
-│   ├── build_verified_sft.py # 100%-sandbox-verified RFT + canonical + external teacher distillation builder
-│   ├── stage0_5_sft.py       # v2 KL-anchored Verified SFT + Contrastive Tangent JEPA trainer
-│   ├── stage1_rsi_v2.py      # v2 Stabilized gradient-accumulated GRPO + online contrastive reranker
-│   ├── eval_rsi.py           # Held-out pass@1, pass@4, latent_bo4@1, AUROC, eff_rank evaluator
+│   ├── prepare_tier1_data.py # Zero-leakage Tier 1 splits (LCB v6, AIME 24/25, MATH-500 L4–5, dual-effort tagged)
+│   ├── prepare_general_eval.py # Strictly held-out non-coding general eval suite (GPQA-Diamond, MMLU-Pro, BBH)
+│   ├── collect_tier1_distill.py # High-effort pass@K verified distillation (Basalt 260 tok/s OpenAI or PyTorch)
+│   ├── build_verified_sft.py # 100%-sandbox-verified RFT + canonical + dual-effort teacher distillation builder
+│   ├── stage0_5_sft.py       # KL-anchored Verified SFT (chunked CE/KL for S=2048) + Contrastive Tangent JEPA
+│   ├── calibrate_reranker.py # 5-fold grouped-CV 2-weight logistic combiner for zero-exec Best-of-N reranking
+│   ├── stage1_rsi_v2.py      # Stabilized gradient-accumulated GRPO + dual-effort routing + online reranker
+│   ├── probe_jepa_generalization.py # 2x2 cross-domain (Code <-> Math) transfer, depth, prefix & subspace probe
+│   ├── merge_safetensors.py  # Lossless, non-destructive standalone safetensors LoRA merger (--dry-run / --verify)
+│   ├── merge_to_basalt.py    # Surgical, bit-exact Basalt `.basalt` v2 `dense_i8` LoRA merger (--dry-run / --verify)
+│   ├── eval_rsi.py           # Held-out pass@1, pass@4, latent_bo4@1, AUROC, eff_rank, per-source evaluator
 │   ├── run_v2_pipeline.sh    # Full v2 training + eval runner
 │   └── eval_full_104.sh      # Full 104-task Base vs. v2 statistical confirmation runner
+├── docs/
+│   └── JEPA_GENERALIZATION_RESEARCH.md # Anti-benchmaxing research log & open_solved_jepa vs. INTACT-JEPA analysis
 ├── hf/
 │   ├── README.md             # Publication-ready Hugging Face Model Card (with 104-task table)
 │   └── prepare_hf_release.sh # Stages & uploads the 23.2 MB HF release bundle
 ├── results/                  # Archived JSON/JSONL/TXT evaluation & training metrics (tracked in git)
-├── runbooks/                 # Original Qwen4 & Inkling JEPA-RSI engineering runbooks
+├── runbooks/                 # Qwen4, Inkling-2-Mini & Tier 1 engineering runbooks
 ├── models/                   # (gitignored) symlink/path to Qwen4-35B-A3B-GPTQ-Int4
 ├── checkpoints/              # (gitignored) local trained checkpoints (winning: checkpoints/v2_stage1/cycle_004)
 ├── data/                     # (gitignored) local verifiable splits & traces
@@ -119,18 +128,24 @@ bash hf/prepare_hf_release.sh
 
 ---
 
-## 6. Honest Limitations & Next Steps
+## 6. Honest Limitations, Tier 1 (v3) & Future v4 (`INTACT-JEPA`) Research Direction
 
-- **Eval regime:** Confirmed numbers use `reasoning_effort="low"` and `max_new_tokens=640`; high-effort (`4k–16k` token) behavior has not yet been benchmarked.
-- **Hard contest coding & Olympiad math:** LiveCodeBench v6 raw `pass@1` dipped `−5.6%` (`pass@4` flat at `50%`) and AIME25 stayed `0/4` at 640 tokens because v2 SFT only had 18 LCB and 2 AIME25 examples.
-- **What's next (see [ROADMAP.md](ROADMAP.md)):**
-  1. Surgical lossless merge of `checkpoints/v2_stage1/cycle_004/lora/` into standalone safetensors AND local `Qwen4-35B-A3B-NVFP4.basalt` (serving at 100+ tok/s!).
-  2. Verified teacher distillation for LiveCodeBench v6, MATH-500, and AIME 2024/2025 (`--extra-distill-jsonl`).
-  3. Specialized domain RSI with deterministic verifiers: **Rust/CUDA** (`cargo test`), **TypeScript** (`tsc`/`vitest`), **SQL** (DuckDB/SQLite), **Linux/DevOps** (Terminal-Bench), and **Czech technical coding**.
-  4. Install `causal_conv1d` + `flash-linear-attention` (`sm_120`) for 3–5× faster PyTorch rollouts & training.
+- **Eval regime & anti-benchmaxing:** Confirmed v2 numbers use `reasoning_effort="low"` and `max_new_tokens=640` on held-out splits of the same coding/math families used in training. To distinguish **genuine general reasoning** from in-distribution adaptation, we added:
+  1. A **170-task strictly held-out, non-coding General Intelligence Eval Suite** (`jepa_rsi/prepare_general_eval.py`: **GPQA-Diamond** `n=40`, **MMLU-Pro** `n=70` across 14 disciplines, **BBH Logic** `n=60` — never used for training).
+  2. A **Cross-Domain JEPA Generalization Probe** (`jepa_rsi/probe_jepa_generalization.py`) testing zero-shot `Code ↔ Math` AUROC, layer-depth separability (`b=0..9`), early `<think>` prefix divergence (`25%..100%`), and cross-domain subspace alignment.
+- **Tier 1 (v3 — in progress, see [runbooks/tier1_algorithms_math_plan.md](runbooks/tier1_algorithms_math_plan.md)):**
+  - `fla 0.6.1` + native `sm_120` `causal_conv1d 1.7.0` installed; non-destructive `merge_safetensors.py` and bit-exact `merge_to_basalt.py` built & dry-run verified.
+  - High-effort verified distillation (`260 tok/s` via Basalt) expanded hard-task SFT from `20 → 619` verified rows (`75/102` LiveCodeBench v6, `49/56` AIME 24/25, `193/209` MATH-500 L4–5), with `sympy` algebraic equivalence, dual-effort (`low`/`high`) training, and 5-fold CV calibrated reranking.
+- **Future v4 — Beyond Domain Adapters via [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056)):**
+  While our v2/v3 `ContrastiveBlockTangentPredictor` drew from [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)'s decoupled locus + odd-symmetric fiber over **layer depth (`z_b → z_{b+1}`)**, auditing the original author's [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) repo (Junhan Sun, Hao Zhao, Guofeng Zhang) motivates a deeper v4 architecture for general problem-solving representations (full comparison & research log in [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md)):
+  1. **Temporal Reasoning-Step & Self-Repair JEPA (`z_t → z_{t+1}` & `z_t → sg(z_solved)`):** Shift from layer depth to **problem-solving state transitions** (subproblem decomposition steps and `(failed_attempt + sandbox_error) → verified_fixed_attempt` self-repair turns) using INTACT's exact **isomorphic 4-slot grammar** `[z_t, m_t, z_t * m_t, A(a_{t-1})]` shared across both `m_local = z_{t+1} - z_t` and `m_goal = sg(z_solved) - z_t` — with **no pointwise `‖m_goal − m_local‖₂` penalty** (INTACT's *Conditional Action Quotient* for cross-domain invariance).
+  2. **Characteristic-Function `SIGReg` (+ optional `SADL`):** Upgrade our 4-moment `sigreg_loss` to INTACT's exact Epps-Pulley characteristic-function `SIGReg` (17 knots × 1,024 projections) for stronger collapse prevention.
+  3. **Guarded-A Test-Time Pruning & Steering:** Use the intent/prefix operator to abort failing trajectories early and verify locally instead of spending full compute on blind Best-of-N rollouts (keeping total adapter + head bundle compact at `~40–95 MB`, with `0%` extra latency once LoRA is merged).
 
 ## License & Acknowledgements
 
 - Code & adapter weights released under **Apache 2.0** ([LICENSE](LICENSE)).
 - Base model: [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B).
-- Tangent-bundle JEPA inspiration: [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa).
+- JEPA foundations & inspiration:
+  - [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056), Junhan Sun, Hao Zhao, Guofeng Zhang) — isomorphic local/goal intent-to-action grammar, Conditional Action Quotient, Epps-Pulley `SIGReg`, and Guarded-A local verification (v4 roadmap).
+  - [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) — decoupled locus + odd-symmetric polarity fiber, `sg(z)` discipline, and tangent-space CKA/hybrid loss (v2/v3 reranker).

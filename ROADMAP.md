@@ -4,18 +4,13 @@ Prioritized engineering roadmap starting from our confirmed v2 baseline (**`53.6
 
 ---
 
-## Tier 0 — Ship Standalone Weights & Speed Up Rollouts (Next Up)
+## Tier 0 — Ship Standalone Weights & Speed Up Rollouts *(Scripts Ready, Non-Destructive)*
 
-1. **Lossless Safetensors LoRA Merger (`jepa_rsi/merge_safetensors.py`):**
-   - Merge `checkpoints/v2_stage1/cycle_004/lora/` (`W_base + 2.0 * B @ A`) into the 40 BF16 QSA tensors across shards `model-w4a16-00004/00005/00006.safetensors` (hardlinking the 14 untouched shards into a clean standalone checkpoint, never modifying original base weights).
-   - Verify exact logit parity (`max_abs_diff < 1e-3`) between merged standalone model vs. base + PEFT adapter.
-2. **Surgical Basalt `.basalt` Merger (`jepa_rsi/merge_to_basalt.py`):**
-   - Re-quantize only those 40 merged BF16 QSA matrices into `dense` (Q6_K/Q8_0) + `dense_i8` (rowwise INT8) of `/home/chleba/Documents/basalt/model/Inkling-2-Mini/Qwen4-35B-A3B-NVFP4.basalt`, stream-copying all untouched sections (`experts`, `gguf`/PLE, `mtp`, `vision`, `dflash2`) via `/home/chleba/Documents/basalt-git/tools/model_file.py`.
-   - Validate via `verify_pack.py` and serve via `basalt-qwen4-35b.sh` at **100+ tok/s** Blackwell NVFP4 + speculative decode!
-   - **Compounding payoff:** Wire Basalt's OpenAI HTTP API as the **5–8× faster rollout engine** for v3 RSI cycles (periodic merge every cycle → 50+ tasks/cycle overnight!).
-3. **Publish GitHub Repo & 23 MB Hugging Face Release:**
-   - Push `/home/chleba/Documents/jepa_rsi` to GitHub.
-   - Upload staged bundle: `bash hf/prepare_hf_release.sh --upload <user>/qwen4-35b-a3b-jepa-rsi-v2`.
+1. **[DONE — Ready for optional run] Lossless Safetensors LoRA Merger (`jepa_rsi/merge_safetensors.py`):**
+   - Non-destructive merger (`W_base + scaling * B @ A` in FP32) rewriting only the 3 BF16 QSA shards (`9.20 GiB`) and hardlinking the 14 untouched shards (`33.05 GiB`). Verified via real `--dry-run` (40/40 targets) and synthetic unit test.
+2. **[DONE — Ready for optional run] Surgical Basalt `.basalt` Merger (`jepa_rsi/merge_to_basalt.py`):**
+   - Verified `only_copy=True` in `Qwen4-35B-A3B-NVFP4.basalt` and **40/40 bit-exact parity** with Basalt's rowwise INT8 `dense_i8` format. Splices only the 40 patched QSA tensors into a separate `.basalt` file while stream-copying all untouched sections (`experts`, `gguf`, `mtp`, `vision`, `dflash2`).
+3. **[DONE] GitHub Repo Published** (`master`). HF upload staged under `hf_export/`.
 
 ---
 
@@ -44,9 +39,15 @@ Apply the exact proven **KL-Anchored Verified SFT (`kl >= 0.05`) + Detached Cont
 
 ---
 
-## Tier 3 — Engine Speed & Architecture Scaling
+## Tier 3 — Engine Speed, Generalization Research & v4 (`INTACT-JEPA`) Scaling
 
-1. **Install `causal_conv1d` + `flash-linear-attention` (`fla`) for Blackwell `sm_120`:** Eliminates PyTorch reference GDN fallback for **3–5× faster** training & evaluation.
-2. **Inference-Time Zero-Execution Best-of-4 Wrapper:** Expose a local CLI/HTTP wrapper that generates 4 `<think>` prefixes in parallel, scores them with `LatentTrajectoryVerifier` + `ContrastiveBlockTangentPredictor` (zero code execution), and completes only the winning trajectory — giving **~+6–10% `pass@1`** even on open-ended prompts with no unit tests.
-3. **Wider LoRA Target Ablation (v3):** Once multi-domain data grows (Rust + LCB + SQL + Math), ablate adding rank-8 LoRA to the 30 GDN `in_proj`/`out_proj` or shared experts (still BF16, `< 0.5 GiB` VRAM) strictly against the 104-task + domain val suites.
-4. **Extend to `Inkling-2-Mini` (`runbooks/inkling_2_mini_latent_jepa_verifiable_rsi_runbook.md`):** Port `ContrastiveBlockTangentPredictor` (`sg(z)`) + KL-SFT + stabilized GRPO to the looped Inkling-2-Mini architecture (`layers 6..17` across loop iterations 1→2→3).
+1. **[DONE] Installed `flash-linear-attention` (`0.6.1`) + native `sm_120` `causal_conv1d` (`1.7.0`):** Full 30/30 GDN dispatch verified (`S=512` prefill `548 ms`, full LoRA+JEPA train step `3.20 s`).
+2. **Anti-Benchmaxing & Generalization Suite (`docs/JEPA_GENERALIZATION_RESEARCH.md`):**
+   - Strictly held-out non-coding general evals (`data/tasks_val_general.jsonl`: **GPQA-Diamond** `n=40`, **MMLU-Pro** `n=70`, **BBH Logic** `n=60`).
+   - 2×2 cross-domain `Code ↔ Math` JEPA transfer, layer-depth, early-prefix (`25%..100%`), and subspace alignment probe (`jepa_rsi/probe_jepa_generalization.py`).
+3. **v4 — `zju3dv/INTACT-JEPA`-Inspired Temporal Reasoning-Step & Self-Repair JEPA (`arXiv:2607.26056`):**
+   - Upgrade `sigreg_loss` to INTACT's exact Epps-Pulley characteristic-function `SIGReg` (+ evaluate `zju3dv/SADL`).
+   - Shift JEPA from layer-depth (`z_b → z_{b+1}`) to **reasoning-step & error-correction transitions** (`m_local = z_{t+1} - z_t`, `m_goal = sg(z_solved) - z_t`) with INTACT's isomorphic 4-slot grammar `[z_t, m_t, z_t * m_t, A(a_{t-1})]` and Conditional Action Quotient for cross-domain invariance.
+   - Expose **Guarded-A** early-prefix pruning / zero-execution Best-of-4 inference wrapper.
+4. **Wider LoRA Target Ablation (`v4-Wide`):** Once multi-domain data scales (Python + Math + Rust + SQL), ablate rank-8 LoRA on the 30 GDN `in_proj`/`out_proj` + 40 shared experts (`~55–95 MB` total bundle, `0%` runtime overhead when merged) strictly against both coding/math AND general intelligence val suites.
+5. **Extend to `Inkling-2-Mini` (`runbooks/inkling_2_mini_latent_jepa_verifiable_rsi_runbook.md`):** Port `ContrastiveBlockTangentPredictor` (`sg(z)`) + KL-SFT + stabilized GRPO to the looped Inkling-2-Mini architecture (`layers 6..17` across loop iterations 1→2→3).
