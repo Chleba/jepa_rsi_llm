@@ -1,6 +1,8 @@
-# Latent JEPA + Verifiable RSI (`jepa_rsi`)
+# Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen4-35b-a3b`)
 
-**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using KL-Anchored Verified SFT, Stabilized GRPO, and `open_solved_jepa`-inspired Contrastive Tangent-Bundle Reranking.**
+> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (tagged **`v3`**, ~23 MB precision-agnostic BF16 QSA LoRA + calibrated JEPA reranker) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
+
+**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using KL-Anchored Verified SFT, Stabilized GRPO, and `open_solved_jepa` / `INTACT-JEPA` Contrastive Latent Reasoning.**
 
 - **Confirmed across 104 unseen held-out tasks (832 rollouts):**
   - Raw `pass@1`: **`53.61% → 65.87%` (`+12.26%`, two-sided sign-test `p = 0.0031`)**
@@ -150,25 +152,27 @@ bash scripts/run_v3_pipeline.sh
   --out-pack /path/to/Qwen4-35B-A3B-NVFP4-jepa-rsi-v3.basalt \
   --verify
 
-# 4. Upload compact ~23 MB LoRA + JEPA bundle to Hugging Face Hub
-CYCLE_DIR=checkpoints/v3_stage1/cycle_004 bash hf/prepare_hf_release.sh --upload <your-hf-user>/qwen4-35b-a3b-jepa-rsi-v3
+# 4. Gated, tagged manual release to Hugging Face (`chleba/breadwen4-35b-a3b-lora`, auto-checks anti-benchmaxing gate)
+bash hf/release_breadwen4.sh --version v3 --upload-adapter
 ```
 
-### Use a Trained LoRA Directly in Python (Without Merging)
+### Use `breadwen4-35b-a3b` LoRA Directly from Hugging Face (Without Merging)
+
+Because the LoRA targets only Qwen4's **10 native-BF16 Sparse Attention (QSA) layers**, it is precision-agnostic and works directly on **full BF16 `Qwen/Qwen4-35B-A3B`** (`transformers` + `peft`) as well as single-GPU 32 GiB GPTQ-Int4:
 
 ```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
-from jepa_rsi.qwen4_loader import load_qwen4_gptq_int4, format_qwen4_chat_prompt, decode_qwen4_completion
 
-model, tokenizer = load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")
-model = PeftModel.from_pretrained(model, "checkpoints/v3_stage1/cycle_004/lora")
+base_id = "Qwen/Qwen4-35B-A3B"
+tokenizer = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
+model = AutoModelForCausalLM.from_pretrained(base_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True)
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v3")
 model.eval()
-
-prompt = format_qwen4_chat_prompt("You are an expert programmer.", "Write a Python quicksort.", reasoning_effort="low")
-ids = tokenizer(prompt, return_tensors="pt").input_ids.to("cuda:0")
-out = model.generate(ids, max_new_tokens=640, temperature=0.6, do_sample=True)
-print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
 ```
+
+*(Single-GPU 32 GiB RTX 5090 alternative using GPTQ-Int4 routed experts + BF16 QSA: load with `load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")` from `jepa_rsi/qwen4_loader.py` and attach the exact same `chleba/breadwen4-35b-a3b-lora` adapter.)*
 
 *(To reproduce the banked v2 baseline specifically: `bash jepa_rsi/run_v2_pipeline.sh` and `bash jepa_rsi/eval_full_104.sh`.)*
 
@@ -189,11 +193,12 @@ print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
 - Collected **619 high-effort verified traces** via Basalt (`260 tok/s`): `75/102` LiveCodeBench v6, `49/56` AIME 24/25, `193/209` MATH-500 L4–5 → **1,047 100%-sandbox-verified dual-effort SFT rows** (`sympy` symbolic verifier + Python sandbox).
 - Confirmed **anti-benchmaxing generalization** on our 60-task strictly held-out non-coding suite (`75.0% → 78.3%`, **GPQA-Diamond `+10%`**, **MMLU-Pro `+5%`**, **`0.8609` zero-shot verifier AUROC**).
 
-### Active `v4` Prototype — Mid-Layer + [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056))
+### Active `v4` Prototype — Mid-Layer + [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056)) + 3D Intelligence Suite
 Guided directly by Experiment 1 and our audit of the original author's [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) repo (full blueprint in [runbooks/v4_intact_jepa_prototype_plan.md](runbooks/v4_intact_jepa_prototype_plan.md)):
-1. **Mid-Layer Invariant Verifier (`Blocks 4–6`, Layers `19, 23, 27`) + Cross-Domain Shift Invariance + Epps-Pulley `SIGReg`:** Moves latent pooling out of Layer 39's token-syntax space into the `+0.448` cross-domain reasoning peak.
+1. **Mid-Layer Invariant Verifier (`Blocks 4–6`, Layers `19, 23, 27`) + Cross-Domain Shift Invariance + Epps-Pulley `SIGReg` (Gate 4A PASSED):** Lifted held-out AUROC **`0.7623 → 0.8220` (`+5.97%`)**, zero-shot `Math → Code` **`0.5214 → 0.6482` (`+12.68%`)**, and 50%-`<think>` prefix (`0.7648`) already beats v3's full 100%-`<think>` trace (`0.7623`).
 2. **INTACT 4-Slot Temporal Reasoning-Step & Self-Repair Operator:** Shifts JEPA from layer depth to multi-step decomposition and `(failed_attempt + sandbox_error) → verified_fixed_attempt` repair transitions using `[z_t, m_t, z_t * m_t, A(a_{t-1})]` across `m_local = z_{t+1} - z_t` and `m_goal = sg(z_solved) - z_t` (no pointwise `‖m_goal − m_local‖₂` penalty; INTACT's *Conditional Action Quotient*).
-3. **Guarded-A Early-Prefix Pruning:** Prune doomed trajectories at `35%–50%` of `<think>` instead of spending full tokens on blind Best-of-4 rollouts.
+3. **4-Pillar Verifiable 3D Intelligence Domain (`jepa_rsi/prepare_3d_data.py`):** Adds a 3rd independent verifiable domain (`3d_spatial_rotation`, `3d_solid_geometry`, `3d_graphics_robotics_code`, and Node.js-executed `3d_threejs_verified` scene graphs) with strictly disjoint Train (`125`) and Val (`55`) suites.
+4. **Guarded-A Early-Prefix Pruning (`jepa_rsi/guarded_a_inference.py`):** Prune doomed trajectories at `35%–50%` of `<think>` instead of spending full tokens on blind Best-of-4 rollouts.
 
 ## License & Acknowledgements
 
