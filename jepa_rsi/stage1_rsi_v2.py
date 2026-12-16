@@ -57,10 +57,16 @@ def build_prompt_text(
 ) -> str:
     user_content = task["prompt"]
     if stepping_stone:
-        user_content += (
-            "\n\nHint: Be concise. Outline the exact input/output contract and edge cases "
-            "briefly inside <think>, then write clean, self-contained code."
-        )
+        if task.get("domain") == "math_boxed":
+            user_content += (
+                "\n\nHint: Be concise and rigorous. Verify each algebraic step briefly inside <think>, "
+                "then put your final simplified answer inside \\boxed{...}."
+            )
+        else:
+            user_content += (
+                "\n\nHint: Be concise. Outline the exact input/output contract and edge cases "
+                "briefly inside <think>, then write clean, self-contained code."
+            )
     return format_qwen4_chat_prompt(
         system_prompt=task["system_prompt"],
         user_prompt=user_content,
@@ -68,11 +74,18 @@ def build_prompt_text(
     )
 
 
-def _token_logprobs(model, input_ids: torch.Tensor, prompt_len: int) -> torch.Tensor:
+def _token_logprobs(model, input_ids: torch.Tensor, prompt_len: int, chunk_sz: int = 256) -> torch.Tensor:
     outputs = model(input_ids=input_ids, use_cache=False)
-    logits = outputs.logits[:, prompt_len - 1 : -1, :].float()
     target_ids = input_ids[:, prompt_len:]
-    return F.log_softmax(logits, dim=-1).gather(-1, target_ids.unsqueeze(-1)).squeeze(-1)
+    n_tok = target_ids.shape[1]
+    chunks = []
+    for s0 in range(0, n_tok, chunk_sz):
+        s1 = min(s0 + chunk_sz, n_tok)
+        sub_logits = outputs.logits[:, prompt_len - 1 + s0 : prompt_len - 1 + s1, :].float()
+        sub_tgt = target_ids[:, s0:s1]
+        chunks.append(F.log_softmax(sub_logits, dim=-1).gather(-1, sub_tgt.unsqueeze(-1)).squeeze(-1))
+    del outputs
+    return torch.cat(chunks, dim=1)
 
 
 @torch.no_grad()
@@ -358,10 +371,12 @@ def main() -> None:
     ).to(device="cuda:0", dtype=torch.bfloat16)
     verifier = LatentTrajectoryVerifier(hidden_size=hidden_size).to(device="cuda:0", dtype=torch.bfloat16)
 
+    init_reranker_weights = None
     if args.init_jepa and os.path.exists(args.init_jepa):
         ckpt = torch.load(args.init_jepa, map_location="cuda:0", weights_only=True)
         tangent_pred.load_state_dict(ckpt["tangent_predictor"])
         verifier.load_state_dict(ckpt["verifier"])
+        init_reranker_weights = ckpt.get("reranker_weights")
         print(f"[v2-stage1] Loaded Contrastive Tangent JEPA + Verifier from {args.init_jepa}", flush=True)
 
     # Pure capture-only hooks (predictor=None, inject=False -> zero residual corruption!)
@@ -607,18 +622,18 @@ def main() -> None:
         cyc_dir = os.path.join(args.out_dir, f"cycle_{cycle:03d}")
         os.makedirs(cyc_dir, exist_ok=True)
         model.save_pretrained(os.path.join(cyc_dir, "lora"))
-        torch.save(
-            {
-                "cycle": cycle,
-                "hidden_size": hidden_size,
-                "bottleneck_dim": 512,
-                "fiber_rank": 16,
-                "block_exit_layers": list(BLOCK_EXIT_LAYERS),
-                "tangent_predictor": tangent_pred.state_dict(),
-                "verifier": verifier.state_dict(),
-            },
-            os.path.join(cyc_dir, "contrastive_jepa_verifier.pt"),
-        )
+        save_payload = {
+            "cycle": cycle,
+            "hidden_size": hidden_size,
+            "bottleneck_dim": 512,
+            "fiber_rank": 16,
+            "block_exit_layers": list(BLOCK_EXIT_LAYERS),
+            "tangent_predictor": tangent_pred.state_dict(),
+            "verifier": verifier.state_dict(),
+        }
+        if init_reranker_weights is not None:
+            save_payload["reranker_weights"] = init_reranker_weights
+        torch.save(save_payload, os.path.join(cyc_dir, "contrastive_jepa_verifier.pt"))
         with open(curr_path, "w", encoding="utf-8") as cf:
             json.dump(curriculum, cf, indent=2)
 
