@@ -482,8 +482,13 @@ def train_and_eval_intact(
         pa = tr["prev_a"][idx].to(device)
         ta = tr["tgt_a"][idx].to(device)
 
-        losses = op.intact_loss(zt, zn, zg, pa, ta, class_weights=class_w)
-        loss = losses["total"]
+        losses = op.intact_loss(zt, zn, zg, pa, ta, class_weights=class_w, w_sigreg=0.35)
+        # Also penalize delta direction error so F_psi predicts the actual step change (zn - zt), not identity!
+        z_hat_b = op.predict_next(zt, ta)
+        delta_pred = z_hat_b - zt
+        delta_true = (zn - zt).detach()
+        l_delta_cos = (1.0 - F.cosine_similarity(delta_pred.float(), delta_true.float(), dim=-1)).mean()
+        loss = losses["total"] + 0.5 * l_delta_cos
 
         if has_rep:
             ridx = torch.randint(0, len(rep_train), (min(64, len(rep_train)),))
@@ -508,6 +513,7 @@ def train_and_eval_intact(
 
         z_hat = op.predict_next(zt_e, ta_e)
         fwd_cos = float(F.cosine_similarity(z_hat, zn_e, dim=-1).mean().item())
+        delta_cos = float(F.cosine_similarity(z_hat - zt_e, zn_e - zt_e, dim=-1).mean().item())
         local_preds = op.intent_logits(zt_e, zn_e - zt_e, pa_e).argmax(dim=-1).cpu().tolist()
         goal_preds = op.intent_logits(zt_e, zg_e - zt_e, pa_e).argmax(dim=-1).cpu().tolist()
         tgts = ta_e.cpu().tolist()
@@ -529,6 +535,7 @@ def train_and_eval_intact(
     metrics = {
         "n_test_transitions": len(tgts),
         "fwd_cos": round(fwd_cos, 4),
+        "delta_cos": round(delta_cos, 4),
         "local_intent_macro_f1": round(local_f1, 4),
         "goal_intent_macro_f1": round(goal_f1, 4),
         "majority_macro_f1": round(maj_f1, 4),
