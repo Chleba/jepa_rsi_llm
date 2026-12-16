@@ -264,6 +264,8 @@ def shaped_reward(task: Dict[str, Any], comp: str, passed: bool, format_bonus: f
     if task["domain"].startswith("python"):
         code = extract_python_code(comp, entry_point=task.get("entry_point"))
         return format_bonus if code else 0.0
+    if task["domain"] == "threejs_node":
+        return format_bonus if ("buildScene" in ans) else 0.0
     return format_bonus if ("\\boxed{" in ans) else 0.0
 
 

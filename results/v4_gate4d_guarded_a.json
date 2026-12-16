@@ -1,0 +1,461 @@
+{
+  "summary": {
+    "num_tasks": 24,
+    "guarded_a_acc": 0.6667,
+    "token_savings_vs_full_bo4": 0.3722,
+    "total_tokens": 20356,
+    "est_full_bo4_tokens": 32424,
+    "by_source": {
+      "mbpp_plus": {
+        "passed": 10,
+        "n": 13,
+        "acc": 0.7692
+      },
+      "livecodebench_v6": {
+        "passed": 1,
+        "n": 5,
+        "acc": 0.2
+      },
+      "humaneval_plus": {
+        "passed": 5,
+        "n": 6,
+        "acc": 0.8333
+      }
+    },
+    "elapsed_s": 966.0
+  },
+  "records": [
+    {
+      "task_id": "mbpp/Mbpp/592",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.8668,
+        0.9295,
+        0.1682,
+        0.9796
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 159,
+      "total_toks": 959,
+      "est_full_bo4_toks": 1436,
+      "win_len": 359
+    },
+    {
+      "task_id": "mbpp/Mbpp/234",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9971,
+        0.9971,
+        0.8314,
+        0.9593
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 415,
+      "cont_gen_toks": 0,
+      "total_toks": 415,
+      "est_full_bo4_toks": 415,
+      "win_len": 48
+    },
+    {
+      "task_id": "mbpp/Mbpp/793",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9969,
+        0.9966,
+        0.9954,
+        0.9972
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 681,
+      "cont_gen_toks": 21,
+      "total_toks": 702,
+      "est_full_bo4_toks": 884,
+      "win_len": 221
+    },
+    {
+      "task_id": "lcb/abc393_d",
+      "source": "livecodebench_v6",
+      "passed": 0,
+      "error": "empty_code",
+      "scores": [
+        0.0018,
+        0.0026,
+        0.0015,
+        0.0009
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "humaneval/HumanEval/13",
+      "source": "humaneval_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9855,
+        0.9937,
+        0.9882,
+        0.9741
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 647,
+      "cont_gen_toks": 62,
+      "total_toks": 709,
+      "est_full_bo4_toks": 1048,
+      "win_len": 262
+    },
+    {
+      "task_id": "humaneval/HumanEval/5",
+      "source": "humaneval_plus",
+      "passed": 0,
+      "error": "assertion_error",
+      "scores": [
+        0.9986,
+        0.9989,
+        0.9984,
+        0.9985
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 726,
+      "cont_gen_toks": 84,
+      "total_toks": 810,
+      "est_full_bo4_toks": 1136,
+      "win_len": 284
+    },
+    {
+      "task_id": "lcb/abc399_d",
+      "source": "livecodebench_v6",
+      "passed": 0,
+      "error": "empty_code",
+      "scores": [
+        0.0008,
+        0.0007,
+        0.0024,
+        0.0009
+      ],
+      "best_idx": 2,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "mbpp/Mbpp/261",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9989,
+        0.9986,
+        0.9982,
+        0.9467
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 99,
+      "total_toks": 899,
+      "est_full_bo4_toks": 1196,
+      "win_len": 299
+    },
+    {
+      "task_id": "lcb/abc389_f",
+      "source": "livecodebench_v6",
+      "passed": 0,
+      "error": "empty_code",
+      "scores": [
+        0.0007,
+        0.0007,
+        0.0007,
+        0.0007
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "mbpp/Mbpp/753",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.5292,
+        0.9461,
+        0.9769,
+        0.4678
+      ],
+      "best_idx": 2,
+      "prefix_gen_toks": 693,
+      "cont_gen_toks": 0,
+      "total_toks": 693,
+      "est_full_bo4_toks": 693,
+      "win_len": 93
+    },
+    {
+      "task_id": "humaneval/HumanEval/79",
+      "source": "humaneval_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.0005,
+        0.2394,
+        0.0026,
+        0.0006
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 787,
+      "cont_gen_toks": 0,
+      "total_toks": 787,
+      "est_full_bo4_toks": 787,
+      "win_len": 187
+    },
+    {
+      "task_id": "mbpp/Mbpp/244",
+      "source": "mbpp_plus",
+      "passed": 0,
+      "error": "syntax_error",
+      "scores": [
+        0.0019,
+        0.0687,
+        0.1649,
+        0.0009
+      ],
+      "best_idx": 2,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "mbpp/Mbpp/644",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9978,
+        0.9964,
+        0.9975,
+        0.9437
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 655,
+      "cont_gen_toks": 0,
+      "total_toks": 655,
+      "est_full_bo4_toks": 720,
+      "win_len": 180
+    },
+    {
+      "task_id": "mbpp/Mbpp/124",
+      "source": "mbpp_plus",
+      "passed": 0,
+      "error": "empty_code",
+      "scores": [
+        0.0139,
+        0.7711,
+        0.0821,
+        0.7582
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "mbpp/Mbpp/798",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9991,
+        0.9985,
+        0.9954,
+        0.0561
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 508,
+      "cont_gen_toks": 0,
+      "total_toks": 508,
+      "est_full_bo4_toks": 508,
+      "win_len": 37
+    },
+    {
+      "task_id": "humaneval/HumanEval/30",
+      "source": "humaneval_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9988,
+        0.9989,
+        0.9989,
+        0.9977
+      ],
+      "best_idx": 2,
+      "prefix_gen_toks": 618,
+      "cont_gen_toks": 0,
+      "total_toks": 618,
+      "est_full_bo4_toks": 618,
+      "win_len": 153
+    },
+    {
+      "task_id": "mbpp/Mbpp/293",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9985,
+        0.0935,
+        0.0009,
+        0.9878
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 723,
+      "cont_gen_toks": 31,
+      "total_toks": 754,
+      "est_full_bo4_toks": 924,
+      "win_len": 231
+    },
+    {
+      "task_id": "lcb/abc398_g",
+      "source": "livecodebench_v6",
+      "passed": 0,
+      "error": "empty_code",
+      "scores": [
+        0.4489,
+        0.9343,
+        0.4268,
+        0.9988
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 440,
+      "total_toks": 1240,
+      "est_full_bo4_toks": 2560,
+      "win_len": 640
+    },
+    {
+      "task_id": "mbpp/Mbpp/281",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9992,
+        0.9977,
+        0.9729,
+        0.9992
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 471,
+      "cont_gen_toks": 0,
+      "total_toks": 471,
+      "est_full_bo4_toks": 471,
+      "win_len": 34
+    },
+    {
+      "task_id": "lcb/abc394_a",
+      "source": "livecodebench_v6",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9982,
+        0.9984,
+        0.9983,
+        0.9981
+      ],
+      "best_idx": 1,
+      "prefix_gen_toks": 285,
+      "cont_gen_toks": 0,
+      "total_toks": 285,
+      "est_full_bo4_toks": 285,
+      "win_len": 60
+    },
+    {
+      "task_id": "humaneval/HumanEval/56",
+      "source": "humaneval_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9988,
+        0.9935,
+        0.9981,
+        0.9988
+      ],
+      "best_idx": 0,
+      "prefix_gen_toks": 686,
+      "cont_gen_toks": 96,
+      "total_toks": 782,
+      "est_full_bo4_toks": 1184,
+      "win_len": 296
+    },
+    {
+      "task_id": "mbpp/Mbpp/420",
+      "source": "mbpp_plus",
+      "passed": 0,
+      "error": "assertion_error",
+      "scores": [
+        0.5288,
+        0.0943,
+        0.0121,
+        0.7958
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 200,
+      "total_toks": 1000,
+      "est_full_bo4_toks": 1600,
+      "win_len": 400
+    },
+    {
+      "task_id": "mbpp/Mbpp/777",
+      "source": "mbpp_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9118,
+        0.9962,
+        0.999,
+        0.9964
+      ],
+      "best_idx": 2,
+      "prefix_gen_toks": 800,
+      "cont_gen_toks": 430,
+      "total_toks": 1230,
+      "est_full_bo4_toks": 2520,
+      "win_len": 630
+    },
+    {
+      "task_id": "humaneval/HumanEval/78",
+      "source": "humaneval_plus",
+      "passed": 1,
+      "error": "",
+      "scores": [
+        0.9984,
+        0.9981,
+        0.9982,
+        0.9988
+      ],
+      "best_idx": 3,
+      "prefix_gen_toks": 639,
+      "cont_gen_toks": 0,
+      "total_toks": 639,
+      "est_full_bo4_toks": 639,
+      "win_len": 39
+    }
+  ]
+}

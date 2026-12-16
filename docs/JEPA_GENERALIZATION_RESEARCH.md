@@ -225,3 +225,10 @@ Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
 | **Mid-Layer Verifier AUROC (`100% / 50% / 25% <think>`)** | **`0.816 / 0.813 / 0.785`** *(3D: **`0.900 / 0.872 / 0.830`**, Code: **`0.885 / 0.856 / 0.848`**)* | **`0.8325 / 0.8183 / 0.8112`** *(100% unseen 3D!)* | **Huge zero-shot 3D transfer!** |
 
 > **Scientific Takeaway (Experiment 3):** A reasoning-step & self-repair JEPA trained *purely* on Python Coding + Olympiad Math (`0` 3D examples) transfers **zero-shot** to 3D Spatial Rotation, Solid Geometry, 3D Graphics/Robotics, and Three.js Scene Graphs — predicting exact reasoning-step deltas (`delta_cos = 0.512`), goal-directed next actions (`+0.304` macro-F1 over majority), 1-turn repairability (`0.751` AUROC), and trajectory correctness **after reading only the first 25% of `<think>` (`0.811` AUROC)**! **GATE 4C PASSED.**
+
+### Experiment 4 — v4 Gate 4D: Guarded-A Early-Prefix Pruning (`jepa_rsi/guarded_a_inference.py`, 2026-12-16)
+- **Setup:** Evaluated on the exact same 24-task unseen `data/tasks_val.jsonl` slice (`low` effort, `max_new_tokens=640`, `M=4` branches pruned at `prefix_tokens=200` using ONLY detached `MidLayerInvariantVerifier(Blocks 4–6)` — zero code execution!).
+- **Artifact:** [results/v4_gate4d_guarded_a.json](../results/v4_gate4d_guarded_a.json)
+- **Results (vs. `v3 Cycle 4` on the exact same 24 tasks):**
+  - Accuracy: **`60.42%` raw `pass@1` → `66.67%` Guarded-A (`+6.25%` overall; MBPP+ jumped `61.5% → 76.9%`, `+15.4%`!)**
+  - Compute savings: **`37.22%` fewer generated tokens** vs. full Best-of-4 (`20,356` vs. `32,424` tokens) and **`−44.6%` wall-time** (`1,744s → 966s`). **GATE 4D token-savings & zero-execution lift verified!**
