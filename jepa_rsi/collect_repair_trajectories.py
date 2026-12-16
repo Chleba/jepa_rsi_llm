@@ -95,6 +95,19 @@ def _auto_detect_model(api_base: str, api_key: str) -> str:
     return str(models[0]["id"])
 
 
+def _sanitize_verifier_error(err: str) -> str:
+    """Strip hidden ground-truth answers (e.g. `,gt=248`) so repair requires genuine self-diagnosis!"""
+    s = str(err or "verification_failed").strip()
+    if s.startswith("mismatch:"):
+        # e.g. `mismatch:pred=625,gt=248` -> `wrong_answer (previous answer 625 was incorrect)`
+        pred = s.split(",gt=")[0].replace("mismatch:pred=", "").strip()
+        return f"wrong_answer (previous final answer `{pred}` is incorrect; re-derive carefully from scratch)"
+    # Also strip any incidental `gt=...` substring
+    if "gt=" in s:
+        s = s.split("gt=")[0].rstrip(",; ")
+    return s
+
+
 def _call_repair_turn(
     api_base: str,
     api_key: str,
@@ -116,8 +129,9 @@ def _call_repair_turn(
     # Keep failed attempt compact so Turn-2 has ample context budget
     failed_clipped = failed_completion[-6000:] if len(failed_completion) > 6000 else failed_completion
     messages.append({"role": "assistant", "content": failed_clipped})
+    safe_err = _sanitize_verifier_error(verifier_error)
     repair_user = (
-        f"Your previous attempt failed deterministic verification with error: {verifier_error}.\n"
+        f"Your previous attempt failed deterministic verification with error: {safe_err}.\n"
         "Diagnose the root cause concisely inside <think>, then output a corrected complete solution."
     )
     messages.append({"role": "user", "content": repair_user})
@@ -221,15 +235,18 @@ def collect_repairs(args: argparse.Namespace, forbidden_ids: Set[str]) -> None:
         per_task_fail[tid] += 1
         failed_candidates.append(tr)
 
-    # Balance Code & Math so neither domain starves
+    # 3-way balance across Code, Math, and 3D so all 3 domains get rich self-repair pairs!
     code_fails = [r for r in failed_candidates if str(r.get("source", "")) in ("humaneval_plus", "mbpp_plus", "livecodebench_v6")]
-    math_fails = [r for r in failed_candidates if str(r.get("source", "")) not in ("humaneval_plus", "mbpp_plus", "livecodebench_v6")]
+    d3_fails = [r for r in failed_candidates if str(r.get("source", "")).startswith("3d_")]
+    math_fails = [r for r in failed_candidates if str(r.get("source", "")) not in ("humaneval_plus", "mbpp_plus", "livecodebench_v6") and not str(r.get("source", "")).startswith("3d_")]
     interleaved: List[Dict[str, Any]] = []
-    for i in range(max(len(code_fails), len(math_fails))):
+    for i in range(max(len(code_fails), len(math_fails), len(d3_fails))):
         if i < len(code_fails):
             interleaved.append(code_fails[i])
         if i < len(math_fails):
             interleaved.append(math_fails[i])
+        if i < len(d3_fails):
+            interleaved.append(d3_fails[i])
     if args.max_failed_traces > 0:
         interleaved = interleaved[: args.max_failed_traces]
 
@@ -251,7 +268,7 @@ def collect_repairs(args: argparse.Namespace, forbidden_ids: Set[str]) -> None:
 
     print(
         f"[v4-repair] Endpoint={args.api_base} | model={model_name} | "
-        f"candidates={len(interleaved)} (code={len(code_fails)}, math={len(math_fails)}) | "
+        f"candidates={len(interleaved)} (code={len(code_fails)}, math={len(math_fails)}, 3d={len(d3_fails)}) | "
         f"already_done={len(done_keys)} | existing_pairs={existing_pairs} | target_pairs={args.target_pairs}",
         flush=True,
     )
@@ -272,7 +289,7 @@ def collect_repairs(args: argparse.Namespace, forbidden_ids: Set[str]) -> None:
                 continue
 
             task = task_map[tid]
-            err = str(tr.get("error") or "wrong_answer")
+            err = _sanitize_verifier_error(str(tr.get("error") or "wrong_answer"))
             effort = str(tr.get("reasoning_effort") or task.get("reasoning_effort") or "high")
             max_tok = args.max_tokens_high if effort == "high" else args.max_tokens_low
 
