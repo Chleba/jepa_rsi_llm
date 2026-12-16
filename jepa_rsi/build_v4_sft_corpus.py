@@ -41,17 +41,19 @@ def main() -> None:
         if str(r.get("task_id", "")) not in forbidden:
             sft_rows.append(r)
 
-    # 2. Verified 4-pillar 3D distillation SFT
+    # 2. Verified 4-pillar 3D distillation SFT (resolve prompt/system_prompt from tasks_train_3d.jsonl)
+    tasks_3d_map = {str(t["task_id"]): t for t in _load_jsonl(Path("data/tasks_train_3d.jsonl"))}
     for r in _load_jsonl(Path("data/v4_3d_distill_verified.jsonl")):
         tid = str(r.get("task_id", ""))
-        if tid and tid not in forbidden:
+        if tid and tid not in forbidden and tid in tasks_3d_map:
+            t3 = tasks_3d_map[tid]
             sft_rows.append({
                 "task_id": tid,
-                "source": r.get("source", "3d_spatial_rotation"),
+                "source": r.get("source", t3.get("source", "3d_spatial_rotation")),
                 "origin": "v4_3d_distill",
-                "system_prompt": r.get("system_prompt", ""),
-                "prompt": r["prompt"],
-                "reasoning_effort": r.get("reasoning_effort", "high"),
+                "system_prompt": r.get("system_prompt") or t3.get("system_prompt", ""),
+                "prompt": r.get("prompt") or t3["prompt"],
+                "reasoning_effort": r.get("reasoning_effort", t3.get("reasoning_effort", "high")),
                 "completion": r["completion"],
             })
 

@@ -187,20 +187,22 @@ def extract_and_cache_latents(args: argparse.Namespace) -> Dict[str, Any]:
 
     # 1. Load step trajectories (existing Code+Math SFT + new verified 3D traces)
     step_rows = [r for r in _load_jsonl(Path(args.steps_jsonl)) if str(r.get("task_id", "")) not in forbidden_ids]
-    # Add 3D verified traces segmented into steps
+    # Add 3D verified traces segmented into steps (resolve prompt/system_prompt from tasks_train_3d.jsonl)
+    tasks_3d_map = {str(t["task_id"]): t for t in _load_jsonl(Path("data/tasks_train_3d.jsonl"))}
     for r in _load_jsonl(Path(args.extra_3d_verified_jsonl)):
         tid = str(r.get("task_id", ""))
-        if not tid or tid in forbidden_ids:
+        if not tid or tid in forbidden_ids or tid not in tasks_3d_map:
             continue
+        t3 = tasks_3d_map[tid]
         comp = str(r.get("completion", "")).strip()
         steps = segment_reasoning_trace(comp, max_steps=6)
         if len(steps) >= 2:
             step_rows.append({
                 "task_id": tid,
-                "source": r.get("source", "3d_spatial_rotation"),
-                "reasoning_effort": r.get("reasoning_effort", "high"),
-                "system_prompt": r.get("system_prompt", ""),
-                "prompt": r.get("prompt", ""),
+                "source": r.get("source", t3.get("source", "3d_spatial_rotation")),
+                "reasoning_effort": r.get("reasoning_effort", t3.get("reasoning_effort", "high")),
+                "system_prompt": r.get("system_prompt") or t3.get("system_prompt", ""),
+                "prompt": r.get("prompt") or t3["prompt"],
                 "completion": comp,
                 "steps": [{"text": txt, "action_id": aid} for txt, aid in steps],
             })
