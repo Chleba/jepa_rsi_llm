@@ -106,25 +106,54 @@ jepa_rsi/
 
 ---
 
-## 5. Quick Start
+## 5. Reproduce on Any Machine (Clone → Train LoRA → Use → Upload to HF)
+
+Everything is portable across machines with zero hardcoded paths via [scripts/setup_env.sh](scripts/setup_env.sh) and [scripts/run_v3_pipeline.sh](scripts/run_v3_pipeline.sh):
 
 ```bash
-# Activate Python env (torch 2.11+cu128, transformers 5.27+, peft, triton, tiktoken)
-PYTHON=/home/chleba/Documents/inkling-ngram/.venv-torch/bin/python
+# 1. Clone & bootstrap virtualenv (+ optional native causal-conv1d build for your GPU)
+git clone <your-repo-url> jepa_rsi_llm && cd jepa_rsi_llm
+bash scripts/setup_env.sh --model-dir /path/to/Qwen4-35B-A3B-GPTQ-Int4 --with-causal-conv1d
 
-# 1. Verify hardware gates (VRAM < 22 GiB, Triton parity, bitwise zero-init, 80/80 LoRA grads)
-"$PYTHON" jepa_rsi/preflight.py
+# 2. Train LoRA + Contrastive JEPA + Dual-Effort GRPO + Evaluate (Coding/Math + General)
+bash scripts/run_v3_pipeline.sh
 
-# 2. Run the full v2 pipeline (Verified SFT + Contrastive Tangent JEPA + 4 GRPO Cycles + Evals)
-bash jepa_rsi/run_v2_pipeline.sh
+# 3. Optional: Merge LoRA into a NEW standalone model (never touches base weights!)
+.venv/bin/python jepa_rsi/merge_safetensors.py \
+  --base-model models/Qwen4-35B-A3B-GPTQ-Int4 \
+  --lora checkpoints/v3_stage1/cycle_004/lora \
+  --out-dir models/Qwen4-35B-A3B-GPTQ-Int4-jepa-rsi-v3 \
+  --verify-tensors
 
-# 3. Run full 104-task Base vs. v2 head-to-head confirmation
-bash jepa_rsi/eval_full_104.sh
+# 3b. Optional: Surgical bit-exact Basalt .basalt merge (for 100-260 tok/s NVFP4 serving)
+.venv/bin/python jepa_rsi/merge_to_basalt.py \
+  --base-pack /path/to/Qwen4-35B-A3B-NVFP4.basalt \
+  --base-model models/Qwen4-35B-A3B-GPTQ-Int4 \
+  --lora checkpoints/v3_stage1/cycle_004/lora \
+  --out-pack /path/to/Qwen4-35B-A3B-NVFP4-jepa-rsi-v3.basalt \
+  --verify
 
-# 4. Stage (or upload) the 23.2 MB Hugging Face release bundle
-bash hf/prepare_hf_release.sh
-# bash hf/prepare_hf_release.sh --upload <your-hf-user>/qwen4-35b-a3b-jepa-rsi-v2
+# 4. Upload compact ~23 MB LoRA + JEPA bundle to Hugging Face Hub
+CYCLE_DIR=checkpoints/v3_stage1/cycle_004 bash hf/prepare_hf_release.sh --upload <your-hf-user>/qwen4-35b-a3b-jepa-rsi-v3
 ```
+
+### Use a Trained LoRA Directly in Python (Without Merging)
+
+```python
+from peft import PeftModel
+from jepa_rsi.qwen4_loader import load_qwen4_gptq_int4, format_qwen4_chat_prompt, decode_qwen4_completion
+
+model, tokenizer = load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")
+model = PeftModel.from_pretrained(model, "checkpoints/v3_stage1/cycle_004/lora")
+model.eval()
+
+prompt = format_qwen4_chat_prompt("You are an expert programmer.", "Write a Python quicksort.", reasoning_effort="low")
+ids = tokenizer(prompt, return_tensors="pt").input_ids.to("cuda:0")
+out = model.generate(ids, max_new_tokens=640, temperature=0.6, do_sample=True)
+print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
+```
+
+*(To reproduce the banked v2 baseline specifically: `bash jepa_rsi/run_v2_pipeline.sh` and `bash jepa_rsi/eval_full_104.sh`.)*
 
 ---
 

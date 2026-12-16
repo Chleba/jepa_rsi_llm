@@ -14,7 +14,15 @@ cd "$REPO_ROOT"
 CYCLE_DIR="${CYCLE_DIR:-checkpoints/v2_stage1/cycle_004}"
 EXPORT_DIR="${EXPORT_DIR:-hf_export}"
 HF_DIR="hf"
-HF_BIN="${HF_BIN:-/home/chleba/Documents/inkling-ngram/.venv-torch/bin/hf}"
+if [[ -z "${HF_BIN:-}" ]]; then
+    if [[ -x "$REPO_ROOT/.venv/bin/hf" ]]; then
+        HF_BIN="$REPO_ROOT/.venv/bin/hf"
+    elif command -v hf >/dev/null 2>&1; then
+        HF_BIN="$(command -v hf)"
+    else
+        HF_BIN="/home/chleba/Documents/inkling-ngram/.venv-torch/bin/hf"
+    fi
+fi
 
 UPLOAD_REPO=""
 if [[ "${1:-}" == "--upload" ]]; then
