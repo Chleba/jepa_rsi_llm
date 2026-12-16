@@ -132,7 +132,9 @@ class MidLayerHookBank:
         self.layer_indices = [4 * b + 3 for b in self.blocks]
         self.captured: Dict[int, torch.Tensor] = {}
         self.handles: List[Any] = []
-        layers = model.model.language_model.layers if hasattr(model, "model") and hasattr(model.model, "language_model") else model.base_model.model.model.language_model.layers
+        base = model.get_base_model() if hasattr(model, "get_base_model") else model
+        inner = base.model if hasattr(base, "model") else base
+        layers = inner.language_model.layers if hasattr(inner, "language_model") else inner.layers
         for b, lidx in zip(self.blocks, self.layer_indices):
             def _make_hook(blk_idx: int):
                 def _hook(_mod, _inp, out):
