@@ -49,6 +49,7 @@ VAL_FILES = (
     "data/tasks_val.jsonl",
     "data/tasks_val_tier1.jsonl",
     "data/tasks_val_general.jsonl",
+    "data/tasks_val_3d.jsonl",
 )
 
 
@@ -194,7 +195,7 @@ def collect_repairs(args: argparse.Namespace, forbidden_ids: Set[str]) -> None:
     repo_root = Path(_REPO_ROOT)
     # Build lookup of full training task definitions (contains test_cases / ground_truth)
     task_map: Dict[str, Dict[str, Any]] = {}
-    for rel in ("data/tasks_train.jsonl", "data/tasks_train_tier1.jsonl"):
+    for rel in ("data/tasks_train.jsonl", "data/tasks_train_tier1.jsonl", "data/tasks_train_3d.jsonl"):
         for t in _load_jsonl(repo_root / rel):
             tid = str(t["task_id"])
             if tid not in forbidden_ids:
@@ -202,6 +203,8 @@ def collect_repairs(args: argparse.Namespace, forbidden_ids: Set[str]) -> None:
 
     # Gather failed traces from train-only pool (at most 2 distinct failed attempts per task)
     raw_traces = _load_jsonl(Path(args.traces_jsonl))
+    for extra in (args.extra_traces_jsonl or []):
+        raw_traces.extend(_load_jsonl(Path(extra)))
     failed_candidates: List[Dict[str, Any]] = []
     per_task_fail: Dict[str, int] = collections.Counter()
     for tr in raw_traces:
@@ -365,6 +368,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Phase 4B: Collect v4 step trajectories & verified self-repair pairs.")
     p.add_argument("--sft-jsonl", type=str, default="data/verified_sft_tier1.jsonl")
     p.add_argument("--traces-jsonl", type=str, default="data/tier1_traces_combined.jsonl")
+    p.add_argument("--extra-traces-jsonl", type=str, nargs="*", default=[])
     p.add_argument("--out-steps", type=str, default="data/v4_step_trajectories.jsonl")
     p.add_argument("--out-repair-pairs", type=str, default="data/v4_repair_pairs.jsonl")
     p.add_argument("--out-repair-all", type=str, default="data/v4_repair_all.jsonl")

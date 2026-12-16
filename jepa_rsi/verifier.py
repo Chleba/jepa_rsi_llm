@@ -710,6 +710,256 @@ def verify_mcq_choice(
     )
 
 
+_THREEJS_MOCK_HARNESS = r"""
+class Vector3 {
+  constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+  copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
+  clone() { return new Vector3(this.x, this.y, this.z); }
+  add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+  sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; }
+  multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
+  length() { return Math.hypot(this.x, this.y, this.z); }
+  distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
+  normalize() { const l = this.length() || 1; this.x /= l; this.y /= l; this.z /= l; return this; }
+  dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z; }
+  cross(v) {
+    const ax = this.x, ay = this.y, az = this.z;
+    this.x = ay * v.z - az * v.y;
+    this.y = az * v.x - ax * v.z;
+    this.z = ax * v.y - ay * v.x;
+    return this;
+  }
+  toArray() { return [this.x, this.y, this.z]; }
+}
+class Euler {
+  constructor(x = 0, y = 0, z = 0, order = 'XYZ') { this.x = x; this.y = y; this.z = z; this.order = order; }
+  set(x, y, z, order) { this.x = x; this.y = y; this.z = z; if (order) this.order = order; return this; }
+  copy(e) { this.x = e.x; this.y = e.y; this.z = e.z; this.order = e.order; return this; }
+  clone() { return new Euler(this.x, this.y, this.z, this.order); }
+}
+class Quaternion {
+  constructor(x = 0, y = 0, z = 0, w = 1) { this.x = x; this.y = y; this.z = z; this.w = w; }
+  set(x, y, z, w) { this.x = x; this.y = y; this.z = z; this.w = w; return this; }
+  setFromAxisAngle(axis, angle) {
+    const h = angle / 2, s = Math.sin(h);
+    this.x = axis.x * s; this.y = axis.y * s; this.z = axis.z * s; this.w = Math.cos(h);
+    return this;
+  }
+}
+class Color {
+  constructor(c = 0xffffff) { this.value = c; }
+  set(c) { this.value = c; return this; }
+  setHex(c) { this.value = c; return this; }
+}
+class Matrix4 {
+  constructor() { this.elements = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
+  makeTranslation(x, y, z) { this.elements[12] = x; this.elements[13] = y; this.elements[14] = z; return this; }
+  makeScale(x, y, z) { this.elements[0] = x; this.elements[5] = y; this.elements[10] = z; return this; }
+  compose(pos, quat, scale) { this._pos = pos.clone(); this._scale = scale.clone(); return this; }
+}
+class Object3D {
+  constructor() {
+    this.type = 'Object3D';
+    this.name = '';
+    this.position = new Vector3(0, 0, 0);
+    this.rotation = new Euler(0, 0, 0);
+    this.quaternion = new Quaternion();
+    this.scale = new Vector3(1, 1, 1);
+    this.children = [];
+    this.parent = null;
+    this.userData = {};
+    this.visible = true;
+    this.castShadow = false;
+    this.receiveShadow = false;
+    this._lookAtTarget = null;
+  }
+  add(...objs) {
+    for (const o of objs) {
+      if (o && o !== this) { o.parent = this; this.children.push(o); }
+    }
+    return this;
+  }
+  remove(o) {
+    const i = this.children.indexOf(o);
+    if (i >= 0) { this.children.splice(i, 1); o.parent = null; }
+    return this;
+  }
+  lookAt(x, y, z) {
+    if (x && typeof x === 'object') this._lookAtTarget = new Vector3(x.x, x.y, x.z);
+    else this._lookAtTarget = new Vector3(x || 0, y || 0, z || 0);
+  }
+  traverse(cb) { cb(this); for (const c of this.children) c.traverse(cb); }
+  getObjectByName(name) {
+    if (this.name === name) return this;
+    for (const c of this.children) { const f = c.getObjectByName(name); if (f) return f; }
+    return undefined;
+  }
+  getWorldPosition(target = new Vector3()) {
+    let x = 0, y = 0, z = 0;
+    const chain = [];
+    let cur = this;
+    while (cur) { chain.push(cur); cur = cur.parent; }
+    chain.reverse();
+    let sx = 1, sy = 1, sz = 1;
+    for (const node of chain) {
+      x += node.position.x * sx;
+      y += node.position.y * sy;
+      z += node.position.z * sz;
+      sx *= node.scale.x; sy *= node.scale.y; sz *= node.scale.z;
+    }
+    target.set(x, y, z);
+    return target;
+  }
+  updateMatrixWorld() {}
+}
+class Scene extends Object3D { constructor() { super(); this.type = 'Scene'; this.background = null; this.fog = null; } }
+class Group extends Object3D { constructor() { super(); this.type = 'Group'; } }
+class GeometryBase {
+  constructor(type, params) { this.type = type; this.parameters = params; this.attributes = {}; }
+  setAttribute(name, attr) { this.attributes[name] = attr; return this; }
+  computeVertexNormals() {}
+}
+class BoxGeometry extends GeometryBase {
+  constructor(width = 1, height = 1, depth = 1) { super('BoxGeometry', { width, height, depth }); }
+}
+class SphereGeometry extends GeometryBase {
+  constructor(radius = 1, widthSegments = 32, heightSegments = 16) { super('SphereGeometry', { radius, widthSegments, heightSegments }); }
+}
+class CylinderGeometry extends GeometryBase {
+  constructor(radiusTop = 1, radiusBottom = 1, height = 1, radialSegments = 32) { super('CylinderGeometry', { radiusTop, radiusBottom, height, radialSegments }); }
+}
+class ConeGeometry extends GeometryBase {
+  constructor(radius = 1, height = 1, radialSegments = 32) { super('ConeGeometry', { radius, height, radialSegments }); }
+}
+class TorusGeometry extends GeometryBase {
+  constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48) { super('TorusGeometry', { radius, tube, radialSegments, tubularSegments }); }
+}
+class PlaneGeometry extends GeometryBase {
+  constructor(width = 1, height = 1) { super('PlaneGeometry', { width, height }); }
+}
+class RingGeometry extends GeometryBase {
+  constructor(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32) { super('RingGeometry', { innerRadius, outerRadius, thetaSegments }); }
+}
+class OctahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('OctahedronGeometry', { radius, detail }); } }
+class IcosahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('IcosahedronGeometry', { radius, detail }); } }
+class DodecahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('DodecahedronGeometry', { radius, detail }); } }
+class BufferGeometry extends GeometryBase { constructor() { super('BufferGeometry', {}); } }
+class BufferAttribute { constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; this.count = array.length / itemSize; } }
+class Float32BufferAttribute extends BufferAttribute { constructor(array, itemSize) { super(new Float32Array(array), itemSize); } }
+class MaterialBase { constructor(type, params = {}) { this.type = type; Object.assign(this, params); } }
+class MeshStandardMaterial extends MaterialBase { constructor(p) { super('MeshStandardMaterial', p); } }
+class MeshPhongMaterial extends MaterialBase { constructor(p) { super('MeshPhongMaterial', p); } }
+class MeshBasicMaterial extends MaterialBase { constructor(p) { super('MeshBasicMaterial', p); } }
+class MeshLambertMaterial extends MaterialBase { constructor(p) { super('MeshLambertMaterial', p); } }
+class MeshPhysicalMaterial extends MaterialBase { constructor(p) { super('MeshPhysicalMaterial', p); } }
+class Mesh extends Object3D {
+  constructor(geometry = null, material = null) { super(); this.type = 'Mesh'; this.isMesh = true; this.geometry = geometry; this.material = material; }
+}
+class InstancedMesh extends Mesh {
+  constructor(geometry, material, count) {
+    super(geometry, material);
+    this.type = 'InstancedMesh'; this.count = count; this._matrices = new Array(count).fill(null);
+  }
+  setMatrixAt(i, m) { this._matrices[i] = m; }
+}
+class Light extends Object3D {
+  constructor(type, color = 0xffffff, intensity = 1) { super(); this.type = type; this.isLight = true; this.color = new Color(color); this.intensity = intensity; }
+}
+class AmbientLight extends Light { constructor(c, i) { super('AmbientLight', c, i); } }
+class DirectionalLight extends Light { constructor(c, i) { super('DirectionalLight', c, i); } }
+class PointLight extends Light { constructor(c, i, distance = 0, decay = 2) { super('PointLight', c, i); this.distance = distance; this.decay = decay; } }
+class HemisphereLight extends Light { constructor(sky, ground, i = 1) { super('HemisphereLight', sky, i); this.groundColor = new Color(ground); } }
+class SpotLight extends Light { constructor(c, i) { super('SpotLight', c, i); } }
+class PerspectiveCamera extends Object3D {
+  constructor(fov = 50, aspect = 1, near = 0.1, far = 2000) { super(); this.type = 'PerspectiveCamera'; this.isCamera = true; this.fov = fov; this.aspect = aspect; this.near = near; this.far = far; }
+}
+class OrthographicCamera extends Object3D {
+  constructor(l, r, t, b, near = 0.1, far = 2000) { super(); this.type = 'OrthographicCamera'; this.isCamera = true; this.left = l; this.right = r; this.top = t; this.bottom = b; this.near = near; this.far = far; }
+}
+const THREE = {
+  Vector3, Euler, Quaternion, Color, Matrix4, Object3D, Scene, Group, Mesh, InstancedMesh,
+  BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, TorusGeometry, PlaneGeometry, RingGeometry,
+  OctahedronGeometry, IcosahedronGeometry, DodecahedronGeometry, BufferGeometry, BufferAttribute, Float32BufferAttribute,
+  MeshStandardMaterial, MeshPhongMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhysicalMaterial,
+  AmbientLight, DirectionalLight, PointLight, HemisphereLight, SpotLight,
+  PerspectiveCamera, OrthographicCamera,
+  DoubleSide: 2, FrontSide: 0, BackSide: 1,
+  MathUtils: { degToRad: d => d * Math.PI / 180, radToDeg: r => r * 180 / Math.PI, clamp: (x, a, b) => Math.max(a, Math.min(b, x)) },
+};
+function assert(cond, msg) { if (!cond) throw new Error('AssertionError: ' + (msg || 'failed')); }
+function approx(a, b, tol = 1e-3) { return Math.abs(a - b) <= tol; }
+"""
+
+
+def extract_js_code(text: str) -> str:
+    """Extract JavaScript code from fenced blocks after `</think>`."""
+    _, answer = split_thinking(text)
+    search_text = answer if answer else text
+    js_blocks = re.findall(r"```(?:javascript|js|mjs)\s*\n(.*?)```", search_text, flags=re.DOTALL | re.IGNORECASE)
+    if js_blocks:
+        return js_blocks[-1].strip()
+    any_blocks = re.findall(r"```[a-zA-Z0-9_]*\s*\n(.*?)```", search_text, flags=re.DOTALL)
+    if any_blocks:
+        return any_blocks[-1].strip()
+    if "function buildScene" in search_text or "const buildScene" in search_text:
+        return search_text.strip()
+    return ""
+
+
+def verify_threejs_scene(completion: str, test_js: str, timeout_s: float = 5.0) -> VerifyResult:
+    """Execute model's `buildScene(THREE)` JS in Node.js against a deterministic headless mock THREE."""
+    t0 = time.perf_counter()
+    think, answer = split_thinking(completion)
+    if think and not answer:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0, "")
+    js_code = extract_js_code(completion)
+    if not js_code:
+        return VerifyResult(False, 0.0, "empty_js_code", time.perf_counter() - t0, "")
+    # Strip ES export/import boilerplate cleanly if model emitted `export function buildScene`
+    js_clean = re.sub(r"^\s*import\s+.*?;?\s*$", "", js_code, flags=re.MULTILINE)
+    js_clean = re.sub(r"\bexport\s+default\s+", "", js_clean)
+    js_clean = re.sub(r"\bexport\s+(?=function|const|let|var)", "", js_clean)
+
+    script = (
+        _THREEJS_MOCK_HARNESS
+        + "\n// --- MODEL CODE ---\n"
+        + js_clean
+        + "\n// --- VERIFICATION TESTS ---\n"
+        + "if (typeof buildScene !== 'function') throw new Error('Missing function buildScene(THREE)');\n"
+        + "const result = buildScene(THREE);\n"
+        + test_js
+        + "\n"
+    )
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".cjs", delete=False, encoding="utf-8") as f:
+            f.write(script)
+            tmp_path = f.name
+        proc = subprocess.run(
+            ["node", "--disallow-code-generation-from-strings", tmp_path],
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+        )
+        elapsed = time.perf_counter() - t0
+        if proc.returncode == 0:
+            return VerifyResult(True, 1.0, "", elapsed, js_code)
+        err = (proc.stderr or proc.stdout or f"exit_code={proc.returncode}").strip()
+        return VerifyResult(False, 0.0, err[-400:], elapsed, js_code)
+    except subprocess.TimeoutExpired:
+        return VerifyResult(False, 0.0, f"timeout>{timeout_s}s", time.perf_counter() - t0, js_code)
+    except Exception as e:
+        return VerifyResult(False, 0.0, str(e), time.perf_counter() - t0, js_code)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
 def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -> VerifyResult:
     """Unified deterministic task verifier."""
     domain = task.get("domain", "python_assert")
@@ -735,6 +985,12 @@ def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -
             completion=completion,
             ground_truth=str(task["ground_truth"]),
             valid_choices=task.get("valid_choices"),
+        )
+    if domain == "threejs_node":
+        return verify_threejs_scene(
+            completion=completion,
+            test_js=task["test_js"],
+            timeout_s=timeout_s,
         )
     raise ValueError(f"Unknown task domain: {domain}")
 

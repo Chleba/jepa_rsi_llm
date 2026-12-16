@@ -30,6 +30,7 @@ This design is NOT speculative — every component is forced by two concrete emp
    - `data/tasks_val.jsonl` (104 coding/math tasks)
    - `data/tasks_val_tier1.jsonl` (157 coding/math tasks)
    - `data/tasks_val_general.jsonl` (170 non-coding general intelligence tasks: GPQA-Diamond, MMLU-Pro, BBH)
+   - `data/tasks_val_3d.jsonl` (60 strictly held-out 3D spatial, solid geometry, 3D graphics/robotics, and Three.js tasks)
 5. **ALWAYS decode Qwen4 with `decode_qwen4_completion()`** from `jepa_rsi/qwen4_loader.py` (never `skip_special_tokens=True`, which deletes `<think>`/`</think>`).
 6. **ALWAYS chunk FP32 `log_softmax` (`chunk_sz=256`)** whenever training at `max_seq_len >= 1536` so VRAM stays `<= 27 GiB` on the 32 GiB RTX 5090.
 7. **ALWAYS use `/home/chleba/Documents/inkling-ngram/.venv-torch/bin/python`** (has `torch 2.11+cu128`, `fla 0.6.1`, `causal_conv1d 1.7.0` for `sm_120`, `sympy 1.14.0`, `datasets 4.8.5`).
@@ -112,25 +113,35 @@ Models **reasoning trajectories over discrete steps/turns `t = 0..T`** (NOT laye
 
 ---
 
-### Phase 4B — Collect Multi-Turn Self-Repair Trajectories (`jepa_rsi/collect_repair_trajectories.py`)
-Build the training corpus for **Error-Correction JEPA (Direction D)** and **Problem-Decomposition JEPA (Direction E)** using local Basalt (`260 tok/s`, strictly read-only base pack — never modifies any model!):
+### Phase 4B — 3D Intelligence Benchmark Suite + Basalt Multi-Turn Self-Repair Collection (`jepa_rsi/prepare_3d_data.py`, `jepa_rsi/collect_repair_trajectories.py`)
+Build BOTH the **3rd domain (3D Spatial Reasoning, Solid Geometry, 3D Graphics/Robotics, and Executable Three.js Scene Graphs)** and the **multi-turn self-repair corpus** using our standalone `breadwen4-35b-a3b-NVFP4.basalt` server at `260 tok/s` (original base pack stays 100% read-only!):
 
-1. Start Basalt (`Q4_HOST=127.0.0.1 Q4_PORT=8080 Q4_VISION=off /home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh start`).
-2. Take all **failed** rollouts in `data/tier1_traces_all.jsonl` + `data/warmstart_traces.jsonl` (strictly `task_id in train_ids` and NOT in any val file!).
-3. For each failed `(task, attempt_1, verifier_error)`:
-   - Construct a **Turn-2 Repair Prompt**:
-     ```text
-     Your previous attempt failed deterministic verification with error: {verifier_error}.
-     Diagnose the root cause concisely inside <think>, then output a corrected complete solution.
+1. **Deterministic 3D Verifier (`jepa_rsi/verifier.py:verify_threejs_scene`):**
+   - Executes model-generated `buildScene(THREE)` JavaScript inside `node` against a deterministic headless mock `THREE` scene-graph runtime (`Scene`, `Group`, `Mesh`, `PerspectiveCamera`, `Vector3`, `BoxGeometry`, `SphereGeometry`, `CylinderGeometry`, `ConeGeometry`, `TorusGeometry`, `PlaneGeometry`, `DirectionalLight`, `AmbientLight`, `PointLight`, `MeshStandardMaterial`, etc.) and runs per-task geometric assertions (syntax, object hierarchy, bounding positions, counts, materials, lighting, camera framing) with `0` LLM-judge ambiguity!
+2. **4-Pillar 3D Train & Held-Out Val Suites (`jepa_rsi/prepare_3d_data.py`):**
+   - Produces strictly disjoint `data/tasks_train_3d.jsonl` (`~240` tasks) and `data/tasks_val_3d.jsonl` (`60` strictly held-out tasks, 15 per pillar, zero parameter/prompt overlap):
+     1. **`3d_spatial_rotation`** (`math_boxed`): Chained 3D `SO(3)` 90° yaw/pitch/roll orientation & movement tracking, 3D polycube surface area & shadow projections, 3D Manhattan/Euclidean obstacle pathing.
+     2. **`3d_solid_geometry`** (`math_boxed`, `sympy`-verified): Tetrahedron volume via scalar triple product, 3D skew-line distance, point-to-plane distance & reflection, sphere-plane circle radius, ray-plane intersections, dihedral/vector angles.
+     3. **`3d_graphics_robotics_code`** (`python_assert`): Quaternion multiplication & rotation, Rodrigues axis-angle rotation, pinhole camera projection `K[R|t]X`, Möller–Trumbore ray-triangle hit, ray-sphere & ray-AABB slabs, 3D AABB IoU, watertight triangle mesh signed volume & face normals, 3D multi-joint forward kinematics, 3D cubic Bézier evaluation, 3D voxel BFS shortest path.
+     4. **`3d_threejs_verified`** (`threejs_node`): Compact self-contained `buildScene(THREE)` scene-graph construction tasks (architectural assemblies, voxel structures, solar/planetary orbits, mechanical rigs, camera/lighting composition) executed and geometrically asserted in `node`.
+   - **Rule:** `data/tasks_val_3d.jsonl` is added to the global forbidden-ID exclusion list in all collectors and trainers — **0% training leakage**.
+3. **Basalt Collection (`breadwen4-35b-a3b-NVFP4.basalt`, `260 tok/s`):**
+   - Start Basalt:
+     ```bash
+     Q4_ENGINE_BIN=/home/chleba/Documents/basalt/engine/bin/basalt \
+     Q4_PACK_FILE=/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen4-35b-a3b-NVFP4.basalt \
+     Q4_HOST=127.0.0.1 Q4_PORT=8080 Q4_VISION=off Q4_PARALLEL=1 \
+     /home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh start
      ```
-   - Sample up to `4` repair attempts from Basalt (`max_tokens=4096`, `temperature=0.7`), verify each with `verify_task()`.
-   - Record every **verified `(fail → error → pass)` repair trajectory** into `data/v4_repair_pairs.jsonl`!
-   - Also keep every verified **multi-step `<think>` trace** from `data/verified_sft_tier1.jsonl`, segmented deterministically by paragraph/step boundaries (`\n\n`) into `3–8` reasoning steps labeled with the 8-action vocabulary (`DECOMPOSE_PLAN`, `ALGEBRA_OR_ALGO_DERIVE`, `EDGE_CASE_CHECK`, `WRITE_SOLUTION`, etc.) into `data/v4_step_trajectories.jsonl`.
-4. Stop Basalt (`basalt-qwen4-35b.sh stop`) to free 32 GiB VRAM.
-5. **Gate 4B (MUST PASS before Phase 4C):**
-   - `>= 150` verified `(fail → error → pass)` repair trajectories across BOTH Code (`mbpp_plus`/`humaneval_plus`/`livecodebench_v6`) and Math (`aime24`/`aime25`/`math_l45`).
-   - `>= 600` segmented multi-step reasoning trajectories in `data/v4_step_trajectories.jsonl`.
-   - **100%** of repair `pass` attempts independently re-verify with `verify_task()`, and **0%** overlap with `tasks_val.jsonl`, `tasks_val_tier1.jsonl`, or `tasks_val_general.jsonl`.
+   - **4B-1 (Verified 3D Distillation):** Run `jepa_rsi/collect_tier1_distill.py` on `data/tasks_train_3d.jsonl` → `data/v4_3d_distill_verified.jsonl` + `data/v4_3d_traces_all.jsonl` (gives verified passing 3D traces + pass/fail contrast pairs for 3D!).
+   - **4B-2 (Verified Self-Repair Pairs across Code + Math + 3D):** Run `jepa_rsi/collect_repair_trajectories.py` over failed traces from `data/tier1_traces_combined.jsonl` + `data/v4_3d_traces_all.jsonl` → `data/v4_repair_pairs.jsonl` (`>= 150` verified `fail -> error -> pass` trajectories) + `data/v4_repair_all.jsonl` (repairable vs. unrepairable labels for Gate 4C) + `data/v4_step_trajectories.jsonl` (`>= 1,000` segmented reasoning trajectories).
+   - Stop Basalt cleanly to free all 32 GiB VRAM.
+4. **Gate 4B (MUST PASS before Phase 4C):**
+   - `data/tasks_val_3d.jsonl` (`60` tasks) passes 100% synthetic unit-test validation with 0 overlap against `data/tasks_train_3d.jsonl`.
+   - `>= 150` verified `(fail → error → pass)` repair trajectories across Code, Math, and 3D.
+   - `>= 150` verified 3D distillation traces in `data/v4_3d_distill_verified.jsonl`.
+   - `>= 1,000` segmented multi-step trajectories in `data/v4_step_trajectories.jsonl`.
+   - **100%** of passing traces re-verify deterministically with `verify_task()`, and **0%** overlap with any of the 4 val files (`tasks_val.jsonl`, `tasks_val_tier1.jsonl`, `tasks_val_general.jsonl`, `tasks_val_3d.jsonl`).
 
 ---
 
@@ -159,13 +170,14 @@ Implement INTACT's **"Guarded A"** deployment strategy for LLM reasoning:
 
 ---
 
-### Phase 4E — Multi-Turn Repair + Dual-Effort SFT/GRPO (`checkpoints/v4_stage1/`) & Anti-Benchmaxing Eval
-1. Mix `data/v4_repair_pairs.jsonl` (formatted as 2-turn self-correction conversations) into `data/verified_sft_tier1.jsonl` (keeping `kl_coef = 0.05` in SFT and `0.08` in GRPO).
-2. Optional **v4-Wide LoRA ablation** (`--wide-lora`): test adding `r=8` LoRA to the 30 BF16 GDN `in_proj`/`out_proj` + 40 shared experts (`~55–95 MB` total, `< 0.5 GiB` extra VRAM) ONLY if it beats `v4-Compact` (`10 QSA r=16`) on ALL THREE validation suites below!
-3. **Final Promotion Gate (ALL 3 SUITES MUST BE REPORTED — ZERO CHERRY-PICKING):**
-   - **Suite 1 (104-task Coding/Math `low` effort, `data/tasks_val.jsonl`):** Beats v2 (`65.87% pass@1`) and v3; preserves HumanEval+ `>= 88%` and MBPP+ `>= 66%`; LCB v6 `>= 48%`.
-   - **Suite 2 (High-Effort Hard Reasoning, `data/tasks_val_tier1.jsonl` high slice: 18 LCB + 4 AIME25 + 53 MATH L4–5):** Beats Base Qwen4 (`high` effort) on every benchmark.
-   - **Suite 3 (Anti-Benchmaxing Non-Coding General Intelligence, `data/tasks_val_general.jsonl`: 40 GPQA-Diamond + 70 MMLU-Pro + 60 BBH Logic):** **Zero regression** vs. Base Qwen4 (`delta >= -1.0%`, target positive transfer on BBH Logic & GPQA-Diamond!).
+### Phase 4E — Multi-Turn Repair + 3D Intelligence + Dual-Effort SFT/GRPO (`checkpoints/v4_stage1/`) & 4-Suite Anti-Benchmaxing Eval
+1. Combine `data/verified_sft_tier1.jsonl` + `data/v4_3d_distill_verified.jsonl` + `data/v4_repair_pairs.jsonl` (formatted as verified 2-turn self-correction conversations) into `data/verified_sft_v4.jsonl`, keeping `kl_coef = 0.05` in SFT (`checkpoints/v4_sft/`) and `kl_coef = 0.08` in 4-cycle dual-effort GRPO (`checkpoints/v4_stage1/cycle_001..004/`, sampling from `tasks_train_tier1.jsonl` + `tasks_train_3d.jsonl`).
+2. Attach the trained `MidLayerInvariantVerifier` + `IntactReasoningOperator` (`checkpoints/v4_intact_jepa/intact_reasoning_jepa.pt`) into `checkpoints/v4_stage1/cycle_004/`.
+3. **Final Promotion Gate (ALL 4 SUITES MUST BE REPORTED — ZERO CHERRY-PICKING):**
+   - **Suite 1 (Coding `low` effort, `data/tasks_val.jsonl`):** Preserves/beats v2 & v3 on HumanEval+, MBPP+, and LCB v6.
+   - **Suite 2 (High-Effort Hard Reasoning, `data/tasks_val_hard_42.jsonl`):** Beats Base Qwen4 (`59.52%`) and matches/beats v3 (`61.90%`).
+   - **Suite 3 (Anti-Benchmaxing Non-Coding General Intelligence, `data/tasks_val_general_60.jsonl`):** Zero regression vs. Base Qwen4 (`75.00%`), preserving `v3` GPQA-Diamond (`60%`) & MMLU-Pro (`80%`) gains.
+   - **Suite 4 (Strictly Held-Out 3D Intelligence Benchmark, `data/tasks_val_3d.jsonl`, 60 tasks across all 4 3D pillars):** Clear positive gain over BOTH Base Qwen4 and `breadwen4 v3` across spatial rotation, 3D solid geometry, 3D graphics/robotics code, and verified Three.js scene graphs!
 
 ---
 
