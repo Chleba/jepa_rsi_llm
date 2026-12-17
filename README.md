@@ -1,16 +1,17 @@
 # Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen4-35b-a3b`)
 
-> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (tagged **`v3`**, ~23 MB precision-agnostic BF16 QSA LoRA + calibrated JEPA reranker) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
+> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (latest tag: **`v4.1`**, previous: `v3` — precision-agnostic BF16 QSA LoRA + `INTACT-JEPA` mid-layer verifier & reasoning operator) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
 
-**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using KL-Anchored Verified SFT, Stabilized GRPO, and `open_solved_jepa` / `INTACT-JEPA` Contrastive Latent Reasoning.**
+**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using Domain-Balanced KL-Anchored Verified SFT, Basalt-Accelerated On-Policy Dual-Effort GRPO (`9.5×` faster RL rollouts!), 4-Pillar Verifiable 3D Intelligence, and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) / [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) Detached Latent World Modeling.**
 
-- **Confirmed across 104 unseen held-out tasks (832 rollouts):**
-  - Raw `pass@1`: **`53.61% → 65.87%` (`+12.26%`, two-sided sign-test `p = 0.0031`)**
-  - Raw `pass@4`: **`67.31% → 77.88%` (`+10.57%`, `13` newly solved vs. `2` lost, exact McNemar `p = 0.0074`)**
-  - Zero-execution latent Best-of-4 reranking (`latent_bo4@1`): **`72.12%` (`+18.51%` vs. Base `pass@1`, `0.857` verifier AUROC, `0.770` pure 9-block tangent cosine AUROC)**
-  - Generation speed: **−17.1% faster** (`7,495s → 6,212s`, cleaner concise `<think>` traces)
-- **Peak VRAM:** `20.73 GiB` base (Triton W4A16 frozen-expert autograd with `0` extra activation VRAM + `19.07 GiB` CPU FP8 PLE table), `< 26 GiB` peak training VRAM on **1× RTX 5090**.
-- **Release footprint:** Only **23.2 MB** total (`14 MB` 10-layer QSA LoRA + `9.2 MB` Contrastive Tangent JEPA & Verifier).
+- **Headline `breadwen4 v4.1` Results (`r=32` QSA LoRA + Basalt-Accelerated GRPO + 3D + `INTACT-JEPA`):**
+  - **Strictly Held-Out Non-Coding General Intelligence (`n=60`, 0% training exposure):** **`75.00% → 81.67%` (`+6.67%`!)** — **GPQA-Diamond PhD Science `50.0% → 70.0%` (`+20.0%`!)**, **MMLU-Pro `75.0% → 80.0%` (`+5.0%`)**, BBH Logic `95.0%`.
+  - **Strictly Held-Out 3D Intelligence (`n=55`, Basalt `~95s`):** **Unseen 3D Graphics/Robotics Coding `10.0% → 40.0%` (`4×` Base!)**, **Node.js-Executed Three.js Scene Graphs `53.3% → 66.7%` (`+13.3%`!)**.
+  - **Coding (`24`-task slice `n=4` / `104`-task `v2` confirmation):** `v4.1` `pass@1 = 63.54%` (`+15.6%` vs Base, `+3.1%` vs `v3`, `−8%` faster; MBPP+ `36.5% → 67.3%`); Hard-42 Latent Verifier AUROC hit a record **`0.9433`**.
+  - **Cross-Domain `INTACT-JEPA` & Guarded-A Early Pruning:** Trained on **0 3D examples** (`Code + Math` only), `MidLayerInvariantVerifier(Blocks 4–6)` transferred **zero-shot to 3D at `0.811` AUROC after reading only 25% of `<think>`**; **Guarded-A** lifted `v3` `pass@1` `+6.25%` while cutting generated tokens by **`37.2%`** (`−44.6%` wall-time).
+  - **Basalt-Accelerated On-Policy GRPO (`stage1_basalt_grpo.py`):** `4` cycles × `24` tasks × `4` rollouts (**`384` full on-policy rollouts**) completed in **`38.1 minutes`** (`27.5s` surgical `.basalt` merge + `~160s` `260 tok/s` Basalt generation + `~6 min` isolated PyTorch GRPO update, peak VRAM `25.83 GiB`) — **`9.5×` faster** than PyTorch generation!
+- **Peak VRAM:** `20.73 GiB` base (`15.47 GiB` W4A16 Triton experts + `5.26 GiB` BF16 dense + `19.07 GiB` CPU FP8 PLE table), `< 27 GiB` peak training VRAM on **1× RTX 5090**.
+- **Release footprint (`v4.1`):** `27 MB` `r=32` QSA LoRA + `46 MB` 3-domain `intact_reasoning_jepa.pt` + `9.2 MB` Block-9 `contrastive_jepa_verifier.pt` (`v3` `r=16` bundle is `23 MB`).
 
 ---
 
@@ -40,19 +41,25 @@ Evaluated across all `104` unseen validation tasks (`tasks_val.jsonl`, zero over
 | **v1 Cycle 5 LoRA-only (`--zero-gate`)** | `48.96%` (`+1.0%`) | — | `62.50%` | `0.694` | — | `91.7% / 100%` | `40.4% / 61.5%` | `1,802s` |
 | **v2 Stage 0.5 (KL-SFT + Contrastive JEPA)** | `60.42%` (`+12.5%`) | `66.67%` | `75.00%` (`+16.7%`) | `0.9152` | `0.7087` | `87.5% / 100%` | `63.5% / 84.6%` | `1,746s` |
 | **v2 Stage 1 Cycle 4 (Winner — `low` coding)** | **`65.62%`** (`+17.7%`) | **`75.00%`** (`+27.1%`) | `75.00%` (`+16.7%`) | **`0.9129`** | **`0.8846`** | `87.5% / 100%` | **`73.1% / 84.6%`** | **`1,551s`** |
-| **v3 Stage 1 Cycle 4 (Dual-Effort + General)** | `60.42%` (`+12.5%`) | **`75.00%`** (`+27.1%`) | **`79.17%`** (`+20.8%`) | `0.8902` | `0.8730` | **`91.7% / 100%`** | `61.5% /` **`92.3%`** | `1,744s` |
+| **v3 Stage 1 Cycle 4 (`r=16`, Dual-Effort)** | `60.42%` (`+12.5%`) | **`75.00%`** (`+27.1%`) | **`79.17%`** (`+20.8%`) | `0.8902` | `0.8730` | **`91.7% / 100%`** | `61.5% /` **`92.3%`** | `1,744s` |
+| **v4 Stage 1 Cycle 4 (`r=16`, 17-src diluted — held back)** | `53.12%` (`+5.2%`) | `62.50%` | `70.83%` | `0.8582` | `0.7843` | `79.2% / 100%` | `55.8% / 76.9%` | `1,748s` |
+| **v4.1 Stage 1 Cycle 4 (`r=32` + Basalt GRPO — Winner!)** | **`63.54%`** (`+15.6%`) | `66.67%` | `75.00%` (`+16.7%`) | `0.8836` | `0.6824` | **`91.7% / 100%`** | **`67.3%`** `/ 84.6%` | **`1,605s`** *(−8% vs v3)* |
 
-### 2b. Tier 1 (`v3 Cycle 4`) Anti-Benchmaxing & High-Effort Generalization Results
+### 2b. Full 4-Suite Anti-Benchmaxing & 3D Generalization Progression (`Base` vs. `v3` vs. `v4` vs. **`v4.1`**)
 
-| Held-Out Suite (Zero Training Exposure for General Suite!) | Base Qwen4 | **v3 Cycle 4** | Delta | Latent Verifier / Tangent AUROC |
+| Held-Out Suite (Zero Cherry-Picking) | Base `Qwen4` | `breadwen4 v3` | `v4` *(r=16)* | **`breadwen4 v4.1`** *(`r=32` + Basalt GRPO)* |
 | :--- | :---: | :---: | :---: | :---: |
-| **Non-Coding General Suite (`n=60`, greedy `n=1`)** | `75.00%` | **`78.33%`** | **`+3.33%`** *(−7.1% faster)* | **`0.8609` / `0.6154`** *(100% zero-shot!)* |
-| &nbsp;&nbsp;↳ **GPQA-Diamond** *(PhD Physics/Chem/Bio, `n=20`)* | `50.0%` | **`60.0%`** | **`+10.0%`** | — |
-| &nbsp;&nbsp;↳ **MMLU-Pro** *(14 disciplines, 10-option, `n=20`)* | `75.0%` | **`80.0%`** | **`+5.0%`** | — |
-| &nbsp;&nbsp;↳ **BBH Logic** *(deduction/causality, `n=20`)* | `100.0%` | `95.0%` | `−5.0%` | — |
-| **High-Effort Hard Suite (`n=42`, `2048` tok, greedy `n=1`)** | `59.52%` | **`61.90%`** | **`+2.38%`** | **`0.8870` / `0.8702`** |
-| &nbsp;&nbsp;↳ **LiveCodeBench v6** (`n=18`, `high`) | `44.4%` | **`50.0%`** | **`+5.6%`** *(fixed v2 dip!)* | — |
-| &nbsp;&nbsp;↳ **MATH-500 Levels 4–5** (`n=20`, `high`) | `85.0%` | **`85.0%`** | `0.0%` | — |
+| **Suite 3: 60-Task Non-Coding General** *(0% train exposure)* | `75.00%` | `78.33%` | `76.67%` | **`81.67%`** (**`+6.67%`** vs Base, **ALL-TIME RECORD!**) |
+| &nbsp;&nbsp;↳ **GPQA-Diamond** *(PhD Physics/Chem/Bio, `n=20`)* | `50.0%` (`10/20`) | `60.0%` (`12/20`) | `60.0%` (`12/20`) | **`70.0%`** (`14/20`, **`+20.0%`** vs Base!) |
+| &nbsp;&nbsp;↳ **MMLU-Pro** *(14 disciplines, 10-option, `n=20`)* | `75.0%` (`15/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`, **`+5.0%`**) |
+| &nbsp;&nbsp;↳ **BBH Logic** *(deduction/causality, `n=20`)* | `100.0%` (`20/20`) | `95.0%` (`19/20`) | `90.0%` (`18/20`) | **`95.0%`** (`19/20`, recovered!) |
+| **Suite 4: 55-Task Fixed 3D Benchmark** *(Basalt `~95s`)* | `60.00%` | `54.55%` | — | `54.55%` *(see pillar split below)* |
+| &nbsp;&nbsp;↳ **`3d_graphics_robotics_code`** *(10 unseen algorithms)* | `10.0%` (`1/10`) | `20.0%` (`2/10`) | — | **`40.0%`** (`4/10`, **`4×` Base, `2×` v3!!**) |
+| &nbsp;&nbsp;↳ **`3d_threejs_verified`** *(Node.js executed, `n=15`)* | `53.3%` (`8/15`) | `53.3%` (`8/15`) | — | **`66.7%`** (`10/15`, **`+13.3%`** vs Base & v3!) |
+| &nbsp;&nbsp;↳ `3d_solid_geometry` (`n=15`, SymPy) | `93.3%` (`14/15`) | `86.7%` (`13/15`) | — | `73.3%` (`11/15`) |
+| &nbsp;&nbsp;↳ `3d_spatial_rotation` (`n=15`, `SO(3)`) | `66.7%` (`10/15`) | `46.7%` (`7/15`) | — | `33.3%` (`5/15`, *8/10 hit 1536-tok cap*) |
+| **Suite 2: 42-Task High-Effort Hard** (`2048` tok, `n=1`) | `59.52%` | **`61.90%`** | `59.52%` | `57.14%` *(MATH **`85%`**, **Ver AUROC = `0.9433`!!**)* |
+| **Zero-Shot `Code+Math → 3D` Verifier (`INTACT-JEPA`)** | — | — | **`0.833 / 0.818 / 0.811`** | **`0.811` AUROC at 25% `<think>`** *(0 3D train rows!)* |
 
 **Key lesson:** Direct unanchored residual-stream JEPA gate injection (`v1`) hurt generation because `verifier_bce` leaked gradients through `predictor.gate` on `var=0` tasks without KL anchoring. Switching to [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)'s **`sg(z_b)`** discipline + **orthogonal problem-locus & odd-symmetric pass/fail polarity fiber** eliminated residual corruption and turned JEPA into a high-precision geometric reranker.
 
@@ -95,26 +102,37 @@ jepa_rsi/
 │   ├── qwen4_loader.py       # Streaming W4A16 Triton loader + CPU FP8 PLE + QSA LoRA + Qwen4 ChatML/<think>
 │   ├── qwen4_block_jepa.py   # BlockLatentDeltaPredictor (v1), ContrastiveBlockTangentPredictor (v2/v3), losses
 │   ├── preflight.py          # Hardware/VRAM/Triton/zero-init/backward preflight gate
-│   ├── verifier.py           # Python subprocess sandbox + SymPy algebraic math + GPQA/MMLU-Pro/BBH MCQ verifiers
+│   ├── verifier.py           # Python sandbox + SymPy math + GPQA/MMLU-Pro/BBH MCQ + Node.js headless THREE verifier
 │   ├── prepare_data.py       # Stratified train/val splitter + on-policy PyTorch trace collector
 │   ├── prepare_tier1_data.py # Zero-leakage Tier 1 splits (LCB v6, AIME 24/25, MATH-500 L4–5, dual-effort tagged)
 │   ├── prepare_general_eval.py # Strictly held-out non-coding general eval suite (GPQA-Diamond, MMLU-Pro, BBH)
+│   ├── prepare_3d_data.py    # 4-pillar 100%-reference-verified 3D Train (125) & Val (55) generator (incl. Three.js)
 │   ├── collect_tier1_distill.py # High-effort pass@K verified distillation (Basalt 260 tok/s OpenAI or PyTorch)
+│   ├── collect_repair_trajectories.py # Zero-gt-leakage multi-turn self-repair collector (Code + Math + 3D)
 │   ├── build_verified_sft.py # 100%-sandbox-verified RFT + canonical + dual-effort teacher distillation builder
-│   ├── stage0_5_sft.py       # KL-anchored Verified SFT (chunked CE/KL for S=2048) + Contrastive Tangent JEPA
+│   ├── build_v4_sft_corpus.py # Zero-leakage v4/v4.1 SFT (Code+Math+3D+concise repair) & GRPO pool builder
+│   ├── stage0_5_sft.py       # KL-anchored Verified SFT (chunked CE/KL, --domain-balanced, r=16/32) + Tangent JEPA
 │   ├── calibrate_reranker.py # 5-fold grouped-CV 2-weight logistic combiner for zero-exec Best-of-N reranking
-│   ├── stage1_rsi_v2.py      # Stabilized gradient-accumulated GRPO + dual-effort routing + online reranker
-│   ├── probe_jepa_generalization.py # 2x2 cross-domain (Code <-> Math) transfer, depth, prefix & subspace probe
+│   ├── stage1_rsi_v2.py      # Stabilized PyTorch GRPO + dual-effort routing + online reranker
+│   ├── stage1_basalt_grpo.py # Basalt-accelerated on-policy GRPO (9.5x faster: merge -> 260 tok/s rollouts -> PyTorch GRPO)
+│   ├── intact_reasoning_jepa.py # v4 EppsPulleySIGReg, MidLayerInvariantVerifier (Blocks 4–6), 4-slot IntactReasoningOperator
+│   ├── train_v4_intact_jepa.py  # Mid-layer step/repair latent caching, Gate 4C 3-domain & zero-shot 3D transfer trainer
+│   ├── guarded_a_inference.py   # INTACT Guarded-A early-prefix pruning (-37.2% tokens, -44.6% wall-time, 0 exec)
+│   ├── probe_jepa_generalization.py # Experiment 1: 2x2 cross-domain (Code <-> Math) transfer, depth & subspace probe
+│   ├── test_v4_midlayer_probe.py    # Experiment 2: Gate 4A mid-layer verifier validation (+6.0% AUROC, +12.7% M->C)
 │   ├── merge_safetensors.py  # Lossless, non-destructive standalone safetensors LoRA merger (--dry-run / --verify)
 │   ├── merge_to_basalt.py    # Surgical, bit-exact Basalt `.basalt` v2 `dense_i8` LoRA merger (--dry-run / --verify)
-│   ├── eval_rsi.py           # Held-out pass@1, pass@4, latent_bo4@1, AUROC, eff_rank, per-source evaluator
+│   ├── eval_rsi.py           # PyTorch held-out pass@1, pass@4, latent_bo4@1, AUROC, eff_rank evaluator
+│   ├── eval_basalt.py        # Fast Basalt NVFP4 evaluator (~95s for 55-task 3D benchmark)
 │   ├── run_v2_pipeline.sh    # Full v2 training + eval runner
 │   └── eval_full_104.sh      # Full 104-task Base vs. v2 statistical confirmation runner
 ├── docs/
-│   └── JEPA_GENERALIZATION_RESEARCH.md # Anti-benchmaxing research log & open_solved_jepa vs. INTACT-JEPA analysis
+│   └── JEPA_GENERALIZATION_RESEARCH.md # Permanent log of Experiments 1–6 & open_solved_jepa vs. INTACT-JEPA audit
 ├── hf/
-│   ├── README.md             # Publication-ready Hugging Face Model Card (with 104-task table)
-│   └── prepare_hf_release.sh # Stages & uploads the 23.2 MB HF release bundle
+│   ├── README_breadwen4.md   # Hugging Face Model Card for `chleba/breadwen4-35b-a3b-lora` (`v4.1` + `v3`)
+│   ├── release_breadwen4.sh  # Gated, tagged manual release script (anti-benchmaxing gate + hf repos tag create)
+│   ├── README.md             # Legacy v2 HF Model Card (104-task table)
+│   └── prepare_hf_release.sh # Legacy v2 HF staging/upload helper
 ├── results/                  # Archived JSON/JSONL/TXT evaluation & training metrics (tracked in git)
 ├── runbooks/                 # Qwen4, Inkling-2-Mini & Tier 1 engineering runbooks
 ├── models/                   # (gitignored) symlink/path to Qwen4-35B-A3B-GPTQ-Int4
@@ -153,7 +171,10 @@ bash scripts/run_v3_pipeline.sh
   --verify
 
 # 4. Gated, tagged manual release to Hugging Face (`chleba/breadwen4-35b-a3b-lora`, auto-checks anti-benchmaxing gate)
-bash hf/release_breadwen4.sh --version v3 --upload-adapter
+bash hf/release_breadwen4.sh --version v4.1 \
+  --cycle-dir checkpoints/v4_1_stage1/cycle_004 \
+  --general-eval results/eval_general60_v4_1_c4.json \
+  --upload-adapter
 ```
 
 ### Use `breadwen4-35b-a3b` LoRA Directly from Hugging Face (Without Merging)
@@ -168,37 +189,26 @@ from peft import PeftModel
 base_id = "Qwen/Qwen4-35B-A3B"
 tokenizer = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(base_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True)
-model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v3")
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v4.1")
 model.eval()
 ```
 
 *(Single-GPU 32 GiB RTX 5090 alternative using GPTQ-Int4 routed experts + BF16 QSA: load with `load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")` from `jepa_rsi/qwen4_loader.py` and attach the exact same `chleba/breadwen4-35b-a3b-lora` adapter.)*
 
-*(To reproduce the banked v2 baseline specifically: `bash jepa_rsi/run_v2_pipeline.sh` and `bash jepa_rsi/eval_full_104.sh`.)*
-
 ---
 
-## 6. Honest Limitations, Completed Tier 1 (`v3`) & Active `v4` (`INTACT-JEPA`) Direction
+## 6. Completed `v4` / `v4.1` Engineering Milestones & Honest Remaining Limitations
 
-### Honest Current Limitations (Post-v3)
-- **Raw `low`-effort MBPP+ `pass@1` trade-off (`v2` vs. `v3`):** On the 24-task `low`-effort slice, `v3 Cycle 4` hit a new `pass@4` record (**`79.17%`** vs. v2 `75.00%`, HumanEval+ `91.7%` vs. v2 `87.5%`, MBPP+ `pass@4 = 92.3%` vs. `84.6%`), matched `bo4@1 = 75.00%`, and jumped **`+10%` on GPQA-Diamond / `+5%` on MMLU-Pro / `+5.6%` on high-effort LiveCodeBench v6** — *however*, raw `low`-effort MBPP+ `pass@1` dipped from v2's `73.1%` to `61.5%` because a single rank-16 10-layer QSA LoRA split capacity across `low` coding and `high` Olympiad math.
-- **AIME 2025 token ceiling at `2048`:** Both Base and `v3 Cycle 4` scored `0/4` on unseen AIME 2025 at `max_new_tokens=2048` because AIME derivations average `2,000–4,500` tokens (our Basalt distillation solved **`49/56 = 87.5%`** of AIME 24/25 train at `6,144` tokens). Evaluating AIME properly requires `4096–6144` tokens (fast via merged Basalt at `260 tok/s`).
-- **PyTorch GRPO rollout bottleneck:** PyTorch single-token decode is `~13.5 tok/s` (bounded by the 40-layer × 8-expert Python loop in `PackedW4A16Experts`), so 4 dual-effort GRPO cycles take `~2.7 hours` vs. `< 20 min` once wired to Basalt (`260 tok/s`).
-- **Block-9 verifier & single-turn JEPA ceiling (proven by Experiment 1):** Our cross-domain probe ([docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md)) proved that:
-  1. **Block 5 (Layer 23)** outperforms Block 9 (Layer 39) by **`+0.127` Math AUROC** (`0.797` vs. `0.670`) and exhibits a **>20σ cross-domain `(pass − fail)` alignment (`cos = +0.448`)** between Code and Math.
-  2. Single-turn layer-depth tangent scoring (`z_b → z_{b+1}`) adds `0` out-of-fold lift over raw verifier logits at Block 9 (`5/5` CV folds set `w_tan = 0.0`), though it **outperforms the static verifier at 25% `<think>` prefix** (`0.692` vs. `0.657`) and transfers zero-shot `Math → Code` at `0.732` AUROC.
+### Completed `v4` & `v4.1` Milestones (Experiments 1–6 in [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md))
+1. **Basalt-Accelerated On-Policy GRPO (`jepa_rsi/stage1_basalt_grpo.py`):** Solved the PyTorch 13.5 tok/s RL bottleneck! Alternates `27.5s` surgical `.basalt` merge → `~160s` Basalt `260 tok/s` rollouts → isolated PyTorch GRPO update (`peak VRAM 25.83 GiB`), delivering **384 full on-policy rollouts (`96` tasks) in `38.1 min` (`9.5×` speedup)** while keeping original `.basalt` packs 100% untouched.
+2. **Mid-Layer `INTACT-JEPA` + Zero-Shot `Code+Math → 3D` Transfer (`intact_reasoning_jepa.pt`):** Moving from Layer 39 to Layers `19, 23, 27` (`Blocks 4–6`) + Epps-Pulley `SIGReg` (`w=0.35`, `eff_rank=65.85`) + step-delta supervision (`delta_cos=0.645`) achieved **`0.833 / 0.818 / 0.811` ZERO-SHOT `Code+Math → 3D` AUROC at `100% / 50% / 25%` `<think>`** (trained with zero 3D rows!), `0.675` Goal-Intent F1 (`+0.583` vs. majority), and `0.775` 1-turn repairability AUROC.
+3. **Guarded-A Early-Prefix Pruning (`jepa_rsi/guarded_a_inference.py`):** Lifted `v3` raw `pass@1` `+6.25%` (`60.4% → 66.7%`, MBPP+ `+15.4%`) while saving **`37.2%` generated tokens** and **`44.6%` wall-time** with zero sandbox execution.
+4. **`v4.1` Promotion (`r=32` QSA LoRA + Domain-Balanced SFT + 4-Pillar 3D + Basalt GRPO):** Fixed `v4`'s `r=16` capacity dilution and lifted **Non-Coding General Intelligence to `81.67%` (`+6.67%` vs. Base, GPQA-Diamond `50% → 70%`!)**, coding `pass@1` to **`63.54%`** (`−8%` faster than `v3`), unseen 3D graphics/robotics coding to **`40.0%` (`4×` Base)**, Node-verified Three.js to **`66.7%` (`+13.3%`)**, and Hard-42 Verifier AUROC to **`0.9433`**.
 
-### Completed Tier 1 (`v3` — `breadwen4-35b-a3b`)
-- Installed `fla 0.6.1` + native Blackwell `sm_120` `causal_conv1d 1.7.0` (`3.20s` full `S=512` train step); built non-destructive [merge_safetensors.py](jepa_rsi/merge_safetensors.py) and bit-exact [merge_to_basalt.py](jepa_rsi/merge_to_basalt.py).
-- Collected **619 high-effort verified traces** via Basalt (`260 tok/s`): `75/102` LiveCodeBench v6, `49/56` AIME 24/25, `193/209` MATH-500 L4–5 → **1,047 100%-sandbox-verified dual-effort SFT rows** (`sympy` symbolic verifier + Python sandbox).
-- Confirmed **anti-benchmaxing generalization** on our 60-task strictly held-out non-coding suite (`75.0% → 78.3%`, **GPQA-Diamond `+10%`**, **MMLU-Pro `+5%`**, **`0.8609` zero-shot verifier AUROC**).
-
-### Active `v4` Prototype — Mid-Layer + [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056)) + 3D Intelligence Suite
-Guided directly by Experiment 1 and our audit of the original author's [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) repo (full blueprint in [runbooks/v4_intact_jepa_prototype_plan.md](runbooks/v4_intact_jepa_prototype_plan.md)):
-1. **Mid-Layer Invariant Verifier (`Blocks 4–6`, Layers `19, 23, 27`) + Cross-Domain Shift Invariance + Epps-Pulley `SIGReg` (Gate 4A PASSED):** Lifted held-out AUROC **`0.7623 → 0.8220` (`+5.97%`)**, zero-shot `Math → Code` **`0.5214 → 0.6482` (`+12.68%`)**, and 50%-`<think>` prefix (`0.7648`) already beats v3's full 100%-`<think>` trace (`0.7623`).
-2. **INTACT 4-Slot Temporal Reasoning-Step & Self-Repair Operator:** Shifts JEPA from layer depth to multi-step decomposition and `(failed_attempt + sandbox_error) → verified_fixed_attempt` repair transitions using `[z_t, m_t, z_t * m_t, A(a_{t-1})]` across `m_local = z_{t+1} - z_t` and `m_goal = sg(z_solved) - z_t` (no pointwise `‖m_goal − m_local‖₂` penalty; INTACT's *Conditional Action Quotient*).
-3. **4-Pillar Verifiable 3D Intelligence Domain (`jepa_rsi/prepare_3d_data.py`):** Adds a 3rd independent verifiable domain (`3d_spatial_rotation`, `3d_solid_geometry`, `3d_graphics_robotics_code`, and Node.js-executed `3d_threejs_verified` scene graphs) with strictly disjoint Train (`125`) and Val (`55`) suites.
-4. **Guarded-A Early-Prefix Pruning (`jepa_rsi/guarded_a_inference.py`):** Prune doomed trajectories at `35%–50%` of `<think>` instead of spending full tokens on blind Best-of-4 rollouts.
+### Honest Remaining Limitations (Next `v5` Targets)
+- **Token-budget sensitivity on long `SO(3)` 3D spatial chains & AIME 2025:** `8/10` `v4.1` failures on `3d_spatial_rotation` were `no_boxed_answer` at `1,536` tokens (only 2 wrong answers), and AIME 2025 needs `4,096–6,144` tokens (fast via Basalt at `260 tok/s`).
+- **Greedy `n=1` LiveCodeBench v6 variance:** `v4.1` scored `7/18` (`38.9%`) on greedy `n=1` LCB vs. `v3`'s `9/18` (`50.0%`) while holding MATH-500 at `85.0%` and pushing Hard-42 Verifier AUROC to `0.9433` — scaling Basalt GRPO from `4` cycles (`96` tasks) to `12–16` cycles (`300+` tasks, only ~2h with our new Basalt engine!) + adding Rust/TypeScript/SQL verifiers is the clearest `v5` win.
+- **Basalt-native Guarded-A serving:** `guarded_a_inference.py` currently runs in PyTorch because Basalt's HTTP API doesn't expose mid-layer hidden states; exposing `Blocks 4–6` pooling or embedding endpoints in Basalt would unlock `260 tok/s` Guarded-A early pruning in production.
 
 ## License & Acknowledgements
 

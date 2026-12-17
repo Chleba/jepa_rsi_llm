@@ -158,8 +158,8 @@ for extra_pt in contrastive_jepa_verifier.pt intact_reasoning_jepa.pt; do
     cp "$CYCLE_DIR/$extra_pt" "$EXPORT_DIR/"
   fi
 done
-cp jepa_rsi/qwen4_block_jepa.py jepa_rsi/qwen4_loader.py jepa_rsi/eval_rsi.py jepa_rsi/intact_reasoning_jepa.py "$EXPORT_DIR/code/"
-cp results/eval_v3_cycle_004.json results/eval_general60_*.json results/eval_hard42_*.json results/jepa_generalization_probe.json results/v4_*.json "$EXPORT_DIR/results/" 2>/dev/null || true
+cp jepa_rsi/qwen4_block_jepa.py jepa_rsi/qwen4_loader.py jepa_rsi/eval_rsi.py jepa_rsi/intact_reasoning_jepa.py jepa_rsi/guarded_a_inference.py "$EXPORT_DIR/code/"
+cp results/eval_v3_cycle_004.json results/eval_v4_1_cycle_004.json results/eval_general60_*.json results/eval_hard42_*.json results/eval_3d55_fixed_*.json results/jepa_generalization_probe.json results/v4_*.json "$EXPORT_DIR/results/" 2>/dev/null || true
 cp "$README_SRC" "$EXPORT_DIR/README.md"
 
 cat > "$EXPORT_DIR/release_manifest.json" <<EOF
