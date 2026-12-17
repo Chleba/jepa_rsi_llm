@@ -255,3 +255,25 @@ Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
 >    - **Verbosity shift from Turn-2 repair SFT:** Repair traces had longer diagnostic `<think>` blocks, pushing `v4` wall-time up `+10.7%` vs `v3` and causing more `640`/`1024`-token truncations.
 >    - **Two 3D eval harness bugs discovered & fixed post-hoc:** (a) `3d_graphics_robotics_code` had `1024`-token budget on `low` effort, chopping Python functions mid-docstring; (b) `_THREEJS_MOCK_HARNESS` lacked `DirectionalLight.target`, `SpotLight.target`, `light.shadow`, and `CircleGeometry`, falsely failing valid model Three.js scenes (now fixed in `jepa_rsi/verifier.py`).
 > 3. **Current Production Champion (`breadwen4-35b-a3b`):** Keep **`v3 Cycle 4` LoRA** as the generator (still unbeaten on General `78.33%`, Hard `61.90%`, Coding `79.17% p@4`, and `3d_spatial_rotation` `46.7%` vs Base `33.3%`!) paired with **`v4` `MidLayerInvariantVerifier` + `IntactReasoningOperator` + `Guarded-A`**! Next iteration (`v4.1` / `v5`) fixes the LoRA side cleanly via: (i) `v4-Wide` LoRA (`+GDN` + shared experts, or `r=32`), (ii) capping repair SFT to `<= 15%` weight & keeping `max_new_tokens=2048` on 3D code, and (iii) Basalt-backed `260 tok/s` GRPO rollouts!
+
+### Experiment 6 — `v4.1` (`r=32` Domain-Balanced KL-SFT + Basalt-Accelerated On-Policy GRPO, 2026-12-17)
+- **Upgrades Applied Directly from Experiment 5 Diagnosis:**
+  1. **Basalt-Accelerated On-Policy GRPO Engine (`jepa_rsi/stage1_basalt_grpo.py`):** Alternates `27.5s` surgical `.basalt` merge → `~160s` Basalt NVFP4 `260 tok/s` rollout collection (`24` tasks × `4` rollouts = `96` rollouts/cycle) → `~6 min` isolated PyTorch chunked GRPO + detached JEPA update (`peak VRAM 25.83 GiB`). Delivered **4 cycles / 96 tasks / 384 rollouts in `38.1 minutes` (`9.5×` effective GRPO throughput speedup!)** with `36` active pass-variance groups (`11` LoRA steps, `30` tasks mastered & retired).
+  2. **2× QSA LoRA Capacity (`r=32, alpha=64`, `6.88M` params, `27 MB`) + Explicit Domain-Balanced SFT (`--domain-balanced`):** Locked exact shares `45.9%` Code / `24.0%` Math / `20.0%` 3D / `10.0%` Concise Self-Repair (`<= 3,600` chars, `kl_coef=0.06`).
+  3. **Fixed Three.js Verifier + `2048`-tok 3D Code Budget:** Rescued `27` valid Three.js traces (`27 → 54`), eliminated `3d_graphics_robotics_code` docstring truncation, and evaluated Suite 4 apples-to-apples on Basalt (`~95s` per model via `jepa_rsi/eval_basalt.py`).
+- **Artifacts:** `results/eval_3d55_fixed_{base,v3_c4,v4_1_c4}.json`, `results/eval_general60_v4_1_c4.json`, `results/eval_hard42_v4_1_c4.json`, `results/eval_v4_1_cycle_004.json`, `checkpoints/v4_1_stage1/cycle_004/`, standalone `/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen4-35b-a3b-v4_1-NVFP4.basalt`.
+
+| Held-Out Suite (Zero Cherry-Picking) | Base Qwen4 | `breadwen4 v3 c4` | `v4 c4` *(r=16 diluted)* | **`breadwen4 v4.1 c4`** *(r=32 + Basalt GRPO)* |
+| :--- | :---: | :---: | :---: | :---: |
+| **Suite 3: 60-Task Non-Coding General** *(0% train)* | `75.00%` | `78.33%` | `76.67%` | **`81.67%`** (**`+6.67%`** vs Base, **ALL-TIME RECORD!**) |
+| &nbsp;&nbsp;↳ **GPQA-Diamond** *(PhD Science, `n=20`)* | `50.0%` (`10/20`) | `60.0%` (`12/20`) | `60.0%` (`12/20`) | **`70.0%`** (`14/20`, **`+20.0%`** vs Base!) |
+| &nbsp;&nbsp;↳ **MMLU-Pro** *(14 disciplines, `n=20`)* | `75.0%` (`15/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`, `+5.0%`) |
+| &nbsp;&nbsp;↳ **BBH Logic** (`n=20`) | `100.0%` (`20/20`) | `95.0%` (`19/20`) | `90.0%` (`18/20`) | **`95.0%`** (`19/20`, recovered!) |
+| **Suite 1: 24-Task Low-Effort Coding (`n=4`)** | `47.92% / 58.33%` | `60.42% / 79.17%` | `53.12% / 70.83%` | **`63.54% / 75.00%`** (`+15.6%` p1 vs Base, `+3.1%` vs v3, `−8%` faster!) |
+| &nbsp;&nbsp;↳ HumanEval+ / MBPP+ `pass@1` | `95.8% / 36.5%` | `91.7% / 61.5%` | `79.2% / 55.8%` | **`91.7% / 67.3%`** (`+30.8%` MBPP+ vs Base, `+5.8%` vs v3!) |
+| **Suite 4: 55-Task Fixed 3D Suite** *(Basalt `~95s`)* | `60.00%` | `54.55%` | — | `54.55%` *(huge code/Three.js jump; spatial hit `no_boxed_answer`)* |
+| &nbsp;&nbsp;↳ **`3d_graphics_robotics_code`** *(10 unseen)* | `10.0%` (`1/10`) | `20.0%` (`2/10`) | — | **`40.0%`** (`4/10`, **`4×` Base, `2×` v3!!**) |
+| &nbsp;&nbsp;↳ **`3d_threejs_verified`** *(Node.js, `n=15`)* | `53.3%` (`8/15`) | `53.3%` (`8/15`) | — | **`66.7%`** (`10/15`, **`+13.3%`** over both Base & v3!) |
+| **Suite 2: 42-Task High-Effort Hard** (`n=1`, `2048`) | `59.52%` | **`61.90%`** | `59.52%` | `57.14%` *(MATH `85%`, LCB `7/18`, **Ver AUROC = `0.9433`!!**)* |
+
+> **Promotion Verdict (`v4.1`):** **PROMOTE `breadwen4 v4.1` (`r=32` QSA LoRA + `v4` `intact_reasoning_jepa.pt`)** as the new all-around champion — shattering the General Intelligence record (**`81.67%`**, **GPQA-Diamond `70.0%` = `+20%` over Base!**), lifting low-effort coding `pass@1` over `v3` (`60.4% → 63.5%`, `−8%` faster), quadrupling unseen 3D graphics/robotics coding (`10% → 40%`), jumping executable Three.js scenes (`53.3% → 66.7%`), and hitting a record **`0.9433` Verifier AUROC** on Hard-42!

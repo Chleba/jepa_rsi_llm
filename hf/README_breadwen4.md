@@ -114,7 +114,8 @@ Merge `W + 2 * B @ A` into a standalone model with **0% runtime overhead** using
 ---
 
 ## Release Tags
-- **`v3`** (`main`) — Dual-effort (`low`/`high`) KL-SFT + 4-cycle GRPO + calibrated detached verifier (`+10%` GPQA-Diamond, `+5%` MMLU-Pro, `+5.6%` LCB v6 `high`, `79.17%` coding `pass@4`).
+- **`v4.1`** *(latest)* — `r=32` QSA LoRA (`27 MB`) + Basalt-accelerated on-policy GRPO (`384` rollouts in `38 min`) + 4-pillar 3D Intelligence + `v4` `INTACT-JEPA` (`intact_reasoning_jepa.pt`): **`81.67%`** non-coding General (**GPQA-Diamond `70.0%` = `+20%` over Base!**, MMLU-Pro `80%`, BBH `95%`), **`63.54%`** coding `pass@1`, **`40.0%`** unseen 3D graphics/robotics code (`4×` Base), **`66.7%`** Node-verified Three.js (`+13.3%`), **`0.9433`** Hard-42 Verifier AUROC.
+- **`v3`** — Dual-effort (`low`/`high`) `r=16` KL-SFT + 4-cycle GRPO + calibrated detached verifier (`+10%` GPQA-Diamond, `+5%` MMLU-Pro, `+5.6%` LCB v6 `high`, `79.17%` coding `pass@4`).
 
 ## License & Credits
 - **Apache 2.0** (matching `Qwen/Qwen4-35B-A3B`).

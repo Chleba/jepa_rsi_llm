@@ -711,6 +711,7 @@ def verify_mcq_choice(
 
 
 _THREEJS_MOCK_HARNESS = r"""
+const window = { innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1 };
 class Vector2 {
   constructor(x = 0, y = 0) { this.x = x; this.y = y; }
   set(x, y) { this.x = x; this.y = y; return this; }
