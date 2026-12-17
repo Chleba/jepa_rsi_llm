@@ -1,0 +1,716 @@
+[
+  {
+    "train_file": "data/tasks_train.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 588,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 588,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_tier1.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 827,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_tier1.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 827,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_v4.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 952,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_v4.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 952,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_v4.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 952,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 19,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_001",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_018",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_009",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.646
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/tasks_train_3d.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 125,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 19,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_001",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_018",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_009",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.646
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 505,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 505,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft_tier1.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 1047,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft_tier1.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 1047,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft_v4.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 1372,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft_v4.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 1372,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/verified_sft_v4.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 1372,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 19,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_018",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_014",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_009",
+        "train_task_id": "3d_train_threejs_024",
+        "jaccard": 0.646
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_3d_traces_all.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 352,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 19,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_001",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_018",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_009",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.646
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_traces_combined.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 1623,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 19,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_001",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_018",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_009",
+        "train_task_id": "3d_train_threejs_019",
+        "jaccard": 0.646
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_repair_all.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 258,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 13,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.782
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_014",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_012",
+        "train_task_id": "3d_train_threejs_002",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_014",
+        "train_task_id": "3d_train_threejs_014",
+        "jaccard": 0.582
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_repair_pairs.jsonl",
+    "eval_file": "data/tasks_val_3d.jsonl",
+    "n_train": 165,
+    "n_eval": 55,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 11,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "3d_val_threejs_001",
+        "train_task_id": "3d_train_threejs_011",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_006",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_011",
+        "train_task_id": "3d_train_threejs_006",
+        "jaccard": 0.849
+      },
+      {
+        "eval_task_id": "3d_val_threejs_003",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_008",
+        "train_task_id": "3d_train_threejs_008",
+        "jaccard": 0.818
+      },
+      {
+        "eval_task_id": "3d_val_threejs_013",
+        "train_task_id": "3d_train_threejs_003",
+        "jaccard": 0.782
+      },
+      {
+        "eval_task_id": "3d_val_threejs_004",
+        "train_task_id": "3d_train_threejs_014",
+        "jaccard": 0.669
+      },
+      {
+        "eval_task_id": "3d_val_threejs_002",
+        "train_task_id": "3d_train_threejs_012",
+        "jaccard": 0.622
+      },
+      {
+        "eval_task_id": "3d_val_threejs_014",
+        "train_task_id": "3d_train_threejs_014",
+        "jaccard": 0.582
+      },
+      {
+        "eval_task_id": "3d_val_threejs_000",
+        "train_task_id": "3d_train_threejs_015",
+        "jaccard": 0.559
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_step_trajectories.jsonl",
+    "eval_file": "data/tasks_val.jsonl",
+    "n_train": 1019,
+    "n_eval": 104,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  },
+  {
+    "train_file": "data/v4_step_trajectories.jsonl",
+    "eval_file": "data/tasks_val_tier1.jsonl",
+    "n_train": 1019,
+    "n_eval": 157,
+    "task_id_overlap": 0,
+    "exact_prompt_match": 0,
+    "normalized_prompt_match": 0,
+    "eval_prompt_substring_of_train": 0,
+    "near_dup_shingle_jaccard_ge_0.5": 1,
+    "near_dup_examples": [
+      {
+        "eval_task_id": "humaneval/HumanEval/56",
+        "train_task_id": "humaneval/HumanEval/61",
+        "jaccard": 1.0
+      }
+    ],
+    "overlap_task_ids": []
+  }
+]

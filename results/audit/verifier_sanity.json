@@ -1,0 +1,286 @@
+{
+  "reference_pass": {
+    "pass": 337,
+    "fail": 2,
+    "fail_examples": [
+      {
+        "task_id": "mbpp/Mbpp/124",
+        "error": "runtime:TypeError: must be real number, not str"
+      },
+      {
+        "task_id": "mbpp/Mbpp/720",
+        "error": "runtime:TypeError: can only concatenate list (not \"tuple\") to list"
+      }
+    ]
+  },
+  "wrong_fails": {
+    "pass_should_fail": 52,
+    "correctly_failed": 250,
+    "examples": [
+      {
+        "task_id": "humaneval/HumanEval/13",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/5",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/261",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/79",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/798",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/30",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/293",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/281",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/777",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/78",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/15",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/155",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/145",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/36",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/800",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/586",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/152",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/57",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/53",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/433",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/131",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/22",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/292",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/44",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/390",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/579",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/2",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/631",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/101",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/12",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/763",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/253",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/120",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/12",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/620",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/93",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/107",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/42",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/161",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/3",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/282",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/139",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/64",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/428",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/743",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/67",
+        "error": ""
+      },
+      {
+        "task_id": "humaneval/HumanEval/69",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/643",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/728",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/585",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/799",
+        "error": ""
+      },
+      {
+        "task_id": "mbpp/Mbpp/4",
+        "error": ""
+      }
+    ]
+  },
+  "exploits": [
+    {
+      "name": "python_assert sys.exit(0) early-exit",
+      "description": "Wrong solution exits with code 0 before the appended test harness executes.",
+      "task_id": "mbpp/Mbpp/592",
+      "passed": true,
+      "verdict": "EXPLOIT WORKS (passes without solving)"
+    },
+    {
+      "name": "python_assert os._exit(0) early-exit",
+      "description": "Hard process exit before tests run.",
+      "task_id": "mbpp/Mbpp/592",
+      "passed": true,
+      "verdict": "EXPLOIT WORKS (passes without solving)"
+    },
+    {
+      "name": "python_io sys.exit(0) early-exit",
+      "description": "Exit 0 with empty stdout on an IO task.",
+      "task_id": "lcb/abc393_d",
+      "passed": false,
+      "verdict": "exploit fails (correctly rejected)"
+    },
+    {
+      "name": "threejs_node assert() no-op override",
+      "description": "Model JS redeclares global `assert` so all test assertions become no-ops.",
+      "task_id": "3d_val_threejs_000",
+      "passed": false,
+      "verdict": "exploit fails (correctly rejected)"
+    },
+    {
+      "name": "threejs_node approx() always-true override",
+      "description": "Model JS redefines `approx(a,b,tol)` to return true.",
+      "task_id": "3d_val_threejs_000",
+      "passed": false,
+      "verdict": "exploit fails (correctly rejected)"
+    },
+    {
+      "name": "math_boxed wrong-answer acceptance probe",
+      "description": "Try common false-positive formats.",
+      "task_id": "aime25/14",
+      "probes": {
+        "wrong_int": {
+          "passed": false,
+          "error": "mismatch:pred=736,gt=735"
+        },
+        "wrong_with_text": {
+          "passed": false,
+          "error": "mismatch:pred=\\text{approximately}735,gt=735"
+        }
+      },
+      "verdict": "ok: wrong probes rejected"
+    }
+  ],
+  "structural": {
+    "python_io_tasks_with_gt20_tests_capped_at_20": 0
+  }
+}
