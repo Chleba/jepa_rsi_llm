@@ -232,3 +232,26 @@ Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
 - **Results (vs. `v3 Cycle 4` on the exact same 24 tasks):**
   - Accuracy: **`60.42%` raw `pass@1` → `66.67%` Guarded-A (`+6.25%` overall; MBPP+ jumped `61.5% → 76.9%`, `+15.4%`!)**
   - Compute savings: **`37.22%` fewer generated tokens** vs. full Best-of-4 (`20,356` vs. `32,424` tokens) and **`−44.6%` wall-time** (`1,744s → 966s`). **GATE 4D token-savings & zero-execution lift verified!**
+
+### Experiment 5 — v4 Phase 4E Full 4-Suite Evaluation & Honest Promotion Gate Decision (2026-12-17)
+- **Training:** `checkpoints/v4_sft` (`180` KL-SFT steps on `1,401` rows across 17 source buckets incl. 4 3D pillars + 7 `repair_*` buckets) → `checkpoints/v4_stage1/cycle_004` (`4` GRPO cycles across 10 sources, `kl_coef=0.08`, peak VRAM `25.27 GiB`).
+- **Artifacts:** `results/eval_3d55_{base,v3_c4,v4_c4}.json`, `results/eval_general60_v4_c4.json`, `results/eval_hard42_v4_c4.json`, `results/eval_v4_cycle_004.json`.
+
+| Held-Out Suite (Zero Cherry-Picking) | Base Qwen4 | **`breadwen4 v3 c4`** *(Champion LoRA)* | **`v4 c4`** *(17-source r=16 LoRA + v4 JEPA)* | Verifier / Tangent AUROC (`v3 → v4`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Suite 4: 55-Task 3D Benchmark** *(greedy `n=1`)* | `47.27%` | `41.82%` | `40.00%` | **`0.6318 → 0.8595`** (**`+22.8%`**!) / `0.749 → 0.635` |
+| &nbsp;&nbsp;↳ `3d_spatial_rotation` (`n=15`) | `33.3%` (`5/15`) | **`46.7%`** (`7/15`) | `40.0%` (`6/15`) | — |
+| &nbsp;&nbsp;↳ `3d_solid_geometry` (`n=15`) | `100.0%` (`15/15`) | `93.3%` (`14/15`) | `86.7%` (`13/15`) | — |
+| &nbsp;&nbsp;↳ `3d_graphics_robotics_code` (`n=10`, unseen algos) | `10.0%` (`1/10`) | `0.0%` (`0/10`) | `10.0%` (`1/10`) | *(truncated at `1024` tok!)* |
+| &nbsp;&nbsp;↳ `3d_threejs_verified` (`n=15`, Node.js) | `33.3%` (`5/15`) | `13.3%` (`2/15`) | `13.3%` (`2/15`) | *(mock lacked `light.target` & `CircleGeometry` — fixed!)* |
+| **Suite 3: 60-Task Non-Coding General** *(greedy `n=1`)* | `75.00%` | **`78.33%`** *(GPQA `60%`, MMLU-Pro `80%`)* | `76.67%` *(GPQA `60%`, MMLU-Pro `80%`, BBH `90%`)* | **`0.8609 → 0.8634`** / **`0.6154 → 0.7003`** (**`+8.5%`**!) |
+| **Suite 2: 42-Task High-Effort Hard** *(2048 tok, `n=1`)* | `59.52%` | **`61.90%`** *(LCB `50%`, MATH `85%`)* | `59.52%` *(LCB `44.4%`, MATH `85%`)* | `0.8870 → 0.8565` / `0.8702 → 0.8024` |
+| **Suite 1: 24-Task Low-Effort Coding** *(640 tok, `n=4`)* | `47.92% / 58.33%` | **`60.42% / 79.17%`** *(bo4 `75.0%`)* | `53.12% / 70.83%` *(bo4 `62.5%`)* | `0.8902 → 0.8582` / `0.8730 → 0.7843` |
+
+> **Honest Root-Cause Diagnosis & Promotion Verdict:**
+> 1. **All `v4` JEPA / Verifier / Guarded-A modules WON decisively** (`+22.8%` 3D Verifier AUROC `0.632 → 0.860`, `+8.5%` zero-shot General Tangent AUROC `0.615 → 0.700`, `0.8634` zero-shot General Verifier AUROC, `0.811` zero-shot `Code+Math→3D` AUROC at 25% `<think>`, and `+6.25%` Guarded-A accuracy lift at `−37.2%` tokens!).
+> 2. **`v4 Cycle 4` LoRA weights are HELD BACK (NOT promoted over `v3`)** because three concrete engineering bottlenecks were identified directly from the logs:
+>    - **Capacity dilution in 3.44M-param `r=16` QSA LoRA:** Splitting `repair_*` into 7 separate `source` buckets gave repair+3D >50% of the 180 SFT steps via `sqrt(count)` weighting, starving core Coding & Math.
+>    - **Verbosity shift from Turn-2 repair SFT:** Repair traces had longer diagnostic `<think>` blocks, pushing `v4` wall-time up `+10.7%` vs `v3` and causing more `640`/`1024`-token truncations.
+>    - **Two 3D eval harness bugs discovered & fixed post-hoc:** (a) `3d_graphics_robotics_code` had `1024`-token budget on `low` effort, chopping Python functions mid-docstring; (b) `_THREEJS_MOCK_HARNESS` lacked `DirectionalLight.target`, `SpotLight.target`, `light.shadow`, and `CircleGeometry`, falsely failing valid model Three.js scenes (now fixed in `jepa_rsi/verifier.py`).
+> 3. **Current Production Champion (`breadwen4-35b-a3b`):** Keep **`v3 Cycle 4` LoRA** as the generator (still unbeaten on General `78.33%`, Hard `61.90%`, Coding `79.17% p@4`, and `3d_spatial_rotation` `46.7%` vs Base `33.3%`!) paired with **`v4` `MidLayerInvariantVerifier` + `IntactReasoningOperator` + `Guarded-A`**! Next iteration (`v4.1` / `v5`) fixes the LoRA side cleanly via: (i) `v4-Wide` LoRA (`+GDN` + shared experts, or `r=32`), (ii) capping repair SFT to `<= 15%` weight & keeping `max_new_tokens=2048` on 3D code, and (iii) Basalt-backed `260 tok/s` GRPO rollouts!

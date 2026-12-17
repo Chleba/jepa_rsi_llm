@@ -711,6 +711,10 @@ def verify_mcq_choice(
 
 
 _THREEJS_MOCK_HARNESS = r"""
+class Vector2 {
+  constructor(x = 0, y = 0) { this.x = x; this.y = y; }
+  set(x, y) { this.x = x; this.y = y; return this; }
+}
 class Vector3 {
   constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
   set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
@@ -844,6 +848,10 @@ class RingGeometry extends GeometryBase {
 class OctahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('OctahedronGeometry', { radius, detail }); } }
 class IcosahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('IcosahedronGeometry', { radius, detail }); } }
 class DodecahedronGeometry extends GeometryBase { constructor(radius = 1, detail = 0) { super('DodecahedronGeometry', { radius, detail }); } }
+class CircleGeometry extends GeometryBase { constructor(radius = 1, segments = 32) { super('CircleGeometry', { radius, segments }); } }
+class CapsuleGeometry extends GeometryBase { constructor(radius = 1, length = 1) { super('CapsuleGeometry', { radius, length }); } }
+class Fog { constructor(color, near = 1, far = 1000) { this.color = new Color(color); this.near = near; this.far = far; } }
+class FogExp2 { constructor(color, density = 0.00025) { this.color = new Color(color); this.density = density; } }
 class BufferGeometry extends GeometryBase { constructor() { super('BufferGeometry', {}); } }
 class BufferAttribute { constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; this.count = array.length / itemSize; } }
 class Float32BufferAttribute extends BufferAttribute { constructor(array, itemSize) { super(new Float32Array(array), itemSize); } }
@@ -864,13 +872,17 @@ class InstancedMesh extends Mesh {
   setMatrixAt(i, m) { this._matrices[i] = m; }
 }
 class Light extends Object3D {
-  constructor(type, color = 0xffffff, intensity = 1) { super(); this.type = type; this.isLight = true; this.color = new Color(color); this.intensity = intensity; }
+  constructor(type, color = 0xffffff, intensity = 1) {
+    super();
+    this.type = type; this.isLight = true; this.color = new Color(color); this.intensity = intensity;
+    this.shadow = { mapSize: new Vector2(512, 512), camera: { near: 0.5, far: 500, left: -10, right: 10, top: 10, bottom: -10 }, bias: 0 };
+  }
 }
 class AmbientLight extends Light { constructor(c, i) { super('AmbientLight', c, i); } }
-class DirectionalLight extends Light { constructor(c, i) { super('DirectionalLight', c, i); } }
+class DirectionalLight extends Light { constructor(c, i) { super('DirectionalLight', c, i); this.target = new Object3D(); } }
 class PointLight extends Light { constructor(c, i, distance = 0, decay = 2) { super('PointLight', c, i); this.distance = distance; this.decay = decay; } }
 class HemisphereLight extends Light { constructor(sky, ground, i = 1) { super('HemisphereLight', sky, i); this.groundColor = new Color(ground); } }
-class SpotLight extends Light { constructor(c, i) { super('SpotLight', c, i); } }
+class SpotLight extends Light { constructor(c, i, distance = 0, angle = Math.PI / 3) { super('SpotLight', c, i); this.distance = distance; this.angle = angle; this.target = new Object3D(); } }
 class PerspectiveCamera extends Object3D {
   constructor(fov = 50, aspect = 1, near = 0.1, far = 2000) { super(); this.type = 'PerspectiveCamera'; this.isCamera = true; this.fov = fov; this.aspect = aspect; this.near = near; this.far = far; }
 }
@@ -878,8 +890,9 @@ class OrthographicCamera extends Object3D {
   constructor(l, r, t, b, near = 0.1, far = 2000) { super(); this.type = 'OrthographicCamera'; this.isCamera = true; this.left = l; this.right = r; this.top = t; this.bottom = b; this.near = near; this.far = far; }
 }
 const THREE = {
-  Vector3, Euler, Quaternion, Color, Matrix4, Object3D, Scene, Group, Mesh, InstancedMesh,
+  Vector2, Vector3, Euler, Quaternion, Color, Matrix4, Object3D, Scene, Group, Mesh, InstancedMesh,
   BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, TorusGeometry, PlaneGeometry, RingGeometry,
+  CircleGeometry, CapsuleGeometry, Fog, FogExp2,
   OctahedronGeometry, IcosahedronGeometry, DodecahedronGeometry, BufferGeometry, BufferAttribute, Float32BufferAttribute,
   MeshStandardMaterial, MeshPhongMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhysicalMaterial,
   AmbientLight, DirectionalLight, PointLight, HemisphereLight, SpotLight,
@@ -947,7 +960,7 @@ def verify_threejs_scene(completion: str, test_js: str, timeout_s: float = 5.0) 
         if proc.returncode == 0:
             return VerifyResult(True, 1.0, "", elapsed, js_code)
         err = (proc.stderr or proc.stdout or f"exit_code={proc.returncode}").strip()
-        return VerifyResult(False, 0.0, err[-400:], elapsed, js_code)
+        return VerifyResult(False, 0.0, err[:400], elapsed, js_code)
     except subprocess.TimeoutExpired:
         return VerifyResult(False, 0.0, f"timeout>{timeout_s}s", time.perf_counter() - t0, js_code)
     except Exception as e:
