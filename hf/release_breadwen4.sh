@@ -197,8 +197,8 @@ if [[ "$BUILD_BASALT" -eq 1 ]]; then
     --overwrite \
     --verify
   echo "Standalone Basalt pack ready at: $OUT_PACK"
-  echo "Serve at 260 tok/s with:"
-  echo "  Q4_ENGINE_BIN=/home/chleba/Documents/basalt/engine/bin/basalt Q4_PACK_FILE=$OUT_PACK Q4_VISION=off /home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh start"
+  echo "Serve at 260 tok/s (with vision enabled) using:"
+  echo "  Q4_ENGINE_BIN=/home/chleba/Documents/basalt/engine/bin/basalt Q4_PACK_FILE=$OUT_PACK /home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh start"
 fi
 
 if [[ "$UPLOAD_BASALT" -eq 1 ]]; then
