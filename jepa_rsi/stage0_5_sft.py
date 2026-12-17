@@ -81,7 +81,7 @@ def main() -> None:
     p.add_argument("--jepa-steps", type=int, default=800, help="Contrastive tangent JEPA + verifier steps")
     p.add_argument("--lr-jepa", type=float, default=3e-4)
     p.add_argument("--max-seq-len", type=int, default=1024)
-    p.add_argument("--domain-balanced", action="store_true", help="Cap domain shares: ~46% Code, ~24% Math, ~20% 3D, ~10% Repair")
+    p.add_argument("--domain-balanced", action="store_true", help="Cap domain shares: ~46%% Code, ~24%% Math, ~20%% 3D, ~10%% Repair")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
 
