@@ -976,7 +976,7 @@ def _gen_graphics_code_task(spec: Dict[str, Any], rng: random.Random, tid: str, 
         "source": "3d_graphics_robotics_code",
         "domain": "python_assert",
         "difficulty": "medium" if spec["effort"] == "low" else "hard",
-        "reasoning_effort": spec["effort"],
+        "reasoning_effort": "high",  # Needs 2048 token budget so <think> + Python function never truncates
         "system_prompt": SYS_3D_CODE,
         "prompt": spec["prompt"] + suffix,
         "entry_point": spec["name"],

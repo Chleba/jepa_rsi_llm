@@ -58,28 +58,33 @@ def main() -> None:
             })
 
     # 3. Verified multi-turn self-repair SFT (fail -> error -> pass)
+    # Collapse into a single `"self_repair"` bucket & keep only concise repairs (<= 3600 chars)
+    # so repair SFT stays ~10-12% of sampling weight and never causes <think> verbosity drift!
     for r in _load_jsonl(Path("data/v4_repair_pairs.jsonl")):
         tid = str(r.get("task_id", ""))
         if not tid or tid in forbidden:
             continue
-        failed_clip = str(r.get("failed_completion", ""))[-2200:]
+        rep_comp = str(r.get("repair_completion", "")).strip()
+        if not rep_comp or len(rep_comp) > 3600:
+            continue
+        failed_clip = str(r.get("failed_completion", ""))[-1400:]
         err = str(r.get("failed_error", "verification failed"))
         repair_prompt = (
             f"{r['prompt']}\n\n"
             f"---\n"
-            f"Previous attempt (failed deterministic verification with error: `{err}`):\n"
+            f"Previous attempt (failed verification: `{err}`):\n"
             f"{failed_clip}\n"
             f"---\n"
             f"Diagnose the root cause concisely inside <think>, then output a corrected complete solution."
         )
         sft_rows.append({
             "task_id": f"{tid}::repair",
-            "source": f"repair_{r.get('source', 'code')}",
+            "source": "self_repair",
             "origin": "v4_self_repair",
             "system_prompt": r.get("system_prompt", ""),
             "prompt": repair_prompt,
-            "reasoning_effort": r.get("reasoning_effort", "high"),
-            "completion": r["repair_completion"],
+            "reasoning_effort": r.get("reasoning_effort", "low"),
+            "completion": rep_comp,
         })
 
     rng = random.Random(2026)

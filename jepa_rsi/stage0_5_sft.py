@@ -81,6 +81,7 @@ def main() -> None:
     p.add_argument("--jepa-steps", type=int, default=800, help="Contrastive tangent JEPA + verifier steps")
     p.add_argument("--lr-jepa", type=float, default=3e-4)
     p.add_argument("--max-seq-len", type=int, default=1024)
+    p.add_argument("--domain-balanced", action="store_true", help="Cap domain shares: ~46% Code, ~24% Math, ~20% 3D, ~10% Repair")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
 
@@ -113,9 +114,33 @@ def main() -> None:
         opt_lora, T_max=max(args.sft_steps, 1), eta_min=args.lr_lora * 0.1
     )
 
-    # Balanced source weights: cap any single source's dominance so HumanEval+/LCB stay strong
-    # Weight each source proportional to sqrt(count) -> MBPP gets ~38%, HumanEval ~28%, LCB ~24%, AIME ~10%
-    src_weights = [math.sqrt(len(by_source[s])) for s in sources]
+    # Balanced source weights
+    if args.domain_balanced:
+        def _dom_group(s: str) -> str:
+            if s.startswith("3d_"):
+                return "3d"
+            if s == "self_repair" or s.startswith("repair_"):
+                return "repair"
+            if s in ("mbpp_plus", "humaneval_plus", "livecodebench_v6"):
+                return "code"
+            return "math"
+        target_group_w = {"code": 0.46, "math": 0.24, "3d": 0.20, "repair": 0.10}
+        group_sq_sums: Dict[str, float] = {}
+        for s in sources:
+            g = _dom_group(s)
+            group_sq_sums[g] = group_sq_sums.get(g, 0.0) + math.sqrt(len(by_source[s]))
+        src_weights = [
+            target_group_w[_dom_group(s)] * (math.sqrt(len(by_source[s])) / max(group_sq_sums[_dom_group(s)], 1e-8))
+            for s in sources
+        ]
+        tot_w = sum(src_weights)
+        print(
+            "[v2-sft] Domain-balanced sampling weights:",
+            {s: f"{w/tot_w*100:.1f}%" for s, w in zip(sources, src_weights)},
+            flush=True,
+        )
+    else:
+        src_weights = [math.sqrt(len(by_source[s])) for s in sources]
 
     sft_log = open(os.path.join(args.out_dir, "sft_metrics.jsonl"), "a", encoding="utf-8")
     t0 = time.perf_counter()
