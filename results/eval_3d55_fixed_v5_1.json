@@ -1,0 +1,418 @@
+{
+  "summary": {
+    "label": "breadwen4_v5_1",
+    "pack": "/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen4-35b-a3b-v5_1-NVFP4.basalt",
+    "num_tasks": 55,
+    "pass@1": 0.6,
+    "by_source": {
+      "3d_graphics_robotics_code": {
+        "n": 10,
+        "passed": 0,
+        "pass@1": 0.0
+      },
+      "3d_solid_geometry": {
+        "n": 15,
+        "passed": 14,
+        "pass@1": 0.9333
+      },
+      "3d_spatial_rotation": {
+        "n": 15,
+        "passed": 9,
+        "pass@1": 0.6
+      },
+      "3d_threejs_verified": {
+        "n": 15,
+        "passed": 10,
+        "pass@1": 0.6667
+      }
+    },
+    "elapsed_s": 96.5
+  },
+  "records": [
+    {
+      "task_id": "3d_val_spatial_000",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 0,
+      "error": "mismatch:pred=(433),gt=(03-2)"
+    },
+    {
+      "task_id": "3d_val_spatial_001",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_002",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_003",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 0,
+      "error": "mismatch:pred=(12-3-10),gt=(2-3-10)"
+    },
+    {
+      "task_id": "3d_val_spatial_004",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 0,
+      "error": "mismatch:pred=13,gt=14"
+    },
+    {
+      "task_id": "3d_val_spatial_005",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 0,
+      "error": "mismatch:pred=13,gt=9"
+    },
+    {
+      "task_id": "3d_val_spatial_006",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_007",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_008",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 0,
+      "error": "mismatch:pred=10,gt=8"
+    },
+    {
+      "task_id": "3d_val_spatial_009",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_010",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_011",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 0,
+      "error": "no_boxed_answer"
+    },
+    {
+      "task_id": "3d_val_spatial_012",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_013",
+      "source": "3d_spatial_rotation",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_spatial_014",
+      "source": "3d_spatial_rotation",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_000",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_001",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_002",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_003",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_004",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_005",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_006",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_007",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_008",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_009",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 0,
+      "error": "no_boxed_answer"
+    },
+    {
+      "task_id": "3d_val_geom_010",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_011",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_012",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_013",
+      "source": "3d_solid_geometry",
+      "effort": "high",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_geom_014",
+      "source": "3d_solid_geometry",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_code_ray_triangle_intersect",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_ray_aabb_hit",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_mesh_signed_volume",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "runtime:KeyboardInterrupt"
+    },
+    {
+      "task_id": "3d_val_code_fk_3d_arm",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_look_at_view",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "runtime:NameError: name 'normalize' is not defined"
+    },
+    {
+      "task_id": "3d_val_code_tetra_barycentric",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_shortest_path_3d",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_euler_zyx_matrix",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_clip_segment_plane",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_code_icp_centroid_rmse",
+      "source": "3d_graphics_robotics_code",
+      "effort": "high",
+      "passed": 0,
+      "error": "syntax_error"
+    },
+    {
+      "task_id": "3d_val_threejs_000",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_001",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_002",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_003",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_004",
+      "source": "3d_threejs_verified",
+      "effort": "high",
+      "passed": 0,
+      "error": "/tmp/tmp16x6e5kv.cjs:271\n\n\n\nSyntaxError: Unexpected end of input\n    at wrapSafe (node:internal/modules/cjs/loader:1742:18)\n    at Module._compile (node:internal/modules/cjs/loader:1785:20)\n    at Obj"
+    },
+    {
+      "task_id": "3d_val_threejs_005",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 0,
+      "error": "/tmp/tmprzgykjho.cjs:192\nfunction assert(cond, msg) { if (!cond) throw new Error('AssertionError: ' + (msg || 'failed')); }\n                                        ^\n\nError: AssertionError: Expected 7"
+    },
+    {
+      "task_id": "3d_val_threejs_006",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_007",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_008",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_009",
+      "source": "3d_threejs_verified",
+      "effort": "high",
+      "passed": 0,
+      "error": "/tmp/tmpj72j24ez.cjs:275\n\n\n\nSyntaxError: Unexpected end of input\n    at wrapSafe (node:internal/modules/cjs/loader:1742:18)\n    at Module._compile (node:internal/modules/cjs/loader:1785:20)\n    at Obj"
+    },
+    {
+      "task_id": "3d_val_threejs_010",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 0,
+      "error": "/tmp/tmpl2o6xvid.cjs:192\nfunction assert(cond, msg) { if (!cond) throw new Error('AssertionError: ' + (msg || 'failed')); }\n                                        ^\n\nError: AssertionError: Expected 4"
+    },
+    {
+      "task_id": "3d_val_threejs_011",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_012",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_013",
+      "source": "3d_threejs_verified",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "3d_val_threejs_014",
+      "source": "3d_threejs_verified",
+      "effort": "high",
+      "passed": 0,
+      "error": "/tmp/tmpyl35039h.cjs:263\n\n\n\nSyntaxError: Unexpected end of input\n    at wrapSafe (node:internal/modules/cjs/loader:1742:18)\n    at Module._compile (node:internal/modules/cjs/loader:1785:20)\n    at Obj"
+    }
+  ]
+}
