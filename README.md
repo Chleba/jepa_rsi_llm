@@ -48,23 +48,45 @@ Evaluated across all `104` unseen validation tasks (`tasks_val.jsonl`, zero over
 | **v4 Stage 1 Cycle 4 (`r=16`, 17-src diluted — held back)** | `53.12%` (`+5.2%`) | `62.50%` | `70.83%` | `0.8582` | `0.7843` | `79.2% / 100%` | `55.8% / 76.9%` | `1,748s` |
 | **v4.1 Stage 1 Cycle 4 (`r=32` + Basalt GRPO — Winner!)** | **`63.54%`** (`+15.6%`) | `66.67%` | `75.00%` (`+16.7%`) | `0.8836` | `0.6824` | **`91.7% / 100%`** | **`67.3%`** `/ 84.6%` | **`1,605s`** *(−8% vs v3)* |
 
-### 2b. Full 4-Suite Anti-Benchmaxing & 3D Generalization Progression (`Base` vs. `v3` vs. `v4` vs. **`v4.1`**)
+### 2b. Full Multi-Suite Benchmark Scoreboard (`Base` vs. `v3` vs. `v4` vs. `v4.1` vs. `v5` vs. **`v5.1`**)
 
-| Held-Out Suite (Zero Cherry-Picking) | Base `Qwen4` | `breadwen4 v3` | `v4` *(r=16)* | **`breadwen4 v4.1`** *(`r=32` + Basalt GRPO)* |
-| :--- | :---: | :---: | :---: | :---: |
-| **Suite 3: 60-Task Non-Coding General** *(0% train exposure)* | `75.00%` | `78.33%` | `76.67%` | **`81.67%`** (**`+6.67%`** vs Base, **ALL-TIME RECORD!**) |
-| &nbsp;&nbsp;↳ **GPQA-Diamond** *(PhD Physics/Chem/Bio, `n=20`)* | `50.0%` (`10/20`) | `60.0%` (`12/20`) | `60.0%` (`12/20`) | **`70.0%`** (`14/20`, **`+20.0%`** vs Base!) |
-| &nbsp;&nbsp;↳ **MMLU-Pro** *(14 disciplines, 10-option, `n=20`)* | `75.0%` (`15/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`, **`+5.0%`**) |
-| &nbsp;&nbsp;↳ **BBH Logic** *(deduction/causality, `n=20`)* | `100.0%` (`20/20`) | `95.0%` (`19/20`) | `90.0%` (`18/20`) | **`95.0%`** (`19/20`, recovered!) |
-| **Suite 4: 55-Task Fixed 3D Benchmark** *(Basalt `~95s`)* | `60.00%` | `54.55%` | — | `54.55%` *(see pillar split below)* |
-| &nbsp;&nbsp;↳ **`3d_graphics_robotics_code`** *(10 unseen algorithms)* | `10.0%` (`1/10`) | `20.0%` (`2/10`) | — | **`40.0%`** (`4/10`, **`4×` Base, `2×` v3!!**) |
-| &nbsp;&nbsp;↳ **`3d_threejs_verified`** *(Node.js executed, `n=15`)* | `53.3%` (`8/15`) | `53.3%` (`8/15`) | — | **`66.7%`** (`10/15`, **`+13.3%`** vs Base & v3!) |
-| &nbsp;&nbsp;↳ `3d_solid_geometry` (`n=15`, SymPy) | `93.3%` (`14/15`) | `86.7%` (`13/15`) | — | `73.3%` (`11/15`) |
-| &nbsp;&nbsp;↳ `3d_spatial_rotation` (`n=15`, `SO(3)`) | `66.7%` (`10/15`) | `46.7%` (`7/15`) | — | `33.3%` (`5/15`, *8/10 hit 1536-tok cap*) |
-| **Suite 2: 42-Task High-Effort Hard** (`2048` tok, `n=1`) | `59.52%` | **`61.90%`** | `59.52%` | `57.14%` *(MATH **`85%`**, **Ver AUROC = `0.9433`!!**)* |
-| **Zero-Shot `Code+Math → 3D` Verifier (`INTACT-JEPA`)** | — | — | **`0.833 / 0.818 / 0.811`** | **`0.811` AUROC at 25% `<think>`** *(0 3D train rows!)* |
+All evaluations use strict deterministic verification (**0 LLM judge**) and zero train/val overlap. Full per-task JSON/Markdown logs live in [results/](results/) and [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md) (Experiments 1–8).
 
-**Key lesson:** Direct unanchored residual-stream JEPA gate injection (`v1`) hurt generation because `verifier_bce` leaked gradients through `predictor.gate` on `var=0` tasks without KL anchoring. Switching to [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)'s **`sg(z_b)`** discipline + **orthogonal problem-locus & odd-symmetric pass/fail polarity fiber** eliminated residual corruption and turned JEPA into a high-precision geometric reranker.
+#### Matilda-24 Paired Wide-Spectrum Benchmark (`360` Paired Tasks across `24/24` Benchmarks, Basalt NVFP4)
+
+| Category / Benchmark (`n`) | Base `Qwen4` | `breadwen4 v4.1` | `breadwen4 v5` *(off-policy KL drift)* | **`breadwen-35b-a3b` (`v5.1`)** | `v5.1` Δ vs. Base |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Overall 24-Benchmark Average (`360` tasks)** | **`83.06%`** | `81.94%` *(−1.11%)* | `79.17%` *(−3.89%)* | **`82.50%`** | **`−0.56%`** *(95% CI `[-3.61, +2.50]`)* |
+| **Code & Tools (`5` bench avg)** | `80.0%` | **`86.7%`** | `80.0%` | **`86.7%`** | **`+6.7%`** *(0 losses!)* |
+| &nbsp;&nbsp;↳ BFCL (`n=15`, unseen tool calling) | `93.3%` | `93.3%` | `86.7%` | **`100.0%`** | **`+6.7%`** |
+| &nbsp;&nbsp;↳ MBPP+ (`n=15`, 100% unseen) | `66.7%` | `80.0%` | **`86.7%`** | **`86.7%`** | **`+20.0%`** |
+| &nbsp;&nbsp;↳ HumanEval+ (`n=15`) | `86.7%` | **`100.0%`** | **`93.3%`** | **`93.3%`** | **`+6.7%`** |
+| &nbsp;&nbsp;↳ CRUXEval / LiveCodeBench (`n=15` each) | `93.3% / 60.0%` | `100.0% / 60.0%` | `80.0% / 53.3%` | **`93.3% / 60.0%`** | `+0.0% / +0.0%` |
+| **Science & General Knowledge (`5` bench avg)** | **`82.7%`** | **`82.7%`** | `76.0%` | **`82.7%`** | **`+0.0%`** *(SuperGPQA `73.3%` [`+6.7%`])* |
+| **Reasoning (`2` bench avg)** | `63.3%` | **`70.0%`** | **`70.0%`** | **`70.0%`** | **`+6.7%`** *(BBEH `60%` / `v5` `73.3%`!)* |
+| **Maths (`5` bench avg)** | **`88.0%`** | `82.7%` | `82.7%` | **`84.0%`** | *(AIME25 `73.3%` [`+13.3%` vs `v4.1`], MATH `93.3%`, MGSM `100%`)* |
+| **Professional (`3` bench avg)** | `82.2%` | `75.6%` | `73.3%` | `77.8%` | *(MedQA `100.0%`)* |
+| **Instructions & Long Context (`4` bench avg)** | `91.7%` | `86.7%` | `86.7%` | `85.0%` | *(RULER `100%`, Belebele `100%`; `v5` LongBench `73.3%`)* |
+
+#### Specialized & Anti-Benchmaxing Held-Out Suites (`General 60`, `Fixed 3D-55`, `Suite 5 GLSL+Rust`, `Hard-42`)
+
+| Held-Out Suite (Zero Cherry-Picking) | Base `Qwen4` | `breadwen4 v3` | `breadwen4 v4.1` | `breadwen4 v5` *(3D & Verifier)* | **`breadwen-35b-a3b` (`v5.1`)** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Suite 3: 60-Task Non-Coding General** *(0% train)* | `75.00%` | `78.33%` | **`81.67%`** *(GPQA `70%`!)* | `73.33%` | **`76.67%`** (`+1.67%`, GPQA `55%`, MMLU-Pro `80%`, BBH `95%`) |
+| &nbsp;&nbsp;↳ `mean_eff_rank_z9` *(residual rank)* | `66.71` | — | `68.80` | `61.37` *(KL drift)* | **`71.67`** *(all-time highest!)* |
+| &nbsp;&nbsp;↳ Zero-Shot Verifier / Tangent AUROC | `0.300 / —` | `0.861 / 0.615` | `0.853 / 0.405` | **`0.9105 / 0.7770`** | `0.8005 / 0.6693` |
+| **Suite 4: Fixed 55-Task 3D Suite** *(Basalt `~95s`)* | `60.00%` | `54.55%` | `54.55%` | **`69.09%`** (**`+9.1%`!**) | **`60.00%`** (`+5.45%` vs `v4.1`) |
+| &nbsp;&nbsp;↳ `3d_graphics_robotics_code` (`n=10`) | `10.0%` | `20.0%` | `40.0%` (`4×`) | **`50.0%`** (**`5×` Base!**) | `0.0%` *(8/10 hit 2048-tok cap)* |
+| &nbsp;&nbsp;↳ `3d_threejs_verified` (`n=15`, Node.js) | `53.3%` | `53.3%` | `66.7%` | **`80.0%`** (**`+26.7%`!**) | **`66.7%`** (`+13.3%` vs Base) |
+| &nbsp;&nbsp;↳ `3d_solid_geometry` (`n=15`, SymPy) | **`93.3%`** | `86.7%` | `73.3%` | **`93.3%`** | **`93.3%`** *(100% recovered)* |
+| &nbsp;&nbsp;↳ `3d_spatial_rotation` (`n=15`, `SO(3)`) | **`66.7%`** | `46.7%` | `33.3%` | `46.7%` | **`60.0%`** (`+26.7%` vs `v4.1`) |
+| **Suite 5: 40-Task Held-Out GLSL + Rust** | `67.50%` (`80 / 55`) | — | **`80.00%`** (`85 / 75`, 0-shot!) | `75.00%` (`75 / 75`) | `65.00%` (`70 / 60`) |
+| **Suite 2: 42-Task High-Effort Hard** (`2048` tok) | `59.52%` | **`61.90%`** | `57.14%` (**Ver `0.9433`**) | — | — |
+| **Zero-Shot `Code+Math → 3D` (`INTACT-JEPA`)** | — | — | **`0.833 / 0.818 / 0.811`** | **`0.811` AUROC at 25% `<think>`** | *(0 3D train rows!)* |
+
+**Key scientific lessons (Experiments 1–8):**
+1. **`sg(z)` stop-gradient shield (`v1 → v2`):** Unanchored residual-stream JEPA gate injection crashed HumanEval+ (`95.8% → 50%`); detaching JEPA/verifier heads (`detach_state=True`) eliminated residual corruption and turned JEPA into a high-precision geometric reranker (`0.9433` Hard-42 AUROC, `0.9105` zero-shot General-60 AUROC).
+2. **100% on-policy discipline for Shared Experts (`v5 → v5.1`):** Mixing 18.6% external-model non-thinking HF SFT into all 40 Shared Experts at `r=32` spiked KL (`0.25–1.22`) and compressed residual rank (`68.80 → 61.37`), hurting general benchmarks despite a record `69.09%` 3D score. Switching to 100% on-policy data + gentle `r=8` Shared Experts + `r=24` QSA + strict KL (`0.18/0.15`) lifted `mean_eff_rank_z9` to an all-time high **`71.67`** and achieved our best Matilda-24 score (**`82.50%`**)!
 
 ---
 
@@ -74,7 +96,7 @@ Evaluated across all `104` unseen validation tasks (`tasks_val.jsonl`, zero over
 flowchart LR
     subgraph Backbone["Frozen Qwen4-35B-A3B Backbone (1x RTX 5090)"]
         PLE["Layer-2 PLE 10M-row FP8 Table (19.07 GiB CPU RAM)"] --> L["40 Layers: 30 GDN + 10 QSA (W4A16 Triton Experts: 15.47 GiB VRAM)"]
-        LoRA["10-Layer QSA BF16 LoRA (r=16, alpha=32, 3.44M params)"] --> L
+        LoRA["160-Target BF16 LoRA (120 Shared Experts r=8 + 40 QSA r=24, 7.62M params)"] --> L
     end
 
     L -- "sg(z_0..z_9) at layers 3,7,...,39 (0 backbone grad)" --> Tan["ContrastiveBlockTangentPredictor (open_solved_jepa locus + odd polarity fiber)"]
@@ -100,12 +122,22 @@ jepa_rsi/
 ├── LICENSE                   # Apache 2.0
 ├── scripts/
 │   ├── setup_env.sh          # One-command fresh-machine venv + FLA + native causal-conv1d bootstrap
-│   └── run_v3_pipeline.sh    # Portable end-to-end v3 train, calibrate, eval, merge & HF upload pipeline
+│   ├── run_v3_pipeline.sh    # Portable end-to-end v3 pipeline
+│   ├── run_matilda24.sh      # 24-benchmark Matilda-24 paired Basalt evaluator (0 LLM judge)
+│   ├── run_v5_overnight.sh   # Automated v5 Shared-Expert + Visual-3D + GLSL/Rust pipeline
+│   └── run_v5_1_pipeline.sh  # Clean 100% on-policy v5.1 pipeline (breadwen-35b-a3b)
+├── website/
+│   └── index.html            # Bilingual (EN/CS) interactive 3D Neural Atlas & benchmark showcase
 ├── jepa_rsi/                 # Core Python package + runnable bash pipelines
 │   ├── qwen4_loader.py       # Streaming W4A16 Triton loader + CPU FP8 PLE + QSA LoRA + Qwen4 ChatML/<think>
 │   ├── qwen4_block_jepa.py   # BlockLatentDeltaPredictor (v1), ContrastiveBlockTangentPredictor (v2/v3), losses
 │   ├── preflight.py          # Hardware/VRAM/Triton/zero-init/backward preflight gate
-│   ├── verifier.py           # Python sandbox + SymPy math + GPQA/MMLU-Pro/BBH MCQ + Node.js headless THREE verifier
+│   ├── verifier.py           # Python sandbox + SymPy + MCQ + Node.js Three.js + glslangValidator + rustc --test
+│   ├── visual_3d_renderer.py # Headless Chromium SwiftShader WebGL renderer + Basalt Vision self-critique/repair
+│   ├── matilda_graders.py    # Deterministic zero-LLM-judge graders for all 24 Matilda-24 benchmarks (incl. 25 IFEval rules)
+│   ├── prepare_v5_data.py    # Zero-leakage GLSL, Rust, train-IFEval, LongCtx & anti-slop dataset builder
+│   ├── collect_v5_distill.py # On-policy Basalt distillation & 100% on-policy v5.1 corpus assembler
+│   ├── eval_matilda24.py     # Resumable paired Matilda-24 evaluator + 95% bootstrap CI report generator
 │   ├── prepare_data.py       # Stratified train/val splitter + on-policy PyTorch trace collector
 │   ├── prepare_tier1_data.py # Zero-leakage Tier 1 splits (LCB v6, AIME 24/25, MATH-500 L4–5, dual-effort tagged)
 │   ├── prepare_general_eval.py # Strictly held-out non-coding general eval suite (GPQA-Diamond, MMLU-Pro, BBH)
@@ -130,12 +162,12 @@ jepa_rsi/
 │   ├── run_v2_pipeline.sh    # Full v2 training + eval runner
 │   └── eval_full_104.sh      # Full 104-task Base vs. v2 statistical confirmation runner
 ├── docs/
-│   └── JEPA_GENERALIZATION_RESEARCH.md # Permanent log of Experiments 1–6 & open_solved_jepa vs. INTACT-JEPA audit
+│   └── JEPA_GENERALIZATION_RESEARCH.md # Permanent log of Experiments 1–8 & open_solved_jepa vs. INTACT-JEPA audit
 ├── hf/
-│   ├── README_breadwen4.md   # Hugging Face Model Card for `chleba/breadwen4-35b-a3b-lora` (`v4.1` + `v3`)
-│   ├── release_breadwen4.sh  # Gated, tagged manual release script (anti-benchmaxing gate + hf repos tag create)
-│   ├── README.md             # Legacy v2 HF Model Card (104-task table)
-│   └── prepare_hf_release.sh # Legacy v2 HF staging/upload helper
+│   ├── README_breadwen4.md       # HF Model Card for `chleba/breadwen4-35b-a3b-lora` (`v5.1`, `v4.1`, `v3`)
+│   ├── README_breadwen_basalt.md # HF Model Card for `chleba/breadwen-35b-a3b-NVFP4-basalt` (`v5.1`, 34.4 GB)
+│   ├── README_breadwen_full.md   # Model Card for standalone merged `models/breadwen-35b-a3b/`
+│   └── release_breadwen4.sh      # Gated, tagged manual release script (anti-benchmaxing gate + hf repos tag create)
 ├── results/                  # Archived JSON/JSONL/TXT evaluation & training metrics (tracked in git)
 ├── runbooks/                 # Qwen4, Inkling-2-Mini & Tier 1 engineering runbooks
 ├── models/                   # (gitignored) symlink/path to Qwen4-35B-A3B-GPTQ-Int4
@@ -146,43 +178,29 @@ jepa_rsi/
 
 ---
 
-## 5. Reproduce on Any Machine (Clone → Train LoRA → Use → Upload to HF)
+## 5. Step-by-Step Guide: Merge `breadwen4` LoRA into ANY Qwen4-35B-A3B Variant & Quantization
 
-Everything is portable across machines with zero hardcoded paths via [scripts/setup_env.sh](scripts/setup_env.sh) and [scripts/run_v3_pipeline.sh](scripts/run_v3_pipeline.sh):
+> **Why our LoRA works across almost EVERY Qwen4-35B-A3B variant & quantization:**
+> `chleba/breadwen4-35b-a3b-lora` (`v5.1`: 160 targets = 120 Shared Expert MLPs `r=8` + 40 Global QSA projections `r=24`; `v4.1` / `v3`: 40 Global QSA projections `r=32`/`r=16`) targets **ONLY weights that remain native BF16/FP16** even in quantized checkpoints (GPTQ-Int4, AWQ, W4A16, FP8, Basalt NVFP4). It touches **ZERO** quantized routed-expert tensors — so merging adds `W_merged = W_base + (alpha / r) * (B @ A)` in FP32 with **zero dequantization/requantization loss** and **0% runtime overhead**!
+
+### Step 0 — Download the LoRA Adapter (Choose Your Tag: `v5.1`, `v4.1`, or `v3`)
 
 ```bash
-# 1. Clone & bootstrap virtualenv (+ optional native causal-conv1d build for your GPU)
-git clone <your-repo-url> jepa_rsi_llm && cd jepa_rsi_llm
-bash scripts/setup_env.sh --model-dir /path/to/Qwen4-35B-A3B-GPTQ-Int4 --with-causal-conv1d
+pip install -U "huggingface_hub[cli]"
 
-# 2. Train LoRA + Contrastive JEPA + Dual-Effort GRPO + Evaluate (Coding/Math + General)
-bash scripts/run_v3_pipeline.sh
-
-# 3. Optional: Merge LoRA into a NEW standalone model (never touches base weights!)
-.venv/bin/python jepa_rsi/merge_safetensors.py \
-  --base-model models/Qwen4-35B-A3B-GPTQ-Int4 \
-  --lora checkpoints/v3_stage1/cycle_004/lora \
-  --out-dir models/Qwen4-35B-A3B-GPTQ-Int4-jepa-rsi-v3 \
-  --verify-tensors
-
-# 3b. Optional: Surgical bit-exact Basalt .basalt merge (for 100-260 tok/s NVFP4 serving)
-.venv/bin/python jepa_rsi/merge_to_basalt.py \
-  --base-pack /path/to/Qwen4-35B-A3B-NVFP4.basalt \
-  --base-model models/Qwen4-35B-A3B-GPTQ-Int4 \
-  --lora checkpoints/v3_stage1/cycle_004/lora \
-  --out-pack /path/to/Qwen4-35B-A3B-NVFP4-jepa-rsi-v3.basalt \
-  --verify
-
-# 4. Gated, tagged manual release to Hugging Face (`chleba/breadwen4-35b-a3b-lora`, auto-checks anti-benchmaxing gate)
-bash hf/release_breadwen4.sh --version v4.1 \
-  --cycle-dir checkpoints/v4_1_stage1/cycle_004 \
-  --general-eval results/eval_general60_v4_1_c4.json \
-  --upload-adapter
+# Download latest all-around generalist v5.1 (~30 MB adapter; or --revision v4.1 for short-cap General-60 champion)
+hf download chleba/breadwen4-35b-a3b-lora \
+  adapter_config.json adapter_model.safetensors \
+  --revision v5.1 \
+  --local-dir ./breadwen4-lora-v5.1
 ```
 
-### Use `breadwen4-35b-a3b` LoRA Directly from Hugging Face (Without Merging)
+---
 
-Because the LoRA targets only Qwen4's **10 native-BF16 Sparse Attention (QSA) layers**, it is precision-agnostic and works directly on **full BF16 `Qwen/Qwen4-35B-A3B`** (`transformers` + `peft`) as well as single-GPU 32 GiB GPTQ-Int4:
+### Variant A — Full BF16 / FP16 `Qwen/Qwen4-35B-A3B` (`transformers`, `vLLM`, `SGLang`, or Quantizing Later)
+
+#### Option A1: Standard `transformers` + `peft` (`merge_and_unload()`)
+*(Needs ~110 GiB CPU RAM or multi-GPU VRAM; zero custom scripts required.)*
 
 ```python
 import torch
@@ -190,28 +208,170 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
 base_id = "Qwen/Qwen4-35B-A3B"
+out_dir = "./breadwen-35b-a3b-bf16"
+
 tokenizer = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
-model = AutoModelForCausalLM.from_pretrained(base_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True)
-model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v4.1")
-model.eval()
+model = AutoModelForCausalLM.from_pretrained(
+    base_id,
+    torch_dtype=torch.bfloat16,
+    device_map="cpu",  # or "auto" if you have multi-GPU VRAM
+    trust_remote_code=True,
+)
+
+# Attach and permanently bake LoRA deltas into BF16 weights
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v5.1")
+model = model.merge_and_unload()
+
+model.save_pretrained(out_dir, safe_serialization=True, max_shard_size="5GB")
+tokenizer.save_pretrained(out_dir)
+print(f"Saved standalone merged BF16 model -> {out_dir}")
 ```
 
-*(Single-GPU 32 GiB RTX 5090 alternative using GPTQ-Int4 routed experts + BF16 QSA: load with `load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")` from `jepa_rsi/qwen4_loader.py` and attach the exact same `chleba/breadwen4-35b-a3b-lora` adapter.)*
+#### Option A2: Zero-GPU, Low-RAM Streaming Shard Merge (Recommended — Takes ~10s, Only Rewrites Touched Shards!)
+Works on **ANY** local Hugging Face `safetensors` directory (Full BF16, FP16, **FP8**, **GPTQ-Int4**, **AWQ**, **AutoRound**, **W4A16**) using **0 GiB GPU VRAM** and hardlinking untouched shards so disk usage stays minimal:
+
+```bash
+git clone https://github.com/Chleba/jepa_rsi_llm.git && cd jepa_rsi_llm
+pip install torch safetensors
+
+# 1. Dry-run first (verifies every single key, shape, scaling & dtype — touches 0 files!)
+python jepa_rsi/merge_safetensors.py \
+  --base-model /path/to/your-Qwen4-35B-A3B-checkpoint \
+  --lora /path/to/breadwen4-lora-v5.1 \
+  --out-dir /path/to/breadwen-35b-a3b-merged \
+  --dry-run
+
+# 2. Perform lossless FP32-accumulated merge + bitwise parity verification (never mutates base!)
+python jepa_rsi/merge_safetensors.py \
+  --base-model /path/to/your-Qwen4-35B-A3B-checkpoint \
+  --lora /path/to/breadwen4-lora-v5.1 \
+  --out-dir /path/to/breadwen-35b-a3b-merged \
+  --verify-tensors
+```
+*(Pass `--link-mode copy` instead of default hardlink if you plan to move or upload `/path/to/breadwen-35b-a3b-merged` across filesystems.)*
 
 ---
 
-## 6. Completed `v4` / `v4.1` Engineering Milestones & Honest Remaining Limitations
+### Variant B — GPTQ-Int4 / AWQ / FP8 / W4A16 (`vLLM`, `SGLang`, Single 32 GiB GPU)
 
-### Completed `v4` & `v4.1` Milestones (Experiments 1–6 in [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md))
-1. **Basalt-Accelerated On-Policy GRPO (`jepa_rsi/stage1_basalt_grpo.py`):** Solved the PyTorch 13.5 tok/s RL bottleneck! Alternates `27.5s` surgical `.basalt` merge → `~160s` Basalt `260 tok/s` rollouts → isolated PyTorch GRPO update (`peak VRAM 25.83 GiB`), delivering **384 full on-policy rollouts (`96` tasks) in `38.1 min` (`9.5×` speedup)** while keeping original `.basalt` packs 100% untouched.
-2. **Mid-Layer `INTACT-JEPA` + Zero-Shot `Code+Math → 3D` Transfer (`intact_reasoning_jepa.pt`):** Moving from Layer 39 to Layers `19, 23, 27` (`Blocks 4–6`) + Epps-Pulley `SIGReg` (`w=0.35`, `eff_rank=65.85`) + step-delta supervision (`delta_cos=0.645`) achieved **`0.833 / 0.818 / 0.811` ZERO-SHOT `Code+Math → 3D` AUROC at `100% / 50% / 25%` `<think>`** (trained with zero 3D rows!), `0.675` Goal-Intent F1 (`+0.583` vs. majority), and `0.775` 1-turn repairability AUROC.
-3. **Guarded-A Early-Prefix Pruning (`jepa_rsi/guarded_a_inference.py`):** Lifted `v3` raw `pass@1` `+6.25%` (`60.4% → 66.7%`, MBPP+ `+15.4%`) while saving **`37.2%` generated tokens** and **`44.6%` wall-time** with zero sandbox execution.
-4. **`v4.1` Promotion (`r=32` QSA LoRA + Domain-Balanced SFT + 4-Pillar 3D + Basalt GRPO):** Fixed `v4`'s `r=16` capacity dilution and lifted **Non-Coding General Intelligence to `81.67%` (`+6.67%` vs. Base, GPQA-Diamond `50% → 70%`!)**, coding `pass@1` to **`63.54%`** (`−8%` faster than `v3`), unseen 3D graphics/robotics coding to **`40.0%` (`4×` Base)**, Node-verified Three.js to **`66.7%` (`+13.3%`)**, and Hard-42 Verifier AUROC to **`0.9433`**.
+Because routed experts remain quantized while the 160 LoRA target matrices (`shared_expert` + `self_attn.{q,k,v,o}_proj`) stay native BF16 in GPTQ-Int4 / AWQ / FP8 checkpoints:
 
-### Honest Remaining Limitations (Next `v5` Targets)
-- **Token-budget sensitivity on long `SO(3)` 3D spatial chains & AIME 2025:** `8/10` `v4.1` failures on `3d_spatial_rotation` were `no_boxed_answer` at `1,536` tokens (only 2 wrong answers), and AIME 2025 needs `4,096–6,144` tokens (fast via Basalt at `260 tok/s`).
-- **Greedy `n=1` LiveCodeBench v6 variance:** `v4.1` scored `7/18` (`38.9%`) on greedy `n=1` LCB vs. `v3`'s `9/18` (`50.0%`) while holding MATH-500 at `85.0%` and pushing Hard-42 Verifier AUROC to `0.9433` — scaling Basalt GRPO from `4` cycles (`96` tasks) to `12–16` cycles (`300+` tasks, only ~2h with our new Basalt engine!) + adding Rust/TypeScript/SQL verifiers is the clearest `v5` win.
-- **Basalt-native Guarded-A serving:** `guarded_a_inference.py` currently runs in PyTorch because Basalt's HTTP API doesn't expose mid-layer hidden states; exposing `Blocks 4–6` pooling or embedding endpoints in Basalt would unlock `260 tok/s` Guarded-A early pruning in production.
+1. **Merge directly** with `jepa_rsi/merge_safetensors.py` from **Option A2** above (`--verify-tensors` confirms `160/160` merged tensors with `max_abs_diff = 0.0`!).
+2. **Or load without merging** in PyTorch on a single 32 GiB RTX 5090:
+   ```python
+   from peft import PeftModel
+   from jepa_rsi.qwen4_loader import load_qwen4_gptq_int4, format_qwen4_chat_prompt, decode_qwen4_completion
+
+   model, tokenizer = load_qwen4_gptq_int4("models/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")
+   model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v5.1")
+   model.eval()
+   ```
+3. **Serve the merged directory in `vLLM` / `SGLang`:**
+   ```bash
+   vllm serve /path/to/breadwen-35b-a3b-merged --served-model-name breadwen-35b-a3b --trust-remote-code
+   ```
+
+> **Note for FP8 checkpoints where `self_attn` or `shared_expert` were quantized to FP8:** If `--dry-run` reports non-float/FP8 target tensors, merge into **Full BF16 first (Variant A)** and then run your FP8 / AWQ / GPTQ quantizer (e.g. `llm-compressor` / `AutoAWQ` / `GPTQModel`) on the merged BF16 directory.
+
+---
+
+### Variant C — GGUF (`llama.cpp`, Ollama, LM Studio — `Q4_K_M`, `Q5_K_M`, `Q6_K`, `Q8_0`, `IQ4_XS`, etc.)
+
+#### Option C1: Fast Path — Bake LoRA Directly into ANY Existing Qwen4 GGUF (No 70 GB BF16 Download Needed!)
+```bash
+# 1. Convert our PEFT LoRA adapter into a ~30 MB GGUF LoRA file (using llama.cpp)
+python /path/to/llama.cpp/convert_lora_to_gguf.py \
+  --base Qwen/Qwen4-35B-A3B \
+  --outfile breadwen4-v5.1-lora.gguf \
+  ./breadwen4-lora-v5.1
+
+# 2a. Use at runtime on ANY Qwen4 GGUF quant (Q4_K_M, Q5_K_M, Q6_K, Q8_0...) with zero extra disk:
+llama-server -m Qwen4-35B-A3B-Q4_K_M.gguf --lora breadwen4-v5.1-lora.gguf -ngl 99
+
+# 2b. OR permanently bake into a standalone GGUF file (for Ollama / LM Studio / Jan):
+llama-export-lora \
+  -m Qwen4-35B-A3B-Q4_K_M.gguf \
+  --lora breadwen4-v5.1-lora.gguf \
+  -o breadwen-35b-a3b-Q4_K_M.gguf
+```
+*(In Ollama: create a `Modelfile` with `FROM ./breadwen-35b-a3b-Q4_K_M.gguf` and run `ollama create breadwen-35b-a3b -f Modelfile`!)*
+
+#### Option C2: Maximum-Precision From-Scratch GGUF
+1. Merge into Full BF16 (**Variant A1/A2** → `./breadwen-35b-a3b-bf16`).
+2. Convert & quantize to any GGUF level:
+   ```bash
+   python /path/to/llama.cpp/convert_hf_to_gguf.py ./breadwen-35b-a3b-bf16 \
+     --outfile breadwen-35b-a3b-BF16.gguf --outtype bf16
+   llama-quantize breadwen-35b-a3b-BF16.gguf breadwen-35b-a3b-Q4_K_M.gguf Q4_K_M
+   ```
+
+---
+
+### Variant D — Apple Silicon MLX (`mlx-lm`)
+
+```bash
+# 1. Merge into Full BF16 (Variant A1/A2 -> ./breadwen-35b-a3b-bf16), then convert to 4-bit/8-bit MLX:
+pip install -U mlx-lm
+mlx_lm.convert \
+  --hf-path ./breadwen-35b-a3b-bf16 \
+  --mlx-path ./breadwen-35b-a3b-mlx-4bit \
+  -q --q-bits 4
+```
+
+---
+
+### Variant E — Basalt NVFP4 (`RTX 5090 / Blackwell sm_120`, `~260 tok/s` + Vision)
+
+Either download our pre-merged, bit-exact verified standalone pack directly:
+```bash
+hf download chleba/breadwen-35b-a3b-NVFP4-basalt breadwen-35b-a3b-NVFP4.basalt --local-dir ./models
+basalt serve ./models/breadwen-35b-a3b-NVFP4.basalt --max-context 262144 --kv int8 --spec 8 --vision dynamic
+```
+Or forge your own `.basalt` pack from untouched `Qwen4-35B-A3B-NVFP4.basalt` + any of our LoRA tags (`v5.1`, `v4.1`, `v3`) in ~25 seconds:
+```bash
+python jepa_rsi/merge_to_basalt.py \
+  --base-pack /path/to/Qwen4-35B-A3B-NVFP4.basalt \
+  --base-model /path/to/Qwen4-35B-A3B-GPTQ-Int4 \
+  --lora ./breadwen4-lora-v5.1 \
+  --out-pack /path/to/breadwen-35b-a3b-NVFP4.basalt \
+  --verify
+```
+
+---
+
+## 6. Reproduce Full Training on Any Machine
+
+Everything is portable across machines with zero hardcoded paths via [scripts/setup_env.sh](scripts/setup_env.sh), [scripts/run_v5_1_pipeline.sh](scripts/run_v5_1_pipeline.sh), and [hf/release_breadwen4.sh](hf/release_breadwen4.sh):
+
+```bash
+# 1. Clone & bootstrap virtualenv (+ optional native causal-conv1d build for your GPU)
+git clone https://github.com/Chleba/jepa_rsi_llm.git && cd jepa_rsi_llm
+bash scripts/setup_env.sh --model-dir /path/to/Qwen4-35B-A3B-GPTQ-Int4 --with-causal-conv1d
+
+# 2. Run the clean 100% on-policy v5.1 pipeline (on-policy creative distill -> SFT -> 6-cycle Basalt GRPO -> 4-suite eval)
+bash scripts/run_v5_1_pipeline.sh
+
+# 3. Gated, tagged manual release to Hugging Face (auto-checks anti-benchmaxing gate)
+bash hf/release_breadwen4.sh --version v5.1 \
+  --cycle-dir checkpoints/v5_1_stage1/cycle_006 \
+  --general-eval results/eval_general60_v5_1_c6.json \
+  --upload-adapter
+```
+
+---
+
+## 7. Completed Engineering Milestones (Experiments 1–8) & Honest Limitations
+
+### Completed Milestones ([docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md))
+1. **Basalt-Accelerated On-Policy GRPO (`jepa_rsi/stage1_basalt_grpo.py`):** Solved the PyTorch 13.5 tok/s RL bottleneck! Alternates `27.5s` surgical `.basalt` merge → `~155s` Basalt `260 tok/s` rollouts → isolated PyTorch GRPO update (`peak VRAM 25.84 GiB`), delivering **`9.5×` faster RL** across Python, Rust (`rustc --test`), GLSL (`glslangValidator`), SymPy Math, Node.js Three.js, and IFEval.
+2. **Mid-Layer `INTACT-JEPA` + Zero-Shot `Code+Math → 3D` Transfer (`intact_reasoning_jepa.pt`):** Pooling `Blocks 4–6` (Layers `19, 23, 27`) + Epps-Pulley `SIGReg` (`eff_rank=65.85`) achieved **`0.833 / 0.818 / 0.811` ZERO-SHOT `Code+Math → 3D` AUROC at `100% / 50% / 25%` `<think>`** (0 3D training rows!), `0.675` Goal-Intent F1, `0.775` 1-turn repairability AUROC, and **Guarded-A early pruning (`+6.25%` accuracy at `−37.2%` tokens, `−44.6%` wall-time)**.
+3. **Closed-Loop Chromium WebGL + Vision 3D Self-Critique (`jepa_rsi/visual_3d_renderer.py`):** Headless SwiftShader WebGL renders + Qwen4 Vision 5-criterion aesthetic/grounding critique + Turn-2 visual self-repair lifted `v5` Fixed 3D-55 to **`69.09%`** (`80.0%` Three.js, `50.0%` 3D Robotics/Graphics) and zero-shot General-60 Verifier AUROC to **`0.9105`** (`0.7770` Tangent AUROC).
+4. **100% On-Policy Shared-Expert + QSA Full Release (`breadwen-35b-a3b` `v5.1`):** Proved Experiment 7's KL-compression diagnosis (`mean_eff_rank_z9` surged `61.37 → 71.67`!), locked GRPO `mean_kl = 0.02–0.05`, and hit our best-ever 24-benchmark Matilda-24 score (**`82.50%`**, `100%` BFCL, `86.7%` MBPP+, `93.3%` HE+, `73.3%` AIME25, `82.7%` Science/General) — now live as both [`chleba/breadwen-35b-a3b-NVFP4-basalt`](https://huggingface.co/chleba/breadwen-35b-a3b-NVFP4-basalt) and [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora).
+
+### Honest Remaining Limitations
+- **Token-cap sensitivity on `3d_graphics_robotics_code` at `2048` tokens:** In `v5.1`, `8/10` failures on `3d_graphics_robotics_code` were `syntax_error` caused by thorough `<think>` blocks hitting the `2048`-token cutoff mid-function (matching Base's `1/10` at `2048` tok; `v5` hit `5/10` with stronger brevity shaping).
+- **Trade-off between generalist breadth (`v5.1`) and specialist peaks (`v4.1` / `v5`):** `v5.1` is our strongest 24-benchmark generalist (`82.50%` Matilda-24, `71.67` eff-rank), while `v4.1` still leads short-cap `General-60` (`81.67%`, GPQA `70%`) & zero-shot GLSL+Rust (`80%`), and `v5` leads `3D-55` (`69.09%`, Three.js `80%`) & zero-shot Latent Verifier (`0.9105` AUROC).
+- **Basalt-native Guarded-A serving:** `guarded_a_inference.py` currently runs in PyTorch because Basalt's HTTP API doesn't expose `Blocks 4–6` hidden-state pooling yet.
 
 ## License & Acknowledgements
 
