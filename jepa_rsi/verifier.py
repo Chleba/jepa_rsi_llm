@@ -978,6 +978,168 @@ def verify_threejs_scene(completion: str, test_js: str, timeout_s: float = 5.0) 
                 pass
 
 
+def extract_glsl_code(text: str) -> str:
+    """Extract GLSL shader source from fenced blocks after `</think>`."""
+    _, answer = split_thinking(text)
+    search_text = answer if answer else text
+    blocks = re.findall(
+        r"```(?:glsl|frag|vert|shader|c|cpp)?\s*\n(.*?)```",
+        search_text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if blocks:
+        for b in reversed(blocks):
+            if "void main" in b:
+                return b.strip()
+        return blocks[-1].strip()
+    if "void main" in search_text:
+        return search_text.strip()
+    return ""
+
+
+def verify_glsl_shader(
+    completion: str,
+    stage: str = "frag",
+    required_symbols: Optional[List[str]] = None,
+    min_lines: int = 8,
+    timeout_s: float = 5.0,
+) -> VerifyResult:
+    """Compile GLSL shader with `glslangValidator` and enforce required symbols + non-stub length."""
+    t0 = time.perf_counter()
+    think, answer = split_thinking(completion)
+    if think and not answer:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0, "")
+    src = extract_glsl_code(completion)
+    if not src:
+        return VerifyResult(False, 0.0, "empty_glsl_code", time.perf_counter() - t0, "")
+    non_empty = [ln for ln in src.splitlines() if ln.strip() and not ln.strip().startswith("//")]
+    if len(non_empty) < min_lines:
+        return VerifyResult(False, 0.0, f"too_short:{len(non_empty)}<{min_lines}", time.perf_counter() - t0, src)
+    if "void main" not in src:
+        return VerifyResult(False, 0.0, "missing_void_main", time.perf_counter() - t0, src)
+    for sym in required_symbols or []:
+        if sym not in src:
+            return VerifyResult(False, 0.0, f"missing_symbol:{sym}", time.perf_counter() - t0, src)
+
+    # Ensure #version directive is present so glslangValidator compiles strictly
+    compile_src = src
+    if not re.search(r"^\s*#version\s+\d+", compile_src, flags=re.MULTILINE):
+        compile_src = "#version 300 es\nprecision highp float;\n" + compile_src
+
+    try:
+        proc = subprocess.run(
+            ["glslangValidator", "--stdin", "-S", stage],
+            input=compile_src,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+        )
+        elapsed = time.perf_counter() - t0
+        combined = (proc.stdout + "\n" + proc.stderr).strip()
+        if proc.returncode == 0 and "ERROR:" not in combined:
+            return VerifyResult(True, 1.0, "", elapsed, src)
+        err_lines = [ln for ln in combined.splitlines() if "ERROR:" in ln]
+        err_msg = err_lines[0] if err_lines else combined[:300]
+        return VerifyResult(False, 0.0, f"glsl_error:{err_msg[:260]}", elapsed, src)
+    except subprocess.TimeoutExpired:
+        return VerifyResult(False, 0.0, f"timeout>{timeout_s}s", time.perf_counter() - t0, src)
+    except Exception as e:
+        return VerifyResult(False, 0.0, f"glsl_exec_err:{e}", time.perf_counter() - t0, src)
+
+
+def extract_rust_code(text: str) -> str:
+    """Extract Rust source code from fenced blocks after `</think>`."""
+    _, answer = split_thinking(text)
+    search_text = answer if answer else text
+    blocks = re.findall(r"```(?:rust|rs)\s*\n(.*?)```", search_text, flags=re.DOTALL | re.IGNORECASE)
+    if blocks:
+        return max(blocks, key=len).strip()
+    any_blocks = re.findall(r"```[a-zA-Z0-9_]*\s*\n(.*?)```", search_text, flags=re.DOTALL)
+    if any_blocks:
+        return max(any_blocks, key=len).strip()
+    if "fn " in search_text:
+        return search_text.strip()
+    return ""
+
+
+def verify_rust_test(
+    completion: str,
+    test_code: str,
+    timeout_s: float = 12.0,
+) -> VerifyResult:
+    """Compile and execute Rust solution against hidden deterministic unit tests with stdout sentinel."""
+    import secrets
+
+    t0 = time.perf_counter()
+    think, answer = split_thinking(completion)
+    if think and not answer:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0, "")
+    code = extract_rust_code(completion)
+    if not code:
+        return VerifyResult(False, 0.0, "empty_rust_code", time.perf_counter() - t0, "")
+
+    sentinel = f"__JEPA_RUST_OK_{secrets.token_hex(6)}__"
+    harness = (
+        "#![allow(dead_code, unused_imports, unused_variables, unused_mut)]\n"
+        + code
+        + "\n\n#[cfg(test)]\nmod __jepa_hidden_tests {\n"
+        + "    use super::*;\n"
+        + "    #[test]\n"
+        + "    fn zzz_jepa_run_all() {\n"
+        + test_code
+        + f'\n        println!("{sentinel}");\n'
+        + "    }\n"
+        + "}\n"
+    )
+    with tempfile.TemporaryDirectory(prefix="jepa_rust_") as tmpdir:
+        src_path = os.path.join(tmpdir, "solution.rs")
+        bin_path = os.path.join(tmpdir, "solution_test")
+        with open(src_path, "w", encoding="utf-8") as f:
+            f.write(harness)
+        compile_env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": os.environ.get("HOME", tmpdir),
+            "RUSTUP_HOME": os.environ.get("RUSTUP_HOME", os.path.expanduser("~/.rustup")),
+            "CARGO_HOME": os.environ.get("CARGO_HOME", os.path.expanduser("~/.cargo")),
+        }
+        run_env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": tmpdir}
+        try:
+            comp = subprocess.run(
+                ["rustc", "--edition", "2021", "--test", "-O", src_path, "-o", bin_path],
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                cwd=tmpdir,
+                env=compile_env,
+            )
+            if comp.returncode != 0:
+                err_lines = [ln for ln in comp.stderr.splitlines() if ln.strip().startswith("error")]
+                err_msg = err_lines[0] if err_lines else comp.stderr.strip()[:260]
+                return VerifyResult(False, 0.0, f"rustc_error:{err_msg[:260]}", time.perf_counter() - t0, code)
+            run = subprocess.run(
+                [bin_path, "__jepa_hidden_tests::zzz_jepa_run_all", "--exact", "--nocapture", "--test-threads=1"],
+                capture_output=True,
+                text=True,
+                timeout=max(4.0, timeout_s / 2.0),
+                cwd=tmpdir,
+                env=run_env,
+                start_new_session=True,
+                preexec_fn=_sandbox_preexec(mem_mb=1024, cpu_s=6),
+            )
+            elapsed = time.perf_counter() - t0
+            if run.returncode == 0 and sentinel in run.stdout:
+                return VerifyResult(True, 1.0, "", elapsed, code)
+            if run.returncode == 0 and sentinel not in run.stdout:
+                return VerifyResult(False, 0.0, "early_exit_before_tests", elapsed, code)
+            err = (run.stderr or run.stdout or f"rc={run.returncode}").strip()
+            return VerifyResult(False, 0.0, f"rust_test_fail:{err[:260]}", elapsed, code)
+        except subprocess.TimeoutExpired:
+            return VerifyResult(False, 0.0, f"timeout>{timeout_s}s", time.perf_counter() - t0, code)
+        except Exception as e:
+            return VerifyResult(False, 0.0, f"rust_exec_err:{e}", time.perf_counter() - t0, code)
+
+
 def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -> VerifyResult:
     """Unified deterministic task verifier."""
     domain = task.get("domain", "python_assert")
@@ -1009,6 +1171,20 @@ def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -
             completion=completion,
             test_js=task["test_js"],
             timeout_s=timeout_s,
+        )
+    if domain == "glsl_shader":
+        return verify_glsl_shader(
+            completion=completion,
+            stage=str(task.get("stage", "frag")),
+            required_symbols=task.get("required_symbols"),
+            min_lines=int(task.get("min_lines", 8)),
+            timeout_s=timeout_s,
+        )
+    if domain == "rust_test":
+        return verify_rust_test(
+            completion=completion,
+            test_code=task["test_code"],
+            timeout_s=max(timeout_s, 12.0),
         )
     raise ValueError(f"Unknown task domain: {domain}")
 

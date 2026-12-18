@@ -68,15 +68,23 @@ DEFAULT_BASE_PACK = Path("/home/chleba/Documents/basalt/model/Inkling-2-Mini/Qwe
 DEFAULT_BASE_MODEL = Path("models/Qwen4-35B-A3B-GPTQ-Int4")
 DEFAULT_LORA = Path("checkpoints/v2_stage1/cycle_004/lora")
 
-# QSA self_attn projection mapping: HuggingFace -> Basalt/GGUF tensor name
+# QSA self_attn & Shared Expert MLP projection mapping: HuggingFace -> Basalt/GGUF `dense_i8`
 _HF_QSA_RE = re.compile(
     r"^(?:model\.(?:language_model\.)?)?layers\.(\d+)\.self_attn\.(q_proj|k_proj|v_proj|o_proj)\.weight$"
+)
+_HF_SHEXP_RE = re.compile(
+    r"^(?:model\.(?:language_model\.)?)?layers\.(\d+)\.mlp\.shared_expert\.(gate_proj|up_proj|down_proj)\.weight$"
 )
 _HF_TO_GGUF_PROJ = {
     "q_proj": "attn_q",
     "k_proj": "attn_k",
     "v_proj": "attn_v",
     "o_proj": "attn_output",
+}
+_HF_TO_GGUF_SHEXP = {
+    "gate_proj": "ffn_gate_shexp",
+    "up_proj": "ffn_up_shexp",
+    "down_proj": "ffn_down_shexp",
 }
 _I8_SCALE_TYPES = {"fp32": np.float32, "fp16": np.float16}
 _F16_MIN_NORMAL = np.float32(2.0**-14)
@@ -92,21 +100,23 @@ def _import_model_file(basalt_tools_dir: Path):
 
 
 def hf_key_to_basalt_name(hf_base_key: str) -> str:
-    """Map HF Qwen4 QSA weight key to its GGUF/Basalt `dense_i8` name.
+    """Map HF Qwen4 QSA or Shared Expert weight key to its GGUF/Basalt `dense_i8` name.
 
-    Example:
+    Examples:
         `model.language_model.layers.3.self_attn.q_proj.weight` -> `blk.3.attn_q.weight`
+        `model.language_model.layers.0.mlp.shared_expert.gate_proj.weight` -> `blk.0.ffn_gate_shexp.weight`
     """
     m = _HF_QSA_RE.match(hf_base_key)
-    if not m:
-        raise NotImplementedError(
-            f"Basalt surgical merger currently maps QSA self_attn projections (q/k/v/o_proj) with "
-            f"identity row/col layout; got unsupported target {hf_base_key!r}. "
-            "(Note: GDN projections use GGUF value-head permutations and need gdn_index transforms.)"
-        )
-    layer_idx = int(m.group(1))
-    proj = _HF_TO_GGUF_PROJ[m.group(2)]
-    return f"blk.{layer_idx}.{proj}.weight"
+    if m:
+        return f"blk.{int(m.group(1))}.{_HF_TO_GGUF_PROJ[m.group(2)]}.weight"
+    m2 = _HF_SHEXP_RE.match(hf_base_key)
+    if m2:
+        return f"blk.{int(m2.group(1))}.{_HF_TO_GGUF_SHEXP[m2.group(2)]}.weight"
+    raise NotImplementedError(
+        f"Basalt surgical merger maps QSA self_attn (q/k/v/o_proj) and Shared Expert MLP "
+        f"(gate/up/down_proj) with identity row/col layout; got unsupported target {hf_base_key!r}. "
+        "(Note: GDN projections use GGUF value-head permutations and need gdn_index transforms.)"
+    )
 
 
 def i8_quantize_basalt(x: np.ndarray, scale: str = "fp32") -> Tuple[np.ndarray, np.ndarray]:

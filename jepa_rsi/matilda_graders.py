@@ -414,9 +414,9 @@ def verify_ifeval(completion: str, instruction_id_list: List[str], kwargs_list: 
 
 
 def verify_matilda_task(task: Dict[str, Any], completion: str, timeout_s: float = 8.0) -> VerifyResult:
-    """Unified deterministic verifier for all 24 Matilda-Quokka benchmarks."""
+    """Unified deterministic verifier for all 24 Matilda-Quokka benchmarks + v5 GLSL/Rust domains."""
     dom = task["domain"]
-    if dom in ("python_assert", "python_io", "math_boxed", "mcq_choice", "threejs_node"):
+    if dom in ("python_assert", "python_io", "math_boxed", "mcq_choice", "threejs_node", "glsl_shader", "rust_test"):
         return _base_verify_task(task, completion, timeout_s=timeout_s)
     if dom == "math_numeric":
         return verify_math_numeric(completion, str(task["ground_truth"]), rel_tol=float(task.get("rel_tol", 0.015)))

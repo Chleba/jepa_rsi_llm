@@ -25,7 +25,7 @@ from jepa_rsi.stage1_basalt_grpo import (
     _auto_detect_model,
     _basalt_generate_one,
 )
-from jepa_rsi.verifier import verify_task
+from jepa_rsi.matilda_graders import verify_matilda_task as verify_task
 
 
 def _basalt_ctl(action: str, pack: str, args: argparse.Namespace) -> None:

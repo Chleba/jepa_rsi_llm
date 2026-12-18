@@ -112,10 +112,19 @@ def _task_budget(task: Dict[str, Any], args: argparse.Namespace) -> Tuple[str, i
     """Return `(reasoning_effort, max_tokens_gen, max_seq_len_train)` for a task."""
     src = str(task.get("source", ""))
     eff = str(task.get("reasoning_effort") or task.get("recommended_effort") or "low")
-    if src == "3d_threejs_verified":
+    if src in ("3d_threejs_verified", "glsl_shader"):
         return "low", args.threejs_tokens, args.high_max_seq_len
-    if eff in ("high", "xhigh") or src in ("livecodebench_v6", "aime24", "aime25", "math_l45", "3d_graphics_robotics_code"):
+    if eff in ("high", "xhigh") or src in (
+        "livecodebench_v6",
+        "aime24",
+        "aime25",
+        "math_l45",
+        "3d_graphics_robotics_code",
+        "3d_spatial_rotation",
+    ):
         return "high", args.high_tokens, args.high_max_seq_len
+    if src in ("rust_systems", "ifeval_train", "longctx_anchor"):
+        return "low", max(args.low_tokens, 1024), args.high_max_seq_len
     return "low", args.low_tokens, args.low_max_seq_len
 
 
@@ -180,7 +189,7 @@ def collect_cycle_rollouts_with_basalt(
     args: argparse.Namespace,
 ) -> Dict[str, Any]:
     """Merge `curr_lora` -> scratch `.basalt`, collect K rollouts/task via Basalt, verify, stop Basalt."""
-    from jepa_rsi.verifier import verify_task
+    from jepa_rsi.matilda_graders import verify_matilda_task
 
     t0 = time.perf_counter()
     print(f"\n=== [basalt-grpo c{cycle}] Step 1/3: Surgical merge {curr_lora} -> scratch .basalt ===", flush=True)
@@ -231,7 +240,7 @@ def collect_cycle_rollouts_with_basalt(
                     passes.append(0)
                     errors.append(http_err or "empty")
                     continue
-                vr = verify_task(task, comp)
+                vr = verify_matilda_task(task, comp)
                 completions.append(comp)
                 passes.append(1 if vr.passed else 0)
                 errors.append(vr.error)
@@ -248,6 +257,7 @@ def collect_cycle_rollouts_with_basalt(
             records.append({
                 "task": task,
                 "effort": effort,
+                "max_tokens": max_tok,
                 "max_seq_len": max_seq,
                 "completions": completions,
                 "passes": passes,
@@ -351,12 +361,19 @@ def run_pytorch_update_worker(args: argparse.Namespace) -> None:
         p_len = len(prompt_ids)
 
         completions = rec["completions"]
+        max_gen_tok = max(1, int(rec.get("max_tokens", t_max_seq)))
         bin_rewards = [float(p) for p in rec["passes"]]
-        rewards = [shaped_reward(task, c, bool(p), format_bonus=args.format_bonus) for c, p in zip(completions, rec["passes"])]
-
+        rewards = []
         encoded = []
-        for comp, b_rew, s_rew in zip(completions, bin_rewards, rewards):
-            c_ids = tokenizer.encode(comp, add_special_tokens=False)[: max(1, t_max_seq - p_len)]
+        for comp, b_rew in zip(completions, bin_rewards):
+            raw_c_ids = tokenizer.encode(comp, add_special_tokens=False)
+            s_rew = shaped_reward(task, comp, bool(b_rew > 0.5), format_bonus=args.format_bonus)
+            # Gentle length-efficiency bonus on PASSING rollouts ONLY (fights truncation without penalizing deep math!)
+            if b_rew > 0.5 and args.length_bonus > 0.0:
+                eff_frac = max(0.0, 1.0 - min(len(raw_c_ids) / float(max_gen_tok), 1.0))
+                s_rew += args.length_bonus * eff_frac
+            rewards.append(s_rew)
+            c_ids = raw_c_ids[: max(1, t_max_seq - p_len)]
             if not c_ids:
                 c_ids = [tokenizer.eos_token_id]
             think_txt, _ = split_thinking(comp)
@@ -517,6 +534,13 @@ def run_orchestrator(args: argparse.Namespace) -> None:
             cyc_dir = out_dir / f"cycle_{cycle:03d}"
             rollouts_path = out_dir / f"cycle_{cycle:03d}_rollouts.jsonl"
 
+            # Resumable cycle check: skip already-completed cycles cleanly
+            if (cyc_dir / "lora" / "adapter_model.safetensors").is_file() and (cyc_dir / "update_summary.json").is_file():
+                curr_lora = str(cyc_dir / "lora")
+                curr_jepa = str(cyc_dir / "contrastive_jepa_verifier.pt")
+                print(f"=== [basalt-grpo] Cycle {cycle}/{args.cycles} ALREADY COMPLETE — resuming from {curr_lora} ===", flush=True)
+                continue
+
             selected = _select_balanced_tasks(tasks, curriculum, args.tasks_per_cycle, args.retire_threshold, rng)
             col_stats = collect_cycle_rollouts_with_basalt(cycle, curr_lora, selected, rollouts_path, args)
 
@@ -546,6 +570,7 @@ def run_orchestrator(args: argparse.Namespace) -> None:
                 "--kl-coef", str(args.kl_coef),
                 "--clip-eps", str(args.clip_eps),
                 "--format-bonus", str(args.format_bonus),
+                "--length-bonus", str(args.length_bonus),
             ]
             subprocess.run(worker_cmd, check=True)
 
@@ -602,6 +627,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--kl-coef", type=float, default=0.08)
     p.add_argument("--clip-eps", type=float, default=0.2)
     p.add_argument("--format-bonus", type=float, default=0.05)
+    p.add_argument("--length-bonus", type=float, default=0.06)
     p.add_argument("--retire-threshold", type=float, default=0.80)
     p.add_argument("--seed", type=int, default=414)
     # Internal worker mode flags

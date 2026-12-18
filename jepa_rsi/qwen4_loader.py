@@ -447,17 +447,41 @@ def attach_qsa_lora(
     r: int = 16,
     lora_alpha: int = 32,
     lora_dropout: float = 0.0,
+    include_shared_experts: bool = False,
+    qsa_r: int | None = None,
+    qsa_alpha: int | None = None,
 ):
-    """Attach PEFT LoRA ONLY to Qwen4's 10 Sparse Attention layers (3, 7, ..., 39)."""
+    """Attach PEFT LoRA to Qwen4's 10 Sparse Attention layers (3, 7, ..., 39) and optionally
+    all 40 position-independent BF16 Shared Experts (`mlp.shared_expert.{gate,up,down}_proj`).
+
+    When `include_shared_experts=True` and `qsa_r`/`qsa_alpha` are set (e.g. `r=32, qsa_r=16`),
+    the 40 Shared Experts absorb heavy 3D/creative/knowledge capacity while the 10 global QSA
+    attention layers stay gentle so 6k-262k long-context attention is preserved!
+    """
     from peft import LoraConfig, get_peft_model
 
-    target_regex = r".*\.layers\.(3|7|11|15|19|23|27|31|35|39)\.self_attn\.(q_proj|k_proj|v_proj|o_proj)$"
+    qsa_pat = r".*\.layers\.(3|7|11|15|19|23|27|31|35|39)\.self_attn\.(q_proj|k_proj|v_proj|o_proj)$"
+    if include_shared_experts:
+        shexp_pat = r".*\.layers\.\d+\.mlp\.shared_expert\.(gate_proj|up_proj|down_proj)$"
+        target_regex = f"(?:{qsa_pat})|(?:{shexp_pat})"
+    else:
+        target_regex = qsa_pat
+
+    rank_pattern = {}
+    alpha_pattern = {}
+    if include_shared_experts and qsa_r is not None and qsa_r != r:
+        rank_pattern[r".*\.self_attn\.(q_proj|k_proj|v_proj|o_proj)$"] = int(qsa_r)
+    if include_shared_experts and qsa_alpha is not None and qsa_alpha != lora_alpha:
+        alpha_pattern[r".*\.self_attn\.(q_proj|k_proj|v_proj|o_proj)$"] = int(qsa_alpha)
+
     lora_cfg = LoraConfig(
         r=r,
         lora_alpha=lora_alpha,
         lora_dropout=lora_dropout,
         bias="none",
         target_modules=target_regex,
+        rank_pattern=rank_pattern,
+        alpha_pattern=alpha_pattern,
         task_type="CAUSAL_LM",
     )
     peft_model = get_peft_model(model, lora_cfg)

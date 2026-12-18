@@ -78,10 +78,14 @@ def main() -> None:
     p.add_argument("--kl-coef", type=float, default=0.05)
     p.add_argument("--lora-r", type=int, default=16)
     p.add_argument("--lora-alpha", type=int, default=32)
+    p.add_argument("--include-shared-experts", action="store_true", help="Also attach LoRA to all 40 BF16 Shared Expert MLPs (160 targets total)")
+    p.add_argument("--qsa-r", type=int, default=None, help="Optional gentler rank for global QSA attention layers when --include-shared-experts is set")
+    p.add_argument("--qsa-alpha", type=int, default=None, help="Optional gentler alpha for global QSA attention layers when --include-shared-experts is set")
     p.add_argument("--jepa-steps", type=int, default=800, help="Contrastive tangent JEPA + verifier steps")
     p.add_argument("--lr-jepa", type=float, default=3e-4)
     p.add_argument("--max-seq-len", type=int, default=1024)
     p.add_argument("--domain-balanced", action="store_true", help="Cap domain shares: ~46%% Code, ~24%% Math, ~20%% 3D, ~10%% Repair")
+    p.add_argument("--domain-balanced-v5", action="store_true", help="v5 6-domain balance: 28%% Code, 20%% Math, 22%% 3D+Shaders, 14%% Creative, 8%% IF/LongCtx, 8%% Repair")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
 
@@ -104,7 +108,17 @@ def main() -> None:
     # -----------------------------------------------------------------
     # Phase 1: KL-Anchored Verified SFT on 10-layer QSA LoRA
     # -----------------------------------------------------------------
-    model = attach_qsa_lora(model, r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=0.05)
+    model = attach_qsa_lora(
+        model,
+        r=args.lora_r,
+        lora_alpha=args.lora_alpha,
+        lora_dropout=0.05,
+        include_shared_experts=args.include_shared_experts,
+        qsa_r=args.qsa_r,
+        qsa_alpha=args.qsa_alpha,
+    )
+    n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"[v2-sft] Trainable LoRA params: {n_train:,} (include_shared_experts={args.include_shared_experts}, r={args.lora_r}, qsa_r={args.qsa_r})", flush=True)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.config.use_cache = False
 
@@ -115,7 +129,36 @@ def main() -> None:
     )
 
     # Balanced source weights
-    if args.domain_balanced:
+    if args.domain_balanced_v5:
+        def _dom_group_v5(s: str) -> str:
+            if s.startswith("3d_") or s in ("glsl_shader", "visual_3d_scene", "threejs_rich"):
+                return "3d"
+            if s in ("creative_writing", "general_craft"):
+                return "creative"
+            if s in ("ifeval_train", "longctx_anchor"):
+                return "if_long"
+            if s == "self_repair" or s.startswith("repair_"):
+                return "repair"
+            if s in ("mbpp_plus", "humaneval_plus", "livecodebench_v6", "rust_systems"):
+                return "code"
+            return "math"
+        target_group_w = {"code": 0.28, "math": 0.20, "3d": 0.22, "creative": 0.14, "if_long": 0.08, "repair": 0.08}
+        present_groups = {_dom_group_v5(s) for s in sources}
+        group_sq_sums: Dict[str, float] = {}
+        for s in sources:
+            g = _dom_group_v5(s)
+            group_sq_sums[g] = group_sq_sums.get(g, 0.0) + math.sqrt(len(by_source[s]))
+        src_weights = [
+            target_group_w[_dom_group_v5(s)] * (math.sqrt(len(by_source[s])) / max(group_sq_sums[_dom_group_v5(s)], 1e-8))
+            for s in sources
+        ]
+        tot_w = sum(src_weights)
+        print(
+            "[v2-sft] v5 6-domain sampling weights:",
+            {s: f"{w/tot_w*100:.1f}%" for s, w in zip(sources, src_weights)},
+            flush=True,
+        )
+    elif args.domain_balanced:
         def _dom_group(s: str) -> str:
             if s.startswith("3d_"):
                 return "3d"
@@ -241,9 +284,13 @@ def main() -> None:
     # -----------------------------------------------------------------
     # Phase 2: `open_solved_jepa` Contrastive Tangent Predictor + Verifier
     # -----------------------------------------------------------------
+    if args.jepa_steps <= 0:
+        print("[v2-jepa] --jepa-steps 0 specified — skipping Phase 2.", flush=True)
+        return
+
     traces = [json.loads(l) for l in open(args.traces, "r", encoding="utf-8") if l.strip()]
-    pos_tr = [r for r in traces if float(r.get("reward", 0.0)) > 0.5]
-    neg_tr = [r for r in traces if float(r.get("reward", 0.0)) <= 0.5]
+    pos_tr = [r for r in traces if float(r.get("reward", 1.0 if r.get("passed") else 0.0)) > 0.5]
+    neg_tr = [r for r in traces if float(r.get("reward", 1.0 if r.get("passed") else 0.0)) <= 0.5]
     print(
         f"\n=== [v2-jepa] Phase 2: Contrastive Tangent-Bundle JEPA ({args.jepa_steps} steps; "
         f"pass={len(pos_tr)}, fail={len(neg_tr)}) ===",
