@@ -1,6 +1,9 @@
 # Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen-35b-a3b`)
 
-> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (latest tag: **`v5.1`**, previous: `v4.1`, `v3` — precision-agnostic 160-target Shared-Expert+QSA LoRA + `INTACT-JEPA` mid-layer verifier & reasoning operator) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
+> **Hugging Face Weights:**
+> - **Standalone Full Model (Basalt NVFP4, 34.4 GB, `260 tok/s` + Vision):** [`chleba/breadwen-35b-a3b-NVFP4-basalt`](https://huggingface.co/chleba/breadwen-35b-a3b-NVFP4-basalt) (tag **`v5.1`**)
+> - **Precision-Agnostic LoRA + `INTACT-JEPA` Bundle (85 MB):** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (tags: **`v5.1`**, `v4.1`, `v3`)
+> - **Profile:** [`huggingface.co/chleba`](https://huggingface.co/chleba)
 
 **Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using 100% On-Policy KL-Anchored Verified SFT, Basalt-Accelerated On-Policy Dual-Effort GRPO (`9.5×` faster RL rollouts!), 4-Pillar Verifiable 3D / Chromium+Vision / GLSL / Rust Intelligence, and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) / [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) Detached Latent World Modeling.**
 

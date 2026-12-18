@@ -30,7 +30,8 @@ Standalone repository for **Latent JEPA + Verifiable Recursive Self-Improvement 
 - **Banked `v5` (3D & Latent Verifier Specialist):** `checkpoints/v5_stage1/cycle_010/` (`69.09%` 3D-55 [Three.js `80%`, 3D Robotics/Graphics `50%`], `73.3%` BBEH, `0.9105` zero-shot General-60 Verifier AUROC / `0.7770` Tangent AUROC).
 - **Hugging Face Publishing Policy (user-confirmed):**
   - Stable adapter repo live: `chleba/breadwen4-35b-a3b-lora` (tags: `v3`, `v4.1`, `v5.1`).
-  - Full-model uploads require explicit user confirmation before pushing `34–43 GB` artifacts.
+  - Standalone full-model Basalt repo live: `chleba/breadwen-35b-a3b-NVFP4-basalt` (tag: `v5.1`, `34.4 GB`, uploaded via `hf_xet` in `83s`!).
+  - Future full-model uploads require explicit user confirmation before pushing `34–43 GB` artifacts.
 
 ## Hard-Won Gotchas (Do NOT Re-Hit These)
 
