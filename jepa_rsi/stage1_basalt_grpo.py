@@ -112,18 +112,23 @@ def _task_budget(task: Dict[str, Any], args: argparse.Namespace) -> Tuple[str, i
     """Return `(reasoning_effort, max_tokens_gen, max_seq_len_train)` for a task."""
     src = str(task.get("source", ""))
     eff = str(task.get("reasoning_effort") or task.get("recommended_effort") or "low")
-    if src in ("3d_threejs_verified", "glsl_shader"):
+    if src in ("3d_threejs_verified", "glsl_shader", "cad_3d_code"):
         return "low", args.threejs_tokens, args.high_max_seq_len
+    if src in ("3d_graphics_robotics_code",):
+        # Use low effort + generous 1792-token budget so 3D Python functions NEVER truncate mid-code!
+        return "low", max(args.threejs_tokens, 1792), args.high_max_seq_len
     if eff in ("high", "xhigh") or src in (
         "livecodebench_v6",
         "aime24",
         "aime25",
         "math_l45",
-        "3d_graphics_robotics_code",
+        "deepmath_hard",
+        "numina_olympiad",
+        "zebralogic_train",
         "3d_spatial_rotation",
     ):
         return "high", args.high_tokens, args.high_max_seq_len
-    if src in ("rust_systems", "ifeval_train", "longctx_anchor"):
+    if src in ("rust_systems", "ifeval_train", "ifeval_rlvr", "longctx_anchor", "finqa_train", "legal_train", "medqa_train", "gsm8k_multi"):
         return "low", max(args.low_tokens, 1024), args.high_max_seq_len
     return "low", args.low_tokens, args.low_max_seq_len
 
@@ -372,6 +377,9 @@ def run_pytorch_update_worker(args: argparse.Namespace) -> None:
             if b_rew > 0.5 and args.length_bonus > 0.0:
                 eff_frac = max(0.0, 1.0 - min(len(raw_c_ids) / float(max_gen_tok), 1.0))
                 s_rew += args.length_bonus * eff_frac
+            # Penalize runaway <think> truncation that never finishes an answer (fixes 3D-Code/LCB syntax_error!)
+            if b_rew < 0.5 and len(raw_c_ids) >= int(0.95 * max_gen_tok) and "</think>" not in comp:
+                s_rew -= 0.15
             rewards.append(s_rew)
             c_ids = raw_c_ids[: max(1, t_max_seq - p_len)]
             if not c_ids:

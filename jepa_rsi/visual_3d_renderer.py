@@ -332,7 +332,22 @@ def collect_visual_3d_sft(args: argparse.Namespace) -> None:
         model_name = str(json.loads(resp.read().decode("utf-8"))["data"][0]["id"])
     print(f"[visual-3d] Connected to Basalt vision model={model_name} at {api_base}", flush=True)
 
-    prompts = RICH_3D_PROMPTS[: args.max_scenes]
+    if getattr(args, "prompts_file", "") and Path(args.prompts_file).is_file():
+        prompts = []
+        for ln in open(args.prompts_file, "r", encoding="utf-8"):
+            if not ln.strip():
+                continue
+            row = json.loads(ln)
+            slug = str(row.get("task_id", f"scene_{len(prompts)}"))
+            title = str(row.get("title") or row.get("prompt") or "")
+            p_txt = (
+                f"Build a visually detailed, grounded, well-lit Three.js 3D scene of: {title}. "
+                f"Use multi-part geometry, distinct PBR materials/colors, studio lighting, and clean framing."
+            )
+            prompts.append((slug, p_txt))
+        prompts = prompts[: args.max_scenes]
+    else:
+        prompts = RICH_3D_PROMPTS[: args.max_scenes]
     out_sft = Path(args.out_sft)
     out_repair = Path(args.out_repair)
     render_dir = Path(args.render_dir)
@@ -477,6 +492,7 @@ def main() -> None:
     p.add_argument("--collect-visual-sft", action="store_true")
     p.add_argument("--api-base", default="http://127.0.0.1:8080/v1")
     p.add_argument("--max-scenes", type=int, default=36)
+    p.add_argument("--prompts-file", default="", help="Optional JSONL of extra 3D scene titles/prompts.")
     p.add_argument("--min-score", type=float, default=7.0)
     p.add_argument("--out-sft", default="data/v5_visual3d_sft.jsonl")
     p.add_argument("--out-repair", default="data/v5_visual3d_repairs.jsonl")

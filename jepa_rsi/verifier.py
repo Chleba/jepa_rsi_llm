@@ -1140,6 +1140,154 @@ def verify_rust_test(
             return VerifyResult(False, 0.0, f"rust_exec_err:{e}", time.perf_counter() - t0, code)
 
 
+def verify_finqa_scalar(completion: str, ground_truth: str, rel_tol: float = 0.015) -> VerifyResult:
+    """Strict FinQA scalar verifier: rejects prose/\\text{...}/parentheticals inside \\boxed{...}!"""
+    t0 = time.perf_counter()
+    think, ans = split_thinking(completion)
+    if think and not ans:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0)
+    search = ans if ans else completion
+    boxed = extract_boxed(search)
+    pred_raw = boxed[-1].strip() if boxed else ""
+    if not pred_raw:
+        return VerifyResult(False, 0.0, "no_boxed_answer", time.perf_counter() - t0)
+    # Reject messy prose inside \boxed{...} — the exact cause of 4/7 FinQA losses in v5.1!
+    if "\\text" in pred_raw or "(" in pred_raw or ")" in pred_raw or len(pred_raw) > 28:
+        return VerifyResult(False, 0.0, f"messy_boxed:{pred_raw[:40]}", time.perf_counter() - t0)
+
+    gt = str(ground_truth).strip()
+    gt_low = gt.lower()
+    p_low = re.sub(r"[^a-z0-9.%+-]", "", pred_raw.replace("\\%", "%").lower())
+    if gt_low in ("yes", "no"):
+        ok = p_low == gt_low
+        return VerifyResult(ok, 1.0 if ok else 0.0, "" if ok else f"mismatch:{pred_raw}!={gt}", time.perf_counter() - t0, pred_raw)
+
+    def _parse_num(s: str) -> Tuple[Optional[float], bool]:
+        s2 = s.replace("\\%", "%").replace("$", "").replace(",", "").strip()
+        is_pct = s2.endswith("%")
+        s2 = s2.rstrip("%").strip()
+        try:
+            return float(s2), is_pct
+        except Exception:
+            return None, is_pct
+
+    pv, p_pct = _parse_num(pred_raw)
+    gv, g_pct = _parse_num(gt)
+    if pv is None or gv is None:
+        ok = p_low == re.sub(r"[^a-z0-9.%+-]", "", gt_low)
+        return VerifyResult(ok, 1.0 if ok else 0.0, "" if ok else f"mismatch:{pred_raw}!={gt}", time.perf_counter() - t0, pred_raw)
+
+    # Check direct equality or percent/decimal conversion (e.g. 0.32 vs 32%)
+    cands = [pv]
+    if p_pct and not g_pct:
+        cands.append(pv / 100.0)
+    elif g_pct and not p_pct:
+        cands.append(pv * 100.0)
+    for c in cands:
+        denom = max(abs(gv), 1e-6)
+        if abs(c - gv) <= max(1e-4, rel_tol * denom):
+            return VerifyResult(True, 1.0, "", time.perf_counter() - t0, pred_raw)
+    return VerifyResult(False, 0.0, f"mismatch:{pred_raw}!={gt}", time.perf_counter() - t0, pred_raw)
+
+
+def verify_exact_clean(completion: str, ground_truth: str) -> VerifyResult:
+    """Strict short-answer verifier inside \\boxed{...} rejecting markdown wrappers like **no.**."""
+    t0 = time.perf_counter()
+    think, ans = split_thinking(completion)
+    if think and not ans:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0)
+    search = ans if ans else completion
+    boxed = extract_boxed(search)
+    pred_raw = boxed[-1].strip() if boxed else ""
+    if not pred_raw:
+        return VerifyResult(False, 0.0, "no_boxed_answer", time.perf_counter() - t0)
+    if "**" in pred_raw or "__" in pred_raw:
+        return VerifyResult(False, 0.0, f"markdown_in_boxed:{pred_raw[:30]}", time.perf_counter() - t0)
+    p_norm = re.sub(r"\s+", " ", pred_raw.strip().lower()).rstrip(".")
+    g_norm = re.sub(r"\s+", " ", str(ground_truth).strip().lower()).rstrip(".")
+    ok = p_norm == g_norm
+    return VerifyResult(ok, 1.0 if ok else 0.0, "" if ok else f"mismatch:{p_norm}!={g_norm}", time.perf_counter() - t0, pred_raw)
+
+
+def verify_ifeval_rlvr(completion: str, task: Dict[str, Any]) -> VerifyResult:
+    """Deterministic IFEval verifier supporting both Matilda instruction_id_list and allenai/RLVR-IFeval."""
+    t0 = time.perf_counter()
+    think, ans = split_thinking(completion)
+    if think and not ans:
+        return VerifyResult(False, 0.0, "truncated_in_think", time.perf_counter() - t0)
+    text = (ans if ans else completion).strip()
+    if not text:
+        return VerifyResult(False, 0.0, "empty_response", time.perf_counter() - t0)
+
+    # Path 1: Matilda/Google IFEval format
+    if task.get("instruction_id_list"):
+        from jepa_rsi.matilda_graders import verify_ifeval
+        return verify_ifeval(completion, task["instruction_id_list"], task.get("kwargs_list") or [{}] * len(task["instruction_id_list"]))
+
+    # Path 2: allenai/RLVR-IFeval ground_truth spec
+    spec = task.get("rlvr_spec") or {}
+    fn = str(spec.get("func_name") or "")
+    N = spec.get("N")
+    q = str(spec.get("quantifier") or "at least").lower()
+
+    def _rel(actual: int, target: int) -> bool:
+        if "less" in q or "at most" in q or "fewer" in q:
+            return actual <= target if "most" in q else actual < target
+        if "around" in q:
+            return abs(actual - target) <= max(3, int(0.15 * target))
+        if "exact" in q:
+            return actual == target
+        return actual >= target
+
+    words = re.findall(r"[A-Za-z0-9'-]+", text)
+    ok = False
+    if fn == "validate_lowercase":
+        ok = (text == text.lower()) and any(c.isalpha() for c in text)
+    elif fn == "validate_uppercase":
+        ok = (text == text.upper()) and any(c.isalpha() for c in text)
+    elif fn == "validate_frequency_capital_words" and N is not None:
+        cap_words = [w for w in re.findall(r"\b[A-Za-z]+\b", text) if len(w) >= 2 and w.isupper()]
+        ok = _rel(len(cap_words), int(N))
+    elif fn == "validate_highlighted_sections" and N is not None:
+        hl = re.findall(r"\*[^*\n]+\*", text)
+        ok = len(hl) >= int(N)
+    elif fn == "verify_paragraph_count" and N is not None:
+        paras = [p for p in re.split(r"\n\s*\n|\*\*\*", text) if p.strip()]
+        ok = len(paras) == int(N)
+    elif fn == "validate_sections" and N is not None:
+        splitter = str(spec.get("section_splitter") or "Section")
+        cnt = len(re.findall(re.escape(splitter), text, flags=re.I))
+        ok = cnt >= int(N)
+    elif fn == "validate_word_constraint" and N is not None:
+        ok = _rel(len(words), int(N))
+    elif fn == "validate_forbidden_words":
+        forb = [str(w).lower() for w in (spec.get("forbidden_words") or []) if w]
+        low = text.lower()
+        ok = all(not re.search(rf"\b{re.escape(w)}\b", low) for w in forb)
+    elif fn == "verify_keywords":
+        kws = [str(w).lower() for w in (spec.get("keyword_list") or []) if w]
+        low = text.lower()
+        ok = all(w in low for w in kws)
+    elif fn == "validate_end":
+        ep = str(spec.get("end_phrase") or "").strip()
+        ok = bool(ep) and text.rstrip().endswith(ep)
+    elif fn == "verify_postscript":
+        pm = str(spec.get("postscript_marker") or "P.S.").strip()
+        ok = pm.lower() in text.lower()
+    elif fn == "validate_quotation":
+        ok = len(text) >= 2 and text[0] in ('"', "“") and text[-1] in ('"', "”")
+    elif fn == "validate_two_responses":
+        parts = [p.strip() for p in text.split("******") if p.strip()]
+        ok = len(parts) == 2
+    elif fn == "validate_bullets" and N is not None:
+        bullets = re.findall(r"(?m)^\s*(?:\*|-)\s+\S+", text)
+        ok = len(bullets) == int(N)
+    else:
+        return VerifyResult(False, 0.0, f"unsupported_rlvr_fn:{fn}", time.perf_counter() - t0)
+
+    return VerifyResult(ok, 1.0 if ok else 0.0, "" if ok else f"rlvr_fail:{fn}", time.perf_counter() - t0)
+
+
 def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -> VerifyResult:
     """Unified deterministic task verifier."""
     domain = task.get("domain", "python_assert")
@@ -1160,6 +1308,15 @@ def verify_task(task: Dict[str, Any], completion: str, timeout_s: float = 5.0) -
         )
     if domain == "math_boxed":
         return verify_math_boxed(completion=completion, ground_truth=str(task["ground_truth"]))
+    if domain == "finqa_scalar":
+        return verify_finqa_scalar(completion=completion, ground_truth=str(task["ground_truth"]))
+    if domain == "exact_clean":
+        return verify_exact_clean(completion=completion, ground_truth=str(task["ground_truth"]))
+    if domain == "ifeval_rlvr":
+        return verify_ifeval_rlvr(completion=completion, task=task)
+    if domain == "zebralogic_csp":
+        from jepa_rsi.matilda_graders import verify_zebralogic
+        return verify_zebralogic(completion=completion, solution=task["solution"])
     if domain == "mcq_choice":
         return verify_mcq_choice(
             completion=completion,

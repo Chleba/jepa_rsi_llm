@@ -87,6 +87,8 @@ def main() -> None:
     p.add_argument("--domain-balanced", action="store_true", help="Cap domain shares: ~46%% Code, ~24%% Math, ~20%% 3D, ~10%% Repair")
     p.add_argument("--domain-balanced-v5", action="store_true", help="v5 6-domain balance: 28%% Code, 20%% Math, 22%% 3D+Shaders, 14%% Creative, 8%% IF/LongCtx, 8%% Repair")
     p.add_argument("--domain-balanced-v51", action="store_true", help="v5.1 100%% on-policy 6-domain balance: 22%% Code+Rust, 20%% Math, 26%% 3D+GLSL+Vis3D, 10%% OnPolicyCreative, 14%% IF+LongCtx, 8%% Repair")
+    p.add_argument("--domain-balanced-v52", action="store_true", help="v5.2 100%% on-policy 9-domain balance (Math+Code+3D+Prof+IF+Logic+MultiMath+Creative+Repair)")
+    p.add_argument("--init-lora", default="", help="Optional existing PEFT LoRA dir to warm-start SFT from instead of zero-init.")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
 
@@ -107,17 +109,22 @@ def main() -> None:
     hidden_size = model.config.hidden_size
 
     # -----------------------------------------------------------------
-    # Phase 1: KL-Anchored Verified SFT on 10-layer QSA LoRA
+    # Phase 1: KL-Anchored Verified SFT on 10-layer QSA (+ Shared Experts) LoRA
     # -----------------------------------------------------------------
-    model = attach_qsa_lora(
-        model,
-        r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-        lora_dropout=0.05,
-        include_shared_experts=args.include_shared_experts,
-        qsa_r=args.qsa_r,
-        qsa_alpha=args.qsa_alpha,
-    )
+    if args.init_lora:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.init_lora, is_trainable=True)
+        print(f"[v2-sft] Warm-started trainable LoRA from {args.init_lora}", flush=True)
+    else:
+        model = attach_qsa_lora(
+            model,
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=0.05,
+            include_shared_experts=args.include_shared_experts,
+            qsa_r=args.qsa_r,
+            qsa_alpha=args.qsa_alpha,
+        )
     n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"[v2-sft] Trainable LoRA params: {n_train:,} (include_shared_experts={args.include_shared_experts}, r={args.lora_r}, qsa_r={args.qsa_r})", flush=True)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -130,7 +137,51 @@ def main() -> None:
     )
 
     # Balanced source weights
-    if args.domain_balanced_v5 or args.domain_balanced_v51:
+    if args.domain_balanced_v52:
+        def _dom_group_v52(s: str) -> str:
+            if s.startswith("3d_") or s in ("glsl_shader", "visual_3d_scene", "threejs_rich", "cad_3d_code"):
+                return "3d"
+            if s in ("finqa_train", "legal_train", "medqa_train"):
+                return "prof"
+            if s in ("zebralogic_train",):
+                return "logic"
+            if s in ("ifeval_train", "ifeval_rlvr", "longctx_anchor"):
+                return "if_long"
+            if s in ("creative_writing", "creative_onpolicy", "general_craft"):
+                return "creative"
+            if s == "self_repair" or s.startswith("repair_"):
+                return "repair"
+            if s in ("mbpp_plus", "humaneval_plus", "livecodebench_v6", "rust_systems"):
+                return "code"
+            if s in ("gsm8k_multi",):
+                return "multi_math"
+            return "math"
+        target_group_w = {
+            "math": 0.18,
+            "code": 0.16,
+            "3d": 0.22,
+            "prof": 0.12,
+            "if_long": 0.10,
+            "logic": 0.06,
+            "multi_math": 0.05,
+            "creative": 0.05,
+            "repair": 0.06,
+        }
+        group_sq_sums: Dict[str, float] = {}
+        for s in sources:
+            g = _dom_group_v52(s)
+            group_sq_sums[g] = group_sq_sums.get(g, 0.0) + math.sqrt(len(by_source[s]))
+        src_weights = [
+            target_group_w[_dom_group_v52(s)] * (math.sqrt(len(by_source[s])) / max(group_sq_sums[_dom_group_v52(s)], 1e-8))
+            for s in sources
+        ]
+        tot_w = sum(src_weights)
+        print(
+            "[v2-sft] v5.2 9-domain sampling weights:",
+            {s: f"{w/tot_w*100:.1f}%" for s, w in zip(sources, src_weights)},
+            flush=True,
+        )
+    elif args.domain_balanced_v5 or args.domain_balanced_v51:
         def _dom_group_v5(s: str) -> str:
             if s.startswith("3d_") or s in ("glsl_shader", "visual_3d_scene", "threejs_rich"):
                 return "3d"
