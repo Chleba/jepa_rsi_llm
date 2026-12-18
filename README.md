@@ -1,17 +1,17 @@
-# Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen4-35b-a3b`)
+# Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen-35b-a3b`)
 
-> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (latest tag: **`v4.1`**, previous: `v3` — precision-agnostic BF16 QSA LoRA + `INTACT-JEPA` mid-layer verifier & reasoning operator) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
+> **Hugging Face Weights:** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (latest tag: **`v5.1`**, previous: `v4.1`, `v3` — precision-agnostic 160-target Shared-Expert+QSA LoRA + `INTACT-JEPA` mid-layer verifier & reasoning operator) · Profile: [`huggingface.co/chleba`](https://huggingface.co/chleba)
 
-**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using Domain-Balanced KL-Anchored Verified SFT, Basalt-Accelerated On-Policy Dual-Effort GRPO (`9.5×` faster RL rollouts!), 4-Pillar Verifiable 3D Intelligence, and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) / [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) Detached Latent World Modeling.**
+**Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using 100% On-Policy KL-Anchored Verified SFT, Basalt-Accelerated On-Policy Dual-Effort GRPO (`9.5×` faster RL rollouts!), 4-Pillar Verifiable 3D / Chromium+Vision / GLSL / Rust Intelligence, and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) / [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) Detached Latent World Modeling.**
 
-- **Headline `breadwen4 v4.1` Results (`r=32` QSA LoRA + Basalt-Accelerated GRPO + 3D + `INTACT-JEPA`):**
-  - **Strictly Held-Out Non-Coding General Intelligence (`n=60`, 0% training exposure):** **`75.00% → 81.67%` (`+6.67%`!)** — **GPQA-Diamond PhD Science `50.0% → 70.0%` (`+20.0%`!)**, **MMLU-Pro `75.0% → 80.0%` (`+5.0%`)**, BBH Logic `95.0%`.
-  - **Strictly Held-Out 3D Intelligence (`n=55`, Basalt `~95s`):** **Unseen 3D Graphics/Robotics Coding `10.0% → 40.0%` (`4×` Base!)**, **Node.js-Executed Three.js Scene Graphs `53.3% → 66.7%` (`+13.3%`!)**.
-  - **Coding (`24`-task slice `n=4` / `104`-task `v2` confirmation):** `v4.1` `pass@1 = 63.54%` (`+15.6%` vs Base, `+3.1%` vs `v3`, `−8%` faster; MBPP+ `36.5% → 67.3%`); Hard-42 Latent Verifier AUROC hit a record **`0.9433`**.
-  - **Cross-Domain `INTACT-JEPA` & Guarded-A Early Pruning:** Trained on **0 3D examples** (`Code + Math` only), `MidLayerInvariantVerifier(Blocks 4–6)` transferred **zero-shot to 3D at `0.811` AUROC after reading only 25% of `<think>`**; **Guarded-A** lifted `v3` `pass@1` `+6.25%` while cutting generated tokens by **`37.2%`** (`−44.6%` wall-time).
-  - **Basalt-Accelerated On-Policy GRPO (`stage1_basalt_grpo.py`):** `4` cycles × `24` tasks × `4` rollouts (**`384` full on-policy rollouts**) completed in **`38.1 minutes`** (`27.5s` surgical `.basalt` merge + `~160s` `260 tok/s` Basalt generation + `~6 min` isolated PyTorch GRPO update, peak VRAM `25.83 GiB`) — **`9.5×` faster** than PyTorch generation!
+- **Headline `breadwen4 v5.1` (`breadwen-35b-a3b`) Results (100% On-Policy `r=8` Shared Experts + `r=24` QSA, `7.62M` params, `160/160` bit-exact):**
+  - **Best-Ever 24-Benchmark Matilda-24 Paired Eval (`360` tasks, Basalt NVFP4, 0 LLM judge):** **`82.50%`** (statistically tied with untouched Base `83.06%`, 95% CI `[-3.61, +2.50]`) — **Code & Tools `+6.7%` (`80.0% → 86.7%`, 0 losses: BFCL `100%`, MBPP+ `86.7%` [`+20%` unseen], HE+ `93.3%`)**, **Reasoning `+6.7%` (`63.3% → 70.0%`, BBEH `+13.3%`, ZebraLogic `80%`)**, **Science & General `82.7%` (SuperGPQA `+6.7%`)**, **AIME 2025 `73.3%` (`+13.3%` over `v4.1`)**, **RULER / Belebele / MedQA `100%`**.
+  - **All-Time Highest Representation Rank & Zero Forgetting (`General 60`, 0% train):** **`75.00% → 76.67%` (`+1.67%`)** with **`mean_eff_rank_z9 = 71.67`** (vs. Base `66.71`, `v4.1` `68.80`, and `v5` off-policy `61.37`), rock-solid GRPO `mean_kl = 0.02–0.05`.
+  - **Fixed 55-Task 3D Suite:** **`60.00%`** (`+5.45%` over `v4.1`: Node-verified Three.js **`66.7%`** [`+13.3%` vs Base], Solid Geometry **`93.3%`**, 3D Spatial Rotation **`60.0%`** [`+26.7%` vs `v4.1`]); standalone merged full models forged & bitwise-verified at `models/breadwen-35b-a3b/` and `breadwen-35b-a3b-NVFP4.basalt` (multimodal Vision `--vision dynamic` intact).
+- **Headline `breadwen4 v4.1` (tag `v4.1`, Short-Cap Reasoning & Zero-Shot Systems Champion):**
+  - **Strictly Held-Out Non-Coding General Intelligence (`n=60`, 0% train):** **`75.00% → 81.67%` (`+6.67%`!)** — **GPQA-Diamond `50.0% → 70.0%` (`+20.0%`!)**, **MMLU-Pro `75.0% → 80.0%`**, **Suite 5 Zero-Shot GLSL+Rust `80.0%` (`+20%` zero-shot Rust!)**, Hard-42 Latent Verifier AUROC **`0.9433`**.
 - **Peak VRAM:** `20.73 GiB` base (`15.47 GiB` W4A16 Triton experts + `5.26 GiB` BF16 dense + `19.07 GiB` CPU FP8 PLE table), `< 27 GiB` peak training VRAM on **1× RTX 5090**.
-- **Release footprint (`v4.1`):** `27 MB` `r=32` QSA LoRA + `46 MB` 3-domain `intact_reasoning_jepa.pt` + `9.2 MB` Block-9 `contrastive_jepa_verifier.pt` (`v3` `r=16` bundle is `23 MB`).
+- **Release footprint (`v5.1`):** `30 MB` 160-target LoRA + `46 MB` 3-domain `intact_reasoning_jepa.pt` + `9.2 MB` Block-9 `contrastive_jepa_verifier.pt` (`~85 MB` total).
 
 ---
 

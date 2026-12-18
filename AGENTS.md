@@ -19,21 +19,18 @@ Standalone repository for **Latent JEPA + Verifiable Recursive Self-Improvement 
   - Pack tools: `/home/chleba/Documents/basalt-git/tools/{model_file.py, ggufq.py, convert/verify_pack.py}`
   - Launch script: `/home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh`
 
-## Current Banked State (Verified 2026-12-17)
+## Current Banked State (Verified 2026-12-18)
 
-- **Champion `breadwen4-35b-a3b` (`v4.1`) checkpoint:** `checkpoints/v4_1_stage1/cycle_004/`
-  - `r=32, alpha=64` 10-layer QSA LoRA (`27 MB`, `6.88M` params): `checkpoints/v4_1_stage1/cycle_004/lora/`
-  - 3-domain `INTACT-JEPA` + `MidLayerInvariantVerifier(Blocks 4–6)` (`46 MB`): `checkpoints/v4_1_stage1/cycle_004/intact_reasoning_jepa.pt`
-  - Calibrated Block-9 Contrastive Tangent JEPA + Verifier (`9.2 MB`): `checkpoints/v4_1_stage1/cycle_004/contrastive_jepa_verifier.pt`
-- **Confirmed `v4.1` 4-Suite Held-Out Results (logged as Experiments 1–6 in `docs/JEPA_GENERALIZATION_RESEARCH.md`):**
-  - **Suite 3 (60-Task Strictly Held-Out Non-Coding General, 0% train exposure):** **`75.00% → 81.67%` (`+6.67%`!)** — **GPQA-Diamond `50.0% → 70.0%` (`+20.0%`!)**, **MMLU-Pro `75.0% → 80.0%`**, BBH Logic `95.0%`.
-  - **Suite 4 (55-Task Held-Out 3D Benchmark, Basalt `~95s`):** **`3d_graphics_robotics_code` `10.0% → 40.0%` (`4×` Base!)**, **`3d_threejs_verified` `53.3% → 66.7%` (`+13.3%`!)**.
-  - **Suite 1 (24-Task Low-Effort Coding `n=4`):** `pass@1 = 63.54%` (`+15.6%` vs Base, `+3.1%` vs `v3`, `−8%` faster; HumanEval+ `91.7%/100%`, MBPP+ `67.3%/84.6%`). *(Banked `v2` 104-task confirmation: `53.61% → 65.87%` p1, `67.31% → 77.88%` p4, `bo4_ver = 72.12%`.)*
-  - **Suite 2 (42-Task High-Effort Hard):** MATH-500 L4–5 `85.0%`, record **Verifier AUROC = `0.9433`**.
-  - **Basalt-Accelerated On-Policy GRPO (`jepa_rsi/stage1_basalt_grpo.py`):** `4` cycles × `24` tasks × `4` rollouts (`384` rollouts) in **`38.1 min`** (`9.5×` speedup, peak VRAM `25.83 GiB`).
+- **Latest Release `breadwen-35b-a3b` (`v5.1`, LIVE on HF `chleba/breadwen4-35b-a3b-lora` tag `v5.1`):** `checkpoints/v5_1_stage1/cycle_006/`
+  - 160-target 100% on-policy LoRA (`30 MB`, `7.62M` params: `r=8` Shared Experts + `r=24` QSA): `checkpoints/v5_1_stage1/cycle_006/lora/`
+  - Standalone bitwise-verified merged HF checkpoint (`160/160`, `max_abs_diff=0.0`): `models/breadwen-35b-a3b/`
+  - Standalone bit-exact Basalt NVFP4 pack (`34.4 GB`, Vision `--vision dynamic` intact, currently live on `0.0.0.0:8080`): `/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen-35b-a3b-NVFP4.basalt` (hardlink to `breadwen4-35b-a3b-v5_1-NVFP4.basalt`)
+  - **Confirmed `v5.1` Results (Experiment 8 in `docs/JEPA_GENERALIZATION_RESEARCH.md`):** Matilda-24 **`82.50%`** (best `breadwen4`, CI `[-3.61, +2.50]` vs Base `83.06%`; **Code & Tools `86.7%` [`+6.7%`]: BFCL `100%`, MBPP+ `86.7%`, HE+ `93.3%`**; **Reasoning `70.0%` [`+6.7%`]**; **AIME25 `73.3%`**), General-60 **`76.67%`** (`+1.67%` vs Base, all-time record **`mean_eff_rank_z9 = 71.67`**), Fixed 3D-55 **`60.00%`** (Three.js `66.7%`, Solid `93.3%`, Spatial `60.0%`).
+- **Banked `v4.1` (tag `v4.1`, Short-Cap Reasoning & Zero-Shot Systems Champion):** `checkpoints/v4_1_stage1/cycle_004/` (`81.67%` General-60 [GPQA-D `70%`], `80.0%` zero-shot GLSL+Rust, `0.9433` Hard-42 Verifier AUROC).
+- **Banked `v5` (3D & Latent Verifier Specialist):** `checkpoints/v5_stage1/cycle_010/` (`69.09%` 3D-55 [Three.js `80%`, 3D Robotics/Graphics `50%`], `73.3%` BBEH, `0.9105` zero-shot General-60 Verifier AUROC / `0.7770` Tangent AUROC).
 - **Hugging Face Publishing Policy (user-confirmed):**
-  - Two stable repos under `chleba`: `chleba/breadwen4-35b-a3b-lora` (live, tagged `v3`, `v4.1`) and `chleba/breadwen4-35b-a3b-NVFP4-basalt` (do NOT upload `.basalt` unless explicitly asked).
-  - **Manual command approval only** via gated `bash hf/release_breadwen4.sh --version vX --cycle-dir ... --general-eval ... --upload-adapter`.
+  - Stable adapter repo live: `chleba/breadwen4-35b-a3b-lora` (tags: `v3`, `v4.1`, `v5.1`).
+  - Full-model uploads require explicit user confirmation before pushing `34–43 GB` artifacts.
 
 ## Hard-Won Gotchas (Do NOT Re-Hit These)
 

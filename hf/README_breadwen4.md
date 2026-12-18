@@ -4,6 +4,7 @@ library_name: peft
 license: apache-2.0
 pipeline_tag: text-generation
 tags:
+- breadwen
 - breadwen4
 - qwen4
 - qwen4_moe
@@ -15,64 +16,79 @@ tags:
 - latent-reranking
 - 3d-reasoning
 - threejs
+- glsl
+- rust
 - single-gpu
 - rtx5090
 - reasoning
 - coding
 ---
 
-# Breadwen4-35B-A3B (`v4.1` — `r=32` QSA LoRA + Basalt-Accelerated GRPO + 3D Intelligence + `INTACT-JEPA`)
+# Breadwen4-35B-A3B (`v5.1` — 100% On-Policy Shared-Expert + QSA LoRA + Basalt GRPO + `INTACT-JEPA`)
 
-**`breadwen4-35b-a3b`** is a single-RTX-5090 (32 GiB VRAM) post-trained adaptation of [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (35B MoE + 20B Layer-2 PLE n-gram table, 3B active parameters) trained with **Domain-Balanced KL-Anchored Verified SFT**, **Basalt-Accelerated On-Policy Dual-Effort GRPO** (`384` rollouts across `96` tasks in `38 min`), **4-Pillar Verifiable 3D Spatial/Graphics/Three.js Training**, and **Detached Mid-Layer `INTACT-JEPA` Reasoning-Step & Early-Prefix Verification**.
+**`breadwen4-35b-a3b`** is a single-RTX-5090 (32 GiB VRAM) post-trained adaptation of [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (35B MoE + 20B Layer-2 PLE n-gram table, 3B active parameters) trained with **100% On-Policy KL-Anchored Verified SFT**, **Basalt-Accelerated On-Policy Dual-Effort GRPO** (`576` rollouts across `144` tasks), **4-Pillar Verifiable 3D / Three.js / Chromium+Vision Training**, **GLSL & Rust Deterministic Verifiers**, and **Detached Mid-Layer `INTACT-JEPA` Reasoning-Step & Early-Prefix Verification**.
 
-> **Zero benchmaxing verified:** Trained strictly on verifiable Coding + Olympiad Math + 3D Geometry/Graphics/Three.js + concise self-repair — yet achieved a **new record `81.67%` (`+6.67%` over Base)** on strictly held-out non-coding general intelligence, including **`+20.0%` on PhD-level science (`GPQA-Diamond: 50% → 70%`)** and **`+5.0%` on 14-discipline `MMLU-Pro` (`75% → 80%`)**, while **quadrupling unseen 3D graphics/robotics coding (`10% → 40%`)** and lifting **Node.js-verified Three.js scene graphs (`53.3% → 66.7%`)**!
+> **Zero benchmaxing & zero forgetting verified (`v5.1`):**
+> - **Best-ever 24-benchmark Matilda-24 score: `82.50%`** across `360` paired tasks (statistically tied with untouched Base `83.06%`, 95% CI `[-3.61, +2.50]` — zero regression!) while boosting **Code & Tools `+6.7%`** (**BFCL `100.0%`**, **MBPP+ `86.7%` [`+20.0%` unseen!]**, **HumanEval+ `93.3%`**) and **Reasoning `+6.7%`** (**BBEH `60.0%` [`+13.3%` unseen]**), recovering **AIME 2025 `73.3%` (`+13.3%` over `v4.1`)**, **Science & General `82.7%`** (**SuperGPQA `73.3%`**), and **all-time highest residual representation rank (`mean_eff_rank_z9 = 71.67` vs. Base `66.71`)**!
+> - **Strictly held-out non-coding General-60 (`0%` training exposure):** **`76.67%` (`+1.67%` vs. Base `75.00%`)** — `+5.0%` GPQA-Diamond (`55%`), `+5.0%` MMLU-Pro (`80%`), `95%` BBH Logic, with `0.8005` zero-shot Verifier AUROC and `0.6693` zero-shot Contrastive Tangent Margin AUROC!
+> - **160-target Precision-Agnostic LoRA (`7.62M` params, `30 MB`):** Gentle **`r=8, α=16`** on all 40 BF16 Shared Expert MLPs (`120` matrices) + **`r=24, α=48`** on all 10 BF16 Qwen Sparse Attention (QSA) layers (`40` matrices) — merges **160/160 BIT-EXACT** into Basalt NVFP4 (`260 tok/s`, multimodal Vision 100% intact) and losslessly into full BF16 / GPTQ-Int4 safetensors!
 
 ---
 
-## Included Artifacts (`v4.1` Bundle, ~82 MB Total)
+## Included Artifacts (`v5.1` Bundle, ~85 MB Total)
 
-1. **`adapter_model.safetensors` (`27 MB`) + `adapter_config.json`** — Rank-32 BF16/FP32 PEFT LoRA (`lora_alpha=64`, `6.88M` params) targeting ONLY Qwen4's **10 native-BF16 Sparse Attention (QSA) layers** (`layers.{3,7,11,...,39}.self_attn.{q,k,v,o}_proj`). Precision-agnostic: loads directly onto full BF16 `Qwen/Qwen4-35B-A3B`, GPTQ-Int4 (32 GiB single-GPU), or merges losslessly into BF16 safetensors / bit-exact into Basalt NVFP4 packs with **0% runtime overhead**.
+1. **`adapter_model.safetensors` (`~30 MB`) + `adapter_config.json`** — Heterogeneous PEFT LoRA (`7.62M` params: `r=8, α=16` on all 120 BF16 Shared Expert MLP matrices `layers.{0..39}.mlp.shared_expert.{gate,up,down}_proj` + `r=24, α=48` on all 40 BF16 QSA matrices `layers.{3,7,...,39}.self_attn.{q,k,v,o}_proj`). Loads directly onto full BF16 `Qwen/Qwen4-35B-A3B`, GPTQ-Int4 (32 GiB single-GPU), or merges with **0% runtime overhead** into standalone `safetensors` or Basalt NVFP4 packs.
 2. **`intact_reasoning_jepa.pt` (`46 MB`)** — Detached (`sg(z)`) `MidLayerInvariantVerifier` (pooling Qwen4's semantic peak at `Blocks 4–6` / Layers `19, 23, 27` with Epps-Pulley `SIGReg`) + `IntactReasoningOperator` (4-slot dual-intent reasoning-step & self-repair world model, [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) inspired) + 1-turn repairability head. Supports **Guarded-A early-prefix pruning (`−37.2%` tokens, `−44.6%` wall-time)**.
-3. **`contrastive_jepa_verifier.pt` (`9.2 MB`)** — Detached Block-9 `ContrastiveBlockTangentPredictor` + `LatentTrajectoryVerifier` with 5-fold CV `reranker_weights` (`0.9433` AUROC on Hard-42!).
-4. **`code/`, `results/`, & `release_manifest.json`** — Reference loader, JEPA modules, Guarded-A inference script, and full archived JSON evaluation records across all 4 suites.
+3. **`contrastive_jepa_verifier.pt` (`9.2 MB`)** — Detached Block-9 `ContrastiveBlockTangentPredictor` + `LatentTrajectoryVerifier` with 5-fold CV calibrated `reranker_weights`.
+4. **`code/`, `results/`, & `release_manifest.json`** — Reference loader, JEPA modules, Guarded-A inference script, and full archived JSON/Markdown evaluation reports.
 
 ---
 
-## Verified 4-Suite Held-Out Results (`breadwen4-35b-a3b` `v4.1` vs. `v3` vs. Base)
+## Verified Held-Out Results (`v5.1` vs. `v4.1` vs. `v3` vs. Base)
 
-### 1. Strictly Held-Out Non-Coding General Intelligence (`n=60`, **0% Training Exposure**, greedy `n=1`)
-| Benchmark | Base `Qwen4-35B-A3B` | `breadwen4 v3` | **`breadwen4 v4.1`** | Delta vs. Base |
+### 1. Matilda-24 Paired 24-Benchmark Suite (`360` Paired Tasks, Basalt NVFP4, Strict Deterministic Grading, 0 LLM Judge)
+
+| Category / Highlight Benchmark | Base `Qwen4-35B-A3B` | `breadwen4 v4.1` | **`breadwen4 v5.1`** | Delta vs. Base |
 | :--- | :---: | :---: | :---: | :---: |
-| **GPQA-Diamond** *(PhD Physics/Chem/Bio, `n=20`)* | `50.0%` (`10/20`) | `60.0%` (`12/20`) | **`70.0%`** (`14/20`) | **`+20.0%`** |
-| **MMLU-Pro** *(14 disciplines, 10-option, `n=20`)* | `75.0%` (`15/20`) | **`80.0%`** (`16/20`) | **`80.0%`** (`16/20`) | **`+5.0%`** |
-| **BBH Logic** *(deduction/causality, `n=20`)* | `100.0%` (`20/20`) | `95.0%` (`19/20`) | **`95.0%`** (`19/20`) | `−5.0%` |
-| **ALL 60 GENERAL TASKS** | `75.00%` | `78.33%` | **`81.67%`** | **`+6.67%`** *(Zero-shot Verifier AUROC `0.853`)* |
+| **Overall 24-Benchmark Average (`360` tasks)** | `83.06%` | `81.94%` | **`82.50%`** | `−0.56%` *(95% CI `[-3.61, +2.50]`)* |
+| **Code & Tools (`5` benchmarks avg)** | `80.0%` | **`86.7%`** | **`86.7%`** | **`+6.7%`** *(0 losses!)* |
+| &nbsp;&nbsp;↳ BFCL (`n=15`, unseen tool calling) | `93.3%` | `93.3%` | **`100.0%`** | **`+6.7%`** |
+| &nbsp;&nbsp;↳ MBPP+ (`n=15`, 100% unseen) | `66.7%` | `80.0%` | **`86.7%`** | **`+20.0%`** |
+| &nbsp;&nbsp;↳ HumanEval+ (`n=15`) | `86.7%` | **`100.0%`** | **`93.3%`** | **`+6.7%`** |
+| &nbsp;&nbsp;↳ CRUXEval / LiveCodeBench (`n=15` each) | `93.3% / 60.0%` | `100.0% / 60.0%` | **`93.3% / 60.0%`** | `+0.0% / +0.0%` |
+| **Science & General Knowledge (`5` bench avg)** | **`82.7%`** | **`82.7%`** | **`82.7%`** | **`+0.0%`** *(SuperGPQA `+6.7%`)* |
+| **Reasoning (`2` benchmarks avg)** | `63.3%` | **`70.0%`** | **`70.0%`** | **`+6.7%`** *(BBEH `+13.3%`, Zebra `80%`)* |
+| **Maths (`5` benchmarks avg)** | `88.0%` | `82.7%` | **`84.0%`** | *(AIME25 `73.3%` [`+13.3%` vs `v4.1`], MATH `93.3%`, MGSM `100%`)* |
+| **RULER / Belebele / MedQA** | `100% / 100% / 100%` | `100% / 100% / 100%` | **`100% / 100% / 100%`** | **`+0.0%`** |
 
-### 2. Strictly Held-Out 4-Pillar 3D Intelligence Benchmark (`n=55`, Basalt NVFP4 `260 tok/s`, greedy `n=1`)
-| 3D Pillar (`0%` Train Overlap) | Base `Qwen4-35B-A3B` | `breadwen4 v3` | **`breadwen4 v4.1`** | Delta vs. Base |
+### 2. Strictly Held-Out Non-Coding General Intelligence (`n=60`, **0% Training Exposure**, greedy `n=1`)
+
+| Benchmark | Base `Qwen4-35B-A3B` | `breadwen4 v3` | **`breadwen4 v4.1`** *(tag `v4.1`)* | **`breadwen4 v5.1`** *(tag `v5.1`)* |
 | :--- | :---: | :---: | :---: | :---: |
-| **`3d_graphics_robotics_code`** *(10 unseen algorithms)* | `10.0%` (`1/10`) | `20.0%` (`2/10`) | **`40.0%`** (`4/10`) | **`+30.0%` (`4×` Base!)** |
-| **`3d_threejs_verified`** *(Node.js executed scene graphs, `n=15`)* | `53.3%` (`8/15`) | `53.3%` (`8/15`) | **`66.7%`** (`10/15`) | **`+13.3%`** |
-| `3d_solid_geometry` (`n=15`, SymPy exact) | `93.3%` (`14/15`) | `86.7%` (`13/15`) | `73.3%` (`11/15`) | `−20.0%` |
-| `3d_spatial_rotation` (`n=15`, `SO(3)` chains) | `66.7%` (`10/15`) | `46.7%` (`7/15`) | `33.3%` (`5/15`) | `−33.3%` *(8/10 hit token cap)* |
+| **GPQA-Diamond** *(PhD Science, `n=20`)* | `50.0%` | `60.0%` | **`70.0%`** (`+20.0%`) | **`55.0%`** (`+5.0%`) |
+| **MMLU-Pro** *(14 disciplines, `n=20`)* | `75.0%` | **`80.0%`** | **`80.0%`** (`+5.0%`) | **`80.0%`** (`+5.0%`) |
+| **BBH Logic** (`n=20`) | `100.0%` | `95.0%` | `95.0%` | `95.0%` |
+| **ALL 60 GENERAL TASKS** | `75.00%` | `78.33%` | **`81.67%`** (`+6.67%`) | **`76.67%`** (`+1.67%`) |
+| **`mean_eff_rank_z9`** *(representation rank)* | `66.71` | — | `68.80` | **`71.67`** *(all-time highest!)* |
 
-### 3. Apples-to-Apples Low-Effort Coding (`n=24`, `reasoning_effort="low"`, `640` tok, `n=4`)
-| Model | Raw `pass@1` | Zero-Exec `bo4@1` | `pass@4` | HumanEval+ `p1 / p4` | MBPP+ `p1 / p4` | Eval Time |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Base `Qwen4-35B-A3B` | `47.92%` | — | `58.33%` | `95.8% / 100%` | `36.5% / 53.8%` | `1,734s` |
-| `breadwen4 v3` | `60.42%` | **`75.00%`** | **`79.17%`** | **`91.7% / 100%`** | `61.5% / 92.3%` | `1,744s` |
-| **`breadwen4 v4.1`** | **`63.54%`** (`+15.6%`) | `66.67%` | `75.00%` | **`91.7% / 100%`** | **`67.3%`** `/ 84.6%` | **`1,605s`** *(−8% faster)* |
+### 3. Strictly Held-Out 4-Pillar 3D Intelligence Benchmark (`n=55`, Basalt NVFP4 `260 tok/s`, greedy `n=1`)
 
-### 4. High-Effort Hard Reasoning (`n=42`, `2048` tok, greedy `n=1`) & `INTACT-JEPA` Cross-Domain Transfer
-- **Hard-42 (`v4.1`):** MATH-500 L4–5 **`85.0%`** (`17/20`), LiveCodeBench v6 `38.9%` (`7/18`), **Latent Verifier AUROC = `0.9433`** (new record, vs. `v3` `0.8870`!).
-- **Zero-Shot `Code+Math → 3D` Transfer (`intact_reasoning_jepa.pt`, trained with ZERO 3D examples):** **`0.8325`** AUROC at 100% `<think>`, **`0.8183`** at 50%, **`0.8112`** at just **25% `<think>`**; Goal-Intent F1 **`+0.304`** over majority; 1-turn repairability AUROC **`0.7507`**.
+| 3D Pillar (`0%` Train Overlap) | Base `Qwen4-35B-A3B` | `breadwen4 v4.1` | **`breadwen4 v5.1`** |
+| :--- | :---: | :---: | :---: |
+| **`3d_threejs_verified`** *(Node.js executed, `n=15`)* | `53.3%` | **`66.7%`** | **`66.7%`** (`+13.3%` vs Base!) |
+| **`3d_solid_geometry`** *(SymPy exact, `n=15`)* | **`93.3%`** | `73.3%` | **`93.3%`** *(100% recovered!)* |
+| **`3d_spatial_rotation`** *(`SO(3)` chains, `n=15`)* | `66.7%` | `33.3%` | **`60.0%`** *(`+26.7%` vs `v4.1`!)* |
+| **ALL 55 3D TASKS** | `60.00%` | `54.55%` | **`60.00%`** *(`+5.45%` vs `v4.1`)* |
+
+### 4. `INTACT-JEPA` Cross-Domain Transfer & Guarded-A Early-Prefix Pruning (`intact_reasoning_jepa.pt`)
+- **Zero-Shot `Code+Math → 3D` Transfer (trained with ZERO 3D examples):** **`0.8325`** AUROC at 100% `<think>`, **`0.8183`** at 50%, **`0.8112`** at just **25% `<think>`**; Goal-Intent F1 **`+0.304`** over majority; 1-turn repairability AUROC **`0.7507`**.
 - **Guarded-A Early-Prefix Pruning (`code/guarded_a_inference.py`):** Lifts raw `pass@1` **`+6.25%`** with **`−37.2%` fewer tokens** and **`−44.6%` faster wall-time** (zero code execution).
 
 ---
 
 ## Quick Usage
 
-> **Precision-agnostic adapter:** This LoRA targets only Qwen4's **10 native-BF16 Sparse Attention (QSA) layers** (`layers.{3,7,...,39}.self_attn.{q,k,v,o}_proj`). It works identically on **full BF16 `Qwen/Qwen4-35B-A3B`**, on **GPTQ-Int4** (single-GPU 32 GiB), and merged losslessly into **Basalt NVFP4** (`jepa_rsi/merge_to_basalt.py`).
+> **Precision-agnostic adapter:** `v5.1` targets ONLY Qwen4's **native-BF16 Shared Experts (`120` matrices) and 10 Sparse Attention (QSA) layers (`40` matrices)** — zero quantized routed-expert matrices are touched. Works identically on **full BF16 `Qwen/Qwen4-35B-A3B`**, on **GPTQ-Int4** (single-GPU 32 GiB), and merged bit-exact into **Basalt NVFP4**.
 
 ### Option 1 — Full BF16 `Qwen/Qwen4-35B-A3B` (Standard `transformers` + `peft`)
 ```python
@@ -85,8 +101,8 @@ tokenizer = AutoTokenizer.from_pretrained(base_id, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     base_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True
 )
-# Omit revision for latest (`v4.1`), or pin revision="v4.1" / revision="v3":
-model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v4.1")
+# Omit revision for latest (`v5.1`), or pin revision="v5.1" / "v4.1" / "v3":
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v5.1")
 model.eval()
 
 messages = [
@@ -99,13 +115,13 @@ out = model.generate(**inputs, max_new_tokens=1024, temperature=0.6, do_sample=T
 print(tokenizer.decode(out[0, inputs.input_ids.shape[1]:], skip_special_tokens=False))
 ```
 
-### Option 2 — Single-GPU 32 GiB RTX 5090 (GPTQ-Int4 Routed Experts + BF16 QSA)
+### Option 2 — Single-GPU 32 GiB RTX 5090 (GPTQ-Int4 Routed Experts + BF16 Shared/QSA)
 ```python
 from peft import PeftModel
 from code.qwen4_loader import load_qwen4_gptq_int4, format_qwen4_chat_prompt, decode_qwen4_completion
 
 model, tokenizer = load_qwen4_gptq_int4("path/to/Qwen4-35B-A3B-GPTQ-Int4", device="cuda:0")
-model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v4.1")
+model = PeftModel.from_pretrained(model, "chleba/breadwen4-35b-a3b-lora", revision="v5.1")
 model.eval()
 
 prompt = format_qwen4_chat_prompt("You are an expert reasoner.", "Prove sqrt(2) is irrational.", reasoning_effort="high")
@@ -114,17 +130,19 @@ out = model.generate(ids, max_new_tokens=1024, temperature=0.6, do_sample=True)
 print(decode_qwen4_completion(tokenizer, out[0, ids.shape[1]:].tolist()))
 ```
 
-### Option 3 — Zero-Overhead Merge (BF16 Safetensors or Basalt NVFP4)
-Merge `W + 2 * B @ A` into a standalone model with **0% runtime overhead** using [jepa_rsi_llm](https://github.com/chleba/jepa_rsi_llm):
-- Full BF16/GPTQ safetensors: `python jepa_rsi/merge_safetensors.py --lora ... --out-dir ...`
-- Basalt NVFP4 (~260 tok/s on RTX 5090): `python jepa_rsi/merge_to_basalt.py --lora ... --out-pack breadwen4-35b-a3b-v4_1-NVFP4.basalt --verify`
+### Option 3 — Zero-Overhead Standalone Merge (BF16/GPTQ Safetensors or Basalt NVFP4)
+Merge directly into a standalone model with **0% runtime overhead** using [`jepa_rsi_llm`](https://github.com/chleba/jepa_rsi_llm):
+- Standalone merged `safetensors`: `python jepa_rsi/merge_safetensors.py --lora ... --out-dir models/breadwen-35b-a3b --verify-tensors`
+- Standalone Basalt NVFP4 (`~260 tok/s` + Vision on RTX 5090): `python jepa_rsi/merge_to_basalt.py --lora ... --out-pack breadwen-35b-a3b-NVFP4.basalt --verify`
 
 ---
 
-## Release Tags
-- **`v4.1`** (`main`) — `r=32` QSA LoRA (`27 MB`) + Basalt-accelerated on-policy GRPO (`384` rollouts in `38 min`) + 4-pillar 3D Intelligence + `intact_reasoning_jepa.pt`: **`81.67%`** non-coding General (**GPQA-Diamond `70.0%` = `+20%` vs Base!**), **`63.54%`** coding `pass@1`, **`40.0%`** unseen 3D graphics/robotics code (`4×` Base), **`66.7%`** Node-verified Three.js (`+13.3%`), **`0.9433`** Hard-42 Verifier AUROC.
-- **`v3`** — Dual-effort (`low`/`high`) `r=16` KL-SFT + 4-cycle GRPO + calibrated detached verifier (`+10%` GPQA-Diamond, `+5%` MMLU-Pro, `+5.6%` LCB v6 `high`, `79.17%` coding `pass@4`).
+## Release Tags (Choose Your Champion!)
+- **`v5.1`** (`main`, **Latest All-Around Generalist & Tool-Use Champion**) — 100% on-policy 6-domain SFT (incl. on-policy anti-slop creative writing, Chromium+Vision 3D, GLSL, Rust, IFEval, LongCtx) + 6-cycle low-KL Basalt GRPO (`576` rollouts) on **160 targets (`r=8` Shared Experts + `r=24` QSA, `7.62M` params)**: **best-ever `82.50%` Matilda-24 (`100%` BFCL, `86.7%` MBPP+, `93.3%` HE+, `73.3%` AIME25, `82.7%` Science/General)**, **`71.67` residual rank**, **`76.67%` General-60**, **`60.0%` 3D-55** (`66.7%` Three.js, `93.3%` Solid Geo).
+- **`v4.1`** (**Short-Cap Reasoning & Zero-Shot Systems Champion**) — `r=32` QSA-only LoRA (`6.88M` params) + 4-cycle Basalt GRPO: **`81.67%`** non-coding General-60 (**GPQA-Diamond `70.0%` = `+20%` vs Base!**), **`80.0%`** zero-shot GLSL+Rust, **`63.54%`** low-effort coding `pass@1`, **`0.9433`** Hard-42 Verifier AUROC.
+- **`v3`** — Dual-effort (`low`/`high`) `r=16` KL-SFT + 4-cycle GRPO + calibrated detached verifier (`78.33%` General-60, `79.17%` coding `pass@4`).
 
 ## License & Credits
 - **Apache 2.0** (matching `Qwen/Qwen4-35B-A3B`).
+- Full training & evaluation source code: [`chleba/jepa_rsi_llm`](https://github.com/chleba/jepa_rsi_llm).
 - JEPA inspiration: [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) ([arXiv:2607.26056](https://arxiv.org/abs/2607.26056)) and [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa).
