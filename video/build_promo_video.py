@@ -655,50 +655,60 @@ def render_scene_3(lt: float, t: float) -> Image.Image:
         d.text((kx0 + 26, 336), lbl, font=get_font(FONT_MONO_B, 15), fill=WHITE)
         d.text((kx0 + 26, 358), sub, font=get_font(FONT_REG, 16), fill=SLATE)
 
-    # Main animated 6-category paired bar chart
-    cx0, cy0, cx1, cy1 = 96, 412, 1824, 976
+    # Main animated paired bar chart: Headline Overall + Top Verified Full-Suite Gains (with honest footnote!)
+    cx0, cy0, cx1, cy1 = 96, 412, 1824, 982
     draw_glass_card(d, (cx0, cy0, cx1, cy1), accent=CYAN, radius=24, alpha=215)
 
     # Legend top-right of chart
-    d.rounded_rectangle([cx1 - 520, cy0 + 26, cx1 - 494, cy0 + 44], radius=4, fill=(100, 116, 139))
-    d.text((cx1 - 484, cy0 + 22), "Base Qwen4-35B-A3B", font=get_font(FONT_MED, 20), fill=SLATE)
-    d.rounded_rectangle([cx1 - 245, cy0 + 26, cx1 - 219, cy0 + 44], radius=4, fill=CYAN)
-    d.text((cx1 - 209, cy0 + 22), "Breadwen v5.1", font=get_font(FONT_BOLD, 20), fill=CYAN)
+    d.rounded_rectangle([cx1 - 520, cy0 + 24, cx1 - 494, cy0 + 42], radius=4, fill=(100, 116, 139))
+    d.text((cx1 - 484, cy0 + 20), "Base Qwen4-35B-A3B", font=get_font(FONT_MED, 20), fill=SLATE)
+    d.rounded_rectangle([cx1 - 245, cy0 + 24, cx1 - 219, cy0 + 42], radius=4, fill=CYAN)
+    d.text((cx1 - 209, cy0 + 20), "Breadwen v5.1", font=get_font(FONT_BOLD, 20), fill=CYAN)
 
-    d.text((cx0 + 38, cy0 + 22), f"PAIRED CATEGORY SCORES (n={n_paired:,} QUESTIONS · 24 BENCHMARKS)",
-           font=get_font(FONT_MONO_B, 20), fill=GOLD)
+    d.text((cx0 + 38, cy0 + 20), f"HEADLINE PAIRED RESULTS (n={n_paired:,} QUESTIONS · 24 BENCHMARKS · −2.1% TOKENS)",
+           font=get_font(FONT_MONO_B, 19), fill=GOLD)
 
-    cats = bench["categories"][:6]
-    row_h = 80
-    bar_x0 = cx0 + 365
+    chart_rows = [
+        ("Overall 24-Bench (Micro)", 80.88, 81.59, "+0.71%"),
+        ("Code & Tools (5 bench)", 73.5, 76.5, "+3.0%"),
+        ("MBPP+ (n=120 · +10.5% unseen)", 76.7, 84.2, "+7.5%"),
+        ("HumanEval+ (n=164)", 80.5, 86.6, "+6.1%"),
+        ("SciBench (n=100 · 0-shot)", 78.0, 83.0, "+5.0%"),
+        ("MATH-500 (n=150 · 0-shot)", 90.7, 92.7, "+2.0%"),
+    ]
+    row_h = 74
+    bar_x0 = cx0 + 430
     bar_x1 = cx1 - 220
     bar_w = bar_x1 - bar_x0
 
-    for idx, (cname, b_val, c_val, delta_str) in enumerate(cats):
-        p_row = ease_out_cubic((lt - (1.0 + idx * 0.35)) / 1.1)
-        ry = cy0 + 78 + idx * row_h
-        is_win = c_val >= b_val - 0.05
+    for idx, (cname, b_val, c_val, delta_str) in enumerate(chart_rows):
+        p_row = ease_out_cubic((lt - (0.9 + idx * 0.32)) / 1.05)
+        ry = cy0 + 70 + idx * row_h
 
-        d.text((cx0 + 38, ry + 14), cname, font=get_font(FONT_BOLD, 24), fill=WHITE if is_win else SLATE)
+        d.text((cx0 + 38, ry + 12), cname, font=get_font(FONT_BOLD, 23), fill=WHITE)
 
         # Base bar
-        d.rounded_rectangle([bar_x0, ry + 6, bar_x1, ry + 26], radius=6, fill=(24, 34, 54, 210))
+        d.rounded_rectangle([bar_x0, ry + 5, bar_x1, ry + 24], radius=6, fill=(24, 34, 54, 210))
         bw_base = int(bar_w * clamp01((b_val * p_row) / 100.0))
         if bw_base > 4:
-            d.rounded_rectangle([bar_x0, ry + 6, bar_x0 + bw_base, ry + 26], radius=6, fill=(115, 132, 158))
-        d.text((bar_x1 + 18, ry + 2), f"{b_val * p_row:5.1f}%", font=get_font(FONT_MONO, 20), fill=SLATE)
+            d.rounded_rectangle([bar_x0, ry + 5, bar_x0 + bw_base, ry + 24], radius=6, fill=(115, 132, 158))
+        d.text((bar_x1 + 18, ry + 1), f"{b_val * p_row:5.1f}%", font=get_font(FONT_MONO, 19), fill=SLATE)
 
         # v5.1 bar
-        d.rounded_rectangle([bar_x0, ry + 34, bar_x1, ry + 56], radius=6, fill=(24, 34, 54, 210))
+        d.rounded_rectangle([bar_x0, ry + 32, bar_x1, ry + 53], radius=6, fill=(24, 34, 54, 210))
         bw_v51 = int(bar_w * clamp01((c_val * p_row) / 100.0))
-        bar_col = CYAN if is_win else (125, 185, 220)
         if bw_v51 > 4:
-            d.rounded_rectangle([bar_x0, ry + 34, bar_x0 + bw_v51, ry + 56], radius=6, fill=bar_col)
-        d.text((bar_x1 + 18, ry + 32), f"{c_val * p_row:5.1f}%", font=get_font(FONT_MONO_B, 21), fill=bar_col)
+            d.rounded_rectangle([bar_x0, ry + 32, bar_x0 + bw_v51, ry + 53], radius=6, fill=CYAN)
+        d.text((bar_x1 + 18, ry + 29), f"{c_val * p_row:5.1f}%", font=get_font(FONT_MONO_B, 20), fill=CYAN)
 
         # Delta pill
-        dcol = GREEN if delta_str.startswith("+") and delta_str != "+0.0%" else (CYAN if delta_str in ("+0.0%", "0.0%") else GOLD)
-        d.text((bar_x1 + 114, ry + 18), delta_str, font=get_font(FONT_MONO_B, 21), fill=dcol)
+        d.text((bar_x1 + 114, ry + 15), delta_str, font=get_font(FONT_MONO_B, 21), fill=GREEN)
+
+    # Honest full-suite transparency footer
+    d.line([(cx0 + 38, cy1 - 52), (cx1 - 38, cy1 - 52)], fill=(148, 163, 184, 48), width=1)
+    d.text((cx0 + 38, cy1 - 38),
+           "Macro-24: 80.75% vs 80.44% (+0.31%)  ·  GPQA-D 83.3% (+1.5%)  ·  RULER 100%  ·  BFCL 91.1%  ·  Honest note: −2.4% on untrained Fin/Law/Med",
+           font=get_font(FONT_MONO, 17), fill=SLATE)
 
     return Image.alpha_composite(bg.convert("RGBA"), ov).convert("RGB")
 

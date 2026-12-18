@@ -83,20 +83,20 @@ def draw_pixel_cloud(canvas: np.ndarray, cx: int, cy: int, rx: int, ry: int, sca
 
 
 def draw_pixel_wheat_field(canvas: np.ndarray, scale: int = 5) -> None:
-    """Draw warm golden-ochre pixel grass/wheat stalks across the bottom edge."""
+    """Draw crisp teal-mint pixel wheat stalks across the bottom edge."""
     h, w, _ = canvas.shape
     rng = np.random.default_rng(2026)
-    ochre_dark = np.array([218, 173, 72], dtype=np.uint8)
-    ochre_mid = np.array([232, 190, 92], dtype=np.uint8)
+    stalk_dark = np.array([62, 184, 174], dtype=np.uint8)
+    stalk_mid = np.array([102, 208, 198], dtype=np.uint8)
 
-    # Fine bottom horizon grass
+    # Fine bottom horizon stalks
     for gx in range(0, w, scale):
         # Denser & taller on the right behind the mascot, subtle on the left
         right_boost = 1.0 if gx > int(w * 0.50) else 0.22
         if rng.random() > 0.36 * (1.0 + right_boost):
             continue
         gh = int(rng.integers(2, 12 if gx < w * 0.50 else 44)) * scale
-        col = ochre_dark if rng.random() < 0.55 else ochre_mid
+        col = stalk_dark if rng.random() < 0.55 else stalk_mid
         lean = int(rng.choice([-1, 0, 0, 1]))
         for step in range(0, gh, scale):
             py = h - scale - step
@@ -112,7 +112,7 @@ def draw_pixel_wheat_field(canvas: np.ndarray, scale: int = 5) -> None:
                 for dx in (-scale, scale):
                     wx = top_x + dx
                     if 0 <= wy < h - scale and 0 <= wx < w - scale and (k % 2 == 0 or dx > 0):
-                        canvas[wy:wy + scale, wx:wx + scale] = ochre_dark
+                        canvas[wy:wy + scale, wx:wx + scale] = stalk_dark
 
 
 def extract_mascot_dither_layer(hero_path: Path, target_w: int = 860, target_h: int = 680, scale: int = 5) -> np.ndarray:
@@ -180,7 +180,7 @@ def draw_emblem(draw: ImageDraw.ImageDraw, x: int, y: int, size: int = 34, color
 
 def build_banner(out_paths: list[Path]) -> None:
     W, H = 1920, 768
-    bg_color = np.array([250, 217, 127], dtype=np.uint8)  # Warm sourdough-honey gold (#FAD97F)
+    bg_color = np.array([164, 240, 232], dtype=np.uint8)  # Signature Breadwen Cyber-Mint Cyan (#A4F0E8)
     canvas = np.zeros((H, W, 3), dtype=np.uint8)
     canvas[:, :] = bg_color
 
@@ -196,16 +196,16 @@ def build_banner(out_paths: list[Path]) -> None:
     mascot_mask = extract_mascot_dither_layer(REPO / "video/assets/hero_mascot.jpg", target_w=880, target_h=680, scale=5)
     mx0, my0 = 1005, 52
     mh, mw = mascot_mask.shape
-    ink_color = np.array([14, 17, 23], dtype=np.uint8)
+    ink_color = np.array([10, 18, 32], dtype=np.uint8)  # Deep midnight-navy ink (#0A1220)
     sub_region = canvas[my0:my0 + mh, mx0:mx0 + mw]
     sub_region[mascot_mask == 1] = ink_color
     canvas[my0:my0 + mh, mx0:mx0 + mw] = sub_region
 
-    # 4. Crisp editorial typography on the left (matching Matilda's clean visual hierarchy!)
+    # 4. Crisp editorial typography on the left
     img = Image.fromarray(canvas, mode="RGB")
     draw = ImageDraw.Draw(img)
-    ink = (14, 17, 23)
-    ink_soft = (42, 38, 28)
+    ink = (10, 18, 32)
+    ink_soft = (24, 52, 68)
 
     # Top-left brand mark
     draw_emblem(draw, x=74, y=72, size=34, color=ink)
