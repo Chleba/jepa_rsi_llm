@@ -15,6 +15,11 @@
 | **Suite 2: High-Effort Hard (`n=42`, `2048` tok)** | `59.52%` | **`61.90%`** | `57.14%` *(MATH `85%`, **Ver AUROC `0.9433`**)* | **`>= 64%`** *(LCB `>= 50%`, MATH `>= 85%`)* |
 | **Suite 4: Fixed 3D Benchmark (`n=55`, Basalt)** | `60.00%` | `54.55%` | `54.55%` *(**3D Code `40%` = `4×`**, **Three.js `66.7%`**)* | **`>= 72%` ALL** *(fix spatial timeouts + lift 3D Code `>= 60%`, Three.js `>= 80%`)* |
 | **Suite 5 (NEW): GLSL Shaders + Rust + Creative/Visual-3D** | *Measure baseline* | *Measure baseline* | *Measure baseline* | **Beat Base on all 3 + zero AI-slop regression** |
+| **Matilda-24 Quick Paired (`n=360`, full `4k–12k` tok)** | `83.06%` | — | `81.94%` *(**Code `+6.7%`**, **Reasoning `+6.7%`**, `AIME/HMMT/LongBench` dipped!)* | **`>= 86.0%`** *(beat Base across ALL 6 categories!)* |
+
+> **Critical Architectural Lesson from Matilda-24 Quick Eval (`results/matilda24/MATILDA24_REPORT.md`):**
+> Training `r=32` LoRA exclusively on the **10 global QSA attention layers** at `max_seq_len=2048` lifted Code & Tools (`80.0% → 86.7%`, `+6.7%`) and Reasoning (`BBEH 46.7% → 60.0%`, `+13.3%`), **but slightly perturbed long-range global attention** on `6k`-tok Olympiad derivations (`AIME25`, `HMMT25`) and `30k+`-tok `LongBench v2` (`80% → 60%`).
+> **Therefore in `v5`:** keep global QSA attention LoRA **gentle (`r=16`, stronger `kl_coef=0.10`)** and put the primary capacity (`r=32`) into the **40 position-independent Shared Expert MLPs (`ffn_{gate,up,down}_shexp`)** — which cannot degrade long-context attention — AND add `IFEval` (deterministic verifier already in `matilda_graders.py`!) + long-context reading anchors into SFT/GRPO!
 
 ### Why `v5` Will Be a Major Step-Change Over `v4.1`
 1. **2.4×–3× More Trainable Knowledge Capacity — Still 100% Bit-Exact in Basalt!**
