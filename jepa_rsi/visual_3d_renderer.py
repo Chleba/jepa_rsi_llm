@@ -55,9 +55,8 @@ canvas {{ display: block; }}
 <script>
 window.__RENDER_ERR = "";
 try {{
-{js_clean}
-  if (typeof buildScene !== "function") throw new Error("Missing buildScene(THREE)");
-  const res = buildScene(THREE);
+  const _buildFn = new Function("THREE", {js_json} + "\\nreturn (typeof buildScene === 'function') ? buildScene(THREE) : null;");
+  const res = _buildFn(THREE);
   const scene = (res && res.scene) ? res.scene : (res && res.isScene ? res : null);
   if (!scene) throw new Error("buildScene did not return a THREE.Scene or {{scene, camera}}");
   let camera = (res && res.camera) ? res.camera : null;
@@ -126,7 +125,7 @@ def render_threejs_to_png(
         width=width,
         height=height,
         three_js_path=str(three_js_path.resolve()),
-        js_clean=_clean_js(js_code),
+        js_json=json.dumps(_clean_js(js_code)),
     )
 
     with tempfile.TemporaryDirectory(prefix="jepa_webgl_") as tmpdir:
@@ -323,8 +322,9 @@ def collect_visual_3d_sft(args: argparse.Namespace) -> None:
         "using standard Three.js r149 APIs (BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, TorusGeometry, "
         "PlaneGeometry, ExtrudeGeometry, LatheGeometry, Group, MeshStandardMaterial, DirectionalLight, AmbientLight, "
         "PointLight, HemisphereLight, PerspectiveCamera, etc. — NO external textures/URLs or OrbitControls). "
-        "Keep the scene visually rich, grounded (no floating parts), well-lit, well-framed by `camera.lookAt(...)`, and concise (under 140 lines). "
-        "Output ONLY a single ```javascript ... ``` code block after your brief thinking."
+        "Keep the scene visually rich, grounded (no floating parts), well-lit, well-framed by `camera.lookAt(...)`, and concise (70-110 lines). "
+        "Do NOT use `import`, `export`, or redeclare `THREE`. "
+        "Output ONLY a single ```javascript ... ``` code block after brief thinking."
     )
     api_base = args.api_base.rstrip("/")
     req = urllib.request.Request(api_base + "/models")
@@ -352,7 +352,7 @@ def collect_visual_3d_sft(args: argparse.Namespace) -> None:
                 {"role": "system", "content": sys_prompt},
                 {"role": "user", "content": prompt},
             ],
-            max_tokens=1800,
+            max_tokens=2600,
             temperature=0.6,
             reasoning_effort="low",
         )
@@ -379,7 +379,7 @@ def collect_visual_3d_sft(args: argparse.Namespace) -> None:
                     {"role": "system", "content": sys_prompt},
                     {"role": "user", "content": repair_user},
                 ],
-                max_tokens=1800,
+                max_tokens=2600,
                 temperature=0.4,
                 reasoning_effort="low",
             )

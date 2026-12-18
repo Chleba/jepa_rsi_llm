@@ -234,6 +234,7 @@ def main() -> None:
                     kl_sum = kl_sum + (torch.exp(kl_diff) - kl_diff - 1.0).sum()
 
             ce_loss = ce_sum / max(n_tok, 1)
+            ce_val = ce_loss.item()
             loss = ce_loss
             kl_val = 0.0
             if ref_logp is not None:
@@ -242,8 +243,8 @@ def main() -> None:
                 kl_val = kl_pen.item()
 
             (loss / args.grad_accum).backward()
-            del out
-            step_ce += ce_loss.item() / args.grad_accum
+            del out, ref_logp, loss, ce_loss, ce_sum, kl_sum
+            step_ce += ce_val / args.grad_accum
             step_kl += kl_val / args.grad_accum
 
         grad_norm = float(torch.nn.utils.clip_grad_norm_(lora_params, 1.0).item())

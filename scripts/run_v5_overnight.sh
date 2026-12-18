@@ -28,7 +28,8 @@ V5_PACK="/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen4-35b-a3b-v5
 BASALT_BIN="/home/chleba/Documents/basalt/engine/bin/basalt"
 BASALT_SCRIPT="/home/chleba/Documents/tmuxscripts/basalt-qwen4-35b.sh"
 PORT="${PORT:-8080}"
-SFT_MAX_SEQ_LEN="${SFT_MAX_SEQ_LEN:-2560}"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+SFT_MAX_SEQ_LEN="${SFT_MAX_SEQ_LEN:-2048}"
 GRPO_CYCLES="${GRPO_CYCLES:-10}"
 V5_VERIFIED_FLAG="$REPO_ROOT/results/v5_pack_verified.ok"
 
@@ -180,8 +181,8 @@ echo "[$(ts)] === [Stage 3/Phase 5E] Running Basalt-Accelerated On-Policy GRPO (
   --low-tokens 640 \
   --threejs-tokens 1536 \
   --high-tokens 2560 \
-  --low-max-seq-len 1280 \
-  --high-max-seq-len 2560 \
+  --low-max-seq-len 1024 \
+  --high-max-seq-len 2048 \
   --kl-coef 0.10 \
   --lr-lora 8e-6 \
   --lr-jepa 1e-4 \
