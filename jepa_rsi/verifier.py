@@ -156,10 +156,14 @@ def verify_python_assert(
     if not code:
         return VerifyResult(False, 0.0, "empty_code", 0.0, "")
 
-    full_script = code + "\n\n" + test_code + "\n"
-    rc, _out, err, elapsed = _run_python_script(full_script, timeout_s=timeout_s)
-    if rc == 0:
+    import secrets
+    sentinel = f"__JEPA_TESTS_OK_{secrets.token_hex(6)}__"
+    full_script = code + "\n\n" + test_code + f"\nprint({sentinel!r})\n"
+    rc, out, err, elapsed = _run_python_script(full_script, timeout_s=timeout_s)
+    if rc == 0 and sentinel in out:
         return VerifyResult(True, 1.0, "", elapsed, code)
+    if rc == 0 and sentinel not in out:
+        return VerifyResult(False, 0.0, "early_exit_before_tests", elapsed, code)
     if rc == -9 or "TimeoutExpired" in err:
         return VerifyResult(False, 0.0, "timeout", elapsed, code)
     if "SyntaxError" in err or "IndentationError" in err:
