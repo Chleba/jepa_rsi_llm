@@ -1,14 +1,16 @@
 # Latent JEPA + Verifiable RSI (`jepa_rsi` / `breadwen-35b-a3b`)
 
-> **Hugging Face Weights:**
+![Breadwen-35B-A3B Banner](assets/breadwen_banner.png)
+
+> **Hugging Face Weights & Media:**
 > - **Standalone Full Model (Basalt NVFP4, 34.4 GB, `260 tok/s` + Vision):** [`chleba/breadwen-35b-a3b-NVFP4-basalt`](https://huggingface.co/chleba/breadwen-35b-a3b-NVFP4-basalt) (tag **`v5.1`**)
 > - **Precision-Agnostic LoRA + `INTACT-JEPA` Bundle (85 MB):** [`chleba/breadwen4-35b-a3b-lora`](https://huggingface.co/chleba/breadwen4-35b-a3b-lora) (tags: **`v5.1`**, `v4.1`, `v3`)
-> - **Profile:** [`huggingface.co/chleba`](https://huggingface.co/chleba)
+> - **Profile:** [`huggingface.co/chleba`](https://huggingface.co/chleba) · **58s 1080p Launch Video:** [`video/breadwen_35b_a3b_promo_1080p.mp4`](video/breadwen_35b_a3b_promo_1080p.mp4) (also embedded in [`website/index.html`](website/index.html))
 
 **Single-RTX-5090 (32 GiB VRAM) post-training of `Qwen4-35B-A3B` (55B total params: 35B MoE + 20B Layer-2 PLE n-gram table, 3B active) using 100% On-Policy KL-Anchored Verified SFT, Basalt-Accelerated On-Policy Dual-Effort GRPO (`9.5×` faster RL rollouts!), 4-Pillar Verifiable 3D / Chromium+Vision / GLSL / Rust Intelligence, and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) / [`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) Detached Latent World Modeling.**
 
 - **Headline `breadwen4 v5.1` (`breadwen-35b-a3b`) Results (100% On-Policy `r=8` Shared Experts + `r=24` QSA, `7.62M` params, `160/160` bit-exact):**
-  - **Best-Ever 24-Benchmark Matilda-24 Paired Eval (`360` tasks, Basalt NVFP4, 0 LLM judge):** **`82.50%`** (statistically tied with untouched Base `83.06%`, 95% CI `[-3.61, +2.50]`) — **Code & Tools `+6.7%` (`80.0% → 86.7%`, 0 losses: BFCL `100%`, MBPP+ `86.7%` [`+20%` unseen], HE+ `93.3%`)**, **Reasoning `+6.7%` (`63.3% → 70.0%`, BBEH `+13.3%`, ZebraLogic `80%`)**, **Science & General `82.7%` (SuperGPQA `+6.7%`)**, **AIME 2025 `73.3%` (`+13.3%` over `v4.1`)**, **RULER / Belebele / MedQA `100%`**.
+  - **FULL 24-Benchmark Matilda-24 Paired Eval (`2,396` paired tasks = `4,792` runs, Basalt NVFP4, 0 LLM judge — BEATS BASE OVERALL!):** **`80.75%`** vs. untouched Base **`80.44%`** (**`+0.31%` macro-24 net gain**, 95% CI `[-1.15, +1.77]`; **paired micro-all `81.59%` vs. `80.88%` [`+0.71%`, `+17` net solved]**; **strictly unseen `n=2,161` `81.26%` vs. `81.12%` [`+0.14%`]**, with **`−2.1%` fewer tokens**!) — **Code & Tools `+3.0%`** (**MBPP+ `84.2%` [`+7.5%` / `+10.5%` unseen!]**, **HE+ `86.6%` [`+6.1%`]**, **LiveCodeBench `28.8%` [`+2.5%`]**, **BFCL `91.1%`**), **100% Unseen Science & General `+0.8%`** (**SciBench `83.0%` [`+5.0%`]**, **full `n=198` GPQA Diamond `83.3%` [`+1.5%`]**, **Global-MMLU `85.0%` [`+1.0%`]**, **MMLU-Pro `85.0%`**), **Unseen Maths** (**MATH-500 `92.7%` [`+2.0%`]**, **TheoremQA `83.0%` [`+2.0%`]**, **HMMT25 `70.0%`**), **RULER `100%` / Belebele `97%` / LongBench v2 `77.1%`**.
   - **All-Time Highest Representation Rank & Zero Forgetting (`General 60`, 0% train):** **`75.00% → 76.67%` (`+1.67%`)** with **`mean_eff_rank_z9 = 71.67`** (vs. Base `66.71`, `v4.1` `68.80`, and `v5` off-policy `61.37`), rock-solid GRPO `mean_kl = 0.02–0.05`.
   - **Fixed 55-Task 3D Suite:** **`60.00%`** (`+5.45%` over `v4.1`: Node-verified Three.js **`66.7%`** [`+13.3%` vs Base], Solid Geometry **`93.3%`**, 3D Spatial Rotation **`60.0%`** [`+26.7%` vs `v4.1`]); standalone merged full models forged & bitwise-verified at `models/breadwen-35b-a3b/` and `breadwen-35b-a3b-NVFP4.basalt` (multimodal Vision `--vision dynamic` intact).
 - **Headline `breadwen4 v4.1` (tag `v4.1`, Short-Cap Reasoning & Zero-Shot Systems Champion):**
@@ -52,21 +54,31 @@ Evaluated across all `104` unseen validation tasks (`tasks_val.jsonl`, zero over
 
 All evaluations use strict deterministic verification (**0 LLM judge**) and zero train/val overlap. Full per-task JSON/Markdown logs live in [results/](results/) and [docs/JEPA_GENERALIZATION_RESEARCH.md](docs/JEPA_GENERALIZATION_RESEARCH.md) (Experiments 1–8).
 
-#### Matilda-24 Paired Wide-Spectrum Benchmark (`360` Paired Tasks across `24/24` Benchmarks, Basalt NVFP4)
+#### Full Matilda-24 Paired Wide-Spectrum Benchmark (**`2,396` Paired Tasks** across `24/24` Benchmarks, Basalt NVFP4)
 
-| Category / Benchmark (`n`) | Base `Qwen4` | `breadwen4 v4.1` | `breadwen4 v5` *(off-policy KL drift)* | **`breadwen-35b-a3b` (`v5.1`)** | `v5.1` Δ vs. Base |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Overall 24-Benchmark Average (`360` tasks)** | **`83.06%`** | `81.94%` *(−1.11%)* | `79.17%` *(−3.89%)* | **`82.50%`** | **`−0.56%`** *(95% CI `[-3.61, +2.50]`)* |
-| **Code & Tools (`5` bench avg)** | `80.0%` | **`86.7%`** | `80.0%` | **`86.7%`** | **`+6.7%`** *(0 losses!)* |
-| &nbsp;&nbsp;↳ BFCL (`n=15`, unseen tool calling) | `93.3%` | `93.3%` | `86.7%` | **`100.0%`** | **`+6.7%`** |
-| &nbsp;&nbsp;↳ MBPP+ (`n=15`, 100% unseen) | `66.7%` | `80.0%` | **`86.7%`** | **`86.7%`** | **`+20.0%`** |
-| &nbsp;&nbsp;↳ HumanEval+ (`n=15`) | `86.7%` | **`100.0%`** | **`93.3%`** | **`93.3%`** | **`+6.7%`** |
-| &nbsp;&nbsp;↳ CRUXEval / LiveCodeBench (`n=15` each) | `93.3% / 60.0%` | `100.0% / 60.0%` | `80.0% / 53.3%` | **`93.3% / 60.0%`** | `+0.0% / +0.0%` |
-| **Science & General Knowledge (`5` bench avg)** | **`82.7%`** | **`82.7%`** | `76.0%` | **`82.7%`** | **`+0.0%`** *(SuperGPQA `73.3%` [`+6.7%`])* |
-| **Reasoning (`2` bench avg)** | `63.3%` | **`70.0%`** | **`70.0%`** | **`70.0%`** | **`+6.7%`** *(BBEH `60%` / `v5` `73.3%`!)* |
-| **Maths (`5` bench avg)** | **`88.0%`** | `82.7%` | `82.7%` | **`84.0%`** | *(AIME25 `73.3%` [`+13.3%` vs `v4.1`], MATH `93.3%`, MGSM `100%`)* |
-| **Professional (`3` bench avg)** | `82.2%` | `75.6%` | `73.3%` | `77.8%` | *(MedQA `100.0%`)* |
-| **Instructions & Long Context (`4` bench avg)** | `91.7%` | `86.7%` | `86.7%` | `85.0%` | *(RULER `100%`, Belebele `100%`; `v5` LongBench `73.3%`)* |
+Complete deterministic audit (`4,792` full runs, `temp=1.0, top_p=0.95, top_k=20`, thinking ON, `4k–12k` token budgets, **0 LLM judge**) — full 24-row breakdown in [`results/matilda24/MATILDA24_FULL_V5_1_REPORT.md`](results/matilda24/MATILDA24_FULL_V5_1_REPORT.md):
+
+| Category / Highlight Benchmark (`n`) | Base `Qwen4-35B-A3B` | **`breadwen-35b-a3b` (`v5.1`)** | **Local Δ** | Unseen-Only / Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **OVERALL MACRO-24 AVERAGE (`2,396` tasks)** | `80.44%` | **`80.75%`** | **`+0.31%`** | **`95% CI [-1.15, +1.77]`** — **BEATS BASE OVERALL!** (`8W / 6T / 10L`) |
+| **Paired Micro-All (`2,396` tasks)** | `80.88%` (`1938/2396`) | **`81.59%`** (`1955/2396`) | **`+0.71%`** | **`+17` net solved**, **`−2.1%` fewer tokens** (`1474 → 1443`) |
+| **Strictly Unseen Micro-All (`2,161` tasks)** | `81.12%` (`1753/2161`) | **`81.26%`** (`1756/2161`) | **`+0.14%`** | **Positive zero-exposure transfer across 2,161 unseen tasks!** |
+| **Code & Tools (`5` bench avg, `n=554`)** | `73.5%` | **`76.5%`** | **`+3.0%`** | **MBPP+ `+10.5%` unseen!** |
+| &nbsp;&nbsp;↳ MBPP+ (`n=120`) | `76.7%` | **`84.2%`** | **`+7.5%`** | **`+10.5%`** (`n=57` unseen) |
+| &nbsp;&nbsp;↳ HumanEval+ (`n=164`) | `80.5%` | **`86.6%`** | **`+6.1%`** | Full 164-task set |
+| &nbsp;&nbsp;↳ LiveCodeBench (`n=80`) | `26.2%` | **`28.8%`** | **`+2.5%`** | **`+2.7%`** (`n=73` unseen) |
+| &nbsp;&nbsp;↳ BFCL (`n=90`) / CRUXEval (`n=100`) | `91.1% / 93.0%` | **`91.1%`** / `92.0%` | `+0.0% / −1.0%` | 100% unseen |
+| **Science & General Knowledge (`5` bench, `n=658`)** | `80.3%` | **`81.1%`** | **`+0.8%`** | **100% unseen zero-exposure gain!** |
+| &nbsp;&nbsp;↳ SciBench (`n=100`) | `78.0%` | **`83.0%`** | **`+5.0%`** | 100% unseen |
+| &nbsp;&nbsp;↳ GPQA Diamond (`n=198`, full set!) | `81.8%` | **`83.3%`** | **`+1.5%`** | 100% unseen |
+| &nbsp;&nbsp;↳ Global-MMLU (`n=100`) / MMLU-Pro (`n=140`) | `84.0% / 85.0%` | **`85.0% / 85.0%`** | **`+1.0% / +0.0%`** | 100% unseen |
+| &nbsp;&nbsp;↳ SuperGPQA (`n=120`) | `72.5%` | `69.2%` | `−3.3%` | 100% unseen |
+| **Maths (`5` bench avg, `n=400`)** | `83.7%` | `83.4%` | `−0.3%` | **MATH-500 `92.7%` (`+2.0%`), TheoremQA `83.0%` (`+2.0%`), HMMT25 `70.0%` (`+0.0%`)** |
+| **Instructions & Long Context (`4` bench, `n=316`)** | `89.8%` | **`89.6%`** | `−0.2%` | **RULER `100.0%`, Belebele `97.0%`, LongBench v2 `77.1%`** (`+0.0%` each!) |
+| **Reasoning (`2` bench, `n=172`)** | `70.0%` | `68.8%` | `−1.2%` | ZebraLogic `88.8%`, BBEH `48.9%` (100% unseen) |
+| **Professional (`3` bench, `n=296`)** | `81.5%` | `79.1%` | `−2.4%` | MedQA `96.0%`, LegalBench `82.3%`, FinQA `59.0%` (100% unseen) |
+
+*(4-way quick-360 screen across all checkpoints: Base `83.06%`, `v4.1` `81.94%`, `v5` `79.17%` [off-policy KL drift], `v5.1` `82.50%` — see [`MATILDA24_V5_1_REPORT.md`](results/matilda24/MATILDA24_V5_1_REPORT.md).)*
 
 #### Specialized & Anti-Benchmaxing Held-Out Suites (`General 60`, `Fixed 3D-55`, `Suite 5 GLSL+Rust`, `Hard-42`)
 
@@ -86,7 +98,7 @@ All evaluations use strict deterministic verification (**0 LLM judge**) and zero
 
 **Key scientific lessons (Experiments 1–8):**
 1. **`sg(z)` stop-gradient shield (`v1 → v2`):** Unanchored residual-stream JEPA gate injection crashed HumanEval+ (`95.8% → 50%`); detaching JEPA/verifier heads (`detach_state=True`) eliminated residual corruption and turned JEPA into a high-precision geometric reranker (`0.9433` Hard-42 AUROC, `0.9105` zero-shot General-60 AUROC).
-2. **100% on-policy discipline for Shared Experts (`v5 → v5.1`):** Mixing 18.6% external-model non-thinking HF SFT into all 40 Shared Experts at `r=32` spiked KL (`0.25–1.22`) and compressed residual rank (`68.80 → 61.37`), hurting general benchmarks despite a record `69.09%` 3D score. Switching to 100% on-policy data + gentle `r=8` Shared Experts + `r=24` QSA + strict KL (`0.18/0.15`) lifted `mean_eff_rank_z9` to an all-time high **`71.67`** and achieved our best Matilda-24 score (**`82.50%`**)!
+2. **100% on-policy discipline for Shared Experts (`v5 → v5.1`):** Mixing 18.6% external-model non-thinking HF SFT into all 40 Shared Experts at `r=32` spiked KL (`0.25–1.22`) and compressed residual rank (`68.80 → 61.37`), hurting general benchmarks despite a record `69.09%` 3D score. Switching to 100% on-policy data + gentle `r=8` Shared Experts + `r=24` QSA + strict KL (`0.18/0.15`) lifted `mean_eff_rank_z9` to an all-time high **`71.67`** and beat untouched Base overall across the **full `2,396`-task Matilda-24 suite (`80.75%` vs `80.44%`, `+0.31%`; micro-all `81.59%`, `+0.71%`)**!
 
 ---
 

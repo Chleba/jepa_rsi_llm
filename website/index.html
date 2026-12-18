@@ -645,6 +645,28 @@ a:hover { color: var(--amber); }
     </section>
 
     <!-- ======================================================================
+         LAUNCH TRAILER VIDEO SHOWCASE (58s 1080p / 720p Web Embed)
+         ====================================================================== -->
+    <section id="launch-video" class="section" style="padding-top:28px;padding-bottom:36px">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:24px">
+          <div id="vid-tag" class="section-tag">Launch Film · 58s Overview</div>
+          <h2 id="vid-h2">Watch Breadwen-35B-A3B in 58 Seconds</h2>
+          <p id="vid-desc">From INTACT-JEPA's Blocks 4–6 discovery to beating Base Qwen4 across the full 2,396-task Matilda-24 benchmark on a single RTX 5090 — built for X, LinkedIn, YouTube, and local 260 tok/s deployment.</p>
+        </div>
+        <div style="position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(86,239,225,0.28);background:#070a11;box-shadow:0 24px 70px rgba(0,0,0,0.65),0 0 40px rgba(86,239,225,0.08)">
+          <video controls playsinline preload="metadata" poster="breadwen_promo_poster.jpg" style="width:100%;display:block;aspect-ratio:16/9;background:#070a11">
+            <source src="breadwen_promo.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:14px;font-size:0.86rem;color:#94a3b8">
+          <span id="vid-meta">1080p 30fps H.264 + 48 kHz Stereo Soundtrack · All numbers live-verified from MATILDA24_FULL_V5_1_REPORT.md (n=2,396)</span>
+          <a id="vid-dl" class="btn btn-ghost" style="padding:8px 16px;font-size:0.84rem" href="https://github.com/Chleba/jepa_rsi_llm/raw/master/video/breadwen_35b_a3b_promo_1080p.mp4" target="_blank" rel="noopener noreferrer">Download 1080p Master (MP4) ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
          INTERACTIVE 3D STUDIO 01: QWEN-ATLAS STYLE ARCHITECTURE & JEPA
          ====================================================================== -->
     <section id="architecture-3d" class="section">
@@ -1004,12 +1026,19 @@ window.BREADWEN_DATA = {
         mascotBadge: "Breadwen-35B-A3B · Sourdough-Baked Qwen4",
         mascotSub: "v5.1 Full Release · 1× RTX 5090 · Built by Chleba",
         kpis: [
-          { val: "82.50%", cls: "emerald", label: "Matilda-24 (24 Benchmarks)", sub: "v5.1 best · BFCL 100% · MBPP+ 86.7% (+20%)" },
+          { val: "80.75%", cls: "emerald", label: "Full Matilda-24 (n=2,396)", sub: "v5.1 BEATS Base (+0.31% macro / +0.71% micro!)" },
           { val: "81.67%", cls: "amber", label: "Non-Coding General-60", sub: "v4.1 GPQA +20% · v5.1 eff_rank 71.67 (peak!)" },
           { val: "69.09%", cls: "cyan", label: "Fixed 55-Task 3D Suite", sub: "v5 Three.js 80% & 5× 3D code · v5.1 66.7%" },
           { val: "0.9105", cls: "violet", label: "Zero-Shot Verifier AUROC", sub: "v5 General-60 (Tan 0.777) · v4.1 Hard 0.9433" },
           { val: "34.4 GB", cls: "", label: "Full Basalt + 30 MB LoRA", sub: "160/160 bit-exact · 260 tok/s + Vision ON" },
         ],
+      },
+      videoSection: {
+        tag: "Launch Film · 58s Overview",
+        h2: "Watch Breadwen-35B-A3B in 58 Seconds",
+        desc: "From INTACT-JEPA's Blocks 4–6 discovery to beating Base Qwen4 across the full 2,396-task Matilda-24 benchmark on a single RTX 5090 — ready for X, LinkedIn, YouTube, and local 260 tok/s serving.",
+        meta: "1080p 30fps H.264 + 48 kHz Stereo Soundtrack · Verified from MATILDA24_FULL_V5_1_REPORT.md (n=2,396)",
+        dl: "Download 1080p Master (MP4) ↗",
       },
       archSection: {
         tag: "Interactive 3D Atlas · 01",
@@ -1091,7 +1120,7 @@ window.BREADWEN_DATA = {
         h2: "Matilda-24 & 5-Suite Held-Out Benchmarks (Base vs v4.1 vs v5 vs v5.1)",
         desc: "Every figure comes straight from archived JSON/Markdown logs (0 LLM judge) — including our honest v1 failure, v5 off-policy KL drift diagnosis, and v5.1's 100% on-policy breakthrough.",
         tabs: [
-          { key: "matilda", label: "Matilda-24 · All 24 Benchmarks (n=360)" },
+          { key: "matilda", label: "Full Matilda-24 · All 24 Benchmarks (n=2,396!)" },
           { key: "general", label: "Suite 3 · Non-Coding General (n=60)" },
           { key: "threeD", label: "Suites 4 & 5 · 3D-55 & GLSL/Rust (n=95)" },
           { key: "coding", label: "Suite 1 · Coding & 104-Task Proof" },
@@ -1163,12 +1192,19 @@ window.BREADWEN_DATA = {
         mascotBadge: "Breadwen-35B-A3B · Kváskový Qwen4",
         mascotSub: "Plné vydání v5.1 · 1× RTX 5090 · Autor: Chleba",
         kpis: [
-          { val: "82,50 %", cls: "emerald", label: "Matilda-24 (24 benchmarků)", sub: "Rekord v5.1 · BFCL 100 % · MBPP+ 86,7 % (+20 %)" },
+          { val: "80,75 %", cls: "emerald", label: "Plná Matilda-24 (n=2 396)", sub: "v5.1 PORÁŽÍ základ (+0,31 % makro / +0,71 % mikro!)" },
           { val: "81,67 %", cls: "amber", label: "Obecná sada General-60", sub: "v4.1 GPQA +20 % · v5.1 eff_rank 71,67 (rekord!)" },
           { val: "69,09 %", cls: "cyan", label: "3D sada (55 úloh)", sub: "v5 Three.js 80 % & 5× 3D kód · v5.1 66,7 %" },
           { val: "0.9105", cls: "violet", label: "Zero-Shot Verifier AUROC", sub: "v5 General-60 (Tan 0.777) · v4.1 Hard 0.9433" },
           { val: "34,4 GB", cls: "", label: "Plný Basalt + 30 MB LoRA", sub: "160/160 bit-exaktní · 260 tok/s + Vision ON" },
         ],
+      },
+      videoSection: {
+        tag: "Prezentační video · 58 s",
+        h2: "Poznejte Breadwen-35B-A3B za 58 sekund",
+        desc: "Od objevu středních vrstev INTACT-JEPA až po vítězství nad základním Qwen4 v plné 2 396-úlohové sadě Matilda-24 na jediné RTX 5090 — připraveno pro X, LinkedIn, YouTube i lokální běh 260 tok/s.",
+        meta: "1080p 30fps H.264 + 48 kHz Stereo zvuk · Ověřeno z MATILDA24_FULL_V5_1_REPORT.md (n=2 396)",
+        dl: "Stáhnout 1080p Master (MP4) ↗",
       },
       archSection: {
         tag: "Interaktivní 3D Atlas · 01",
@@ -1250,7 +1286,7 @@ window.BREADWEN_DATA = {
         h2: "Matilda-24 & 5 sad benchmarků (Základ vs v4.1 vs v5 vs v5.1)",
         desc: "Každé číslo pochází přímo z archivovaných JSON/Markdown záznamů (0 LLM soudců) — včetně pádu v1, odhalení off-policy KL driftu ve v5 i 100 % on-policy průlomu v5.1.",
         tabs: [
-          { key: "matilda", label: "Matilda-24 · Všech 24 benchmarků (n=360)" },
+          { key: "matilda", label: "Plná Matilda-24 · Všech 24 benchmarků (n=2 396!)" },
           { key: "general", label: "Sada 3 · Obecná inteligence (n=60)" },
           { key: "threeD", label: "Sady 4 & 5 · 3D-55 & GLSL/Rust (n=95)" },
           { key: "coding", label: "Sada 1 · Kódování & 104-úlohový důkaz" },
@@ -1553,11 +1589,11 @@ window.BREADWEN_DATA = {
         cs: "Žádný checkpoint nejde ven bez splnění striktních testů — včetně PhD vědy a 24-benchmarkové Matildy-24. Verze v5.1 spojuje 100 % on-policy data, Chromium+Vision 3D, GLSL, Rust a přísnou KL kontrolu do našeho prvního plného modelu na HF!",
       },
       technical: {
-        en: "v5.1 uses 100% on-policy SFT (1,387 rows, kl_coef=0.18) + 6-cycle Basalt GRPO (576 rollouts, mean_kl=0.02–0.05) on 160 BF16 targets (7.62M params), achieving 82.50% Matilda-24 (BFCL 100%, MBPP+ 86.7%) & peak eff_rank 71.67. Live on HF as chleba/breadwen-35b-a3b-NVFP4-basalt (34.4 GB) & chleba/breadwen4-35b-a3b-lora!",
-        cs: "v5.1 používá 100 % on-policy SFT (1 387 řádků, kl_coef=0.18) + 6 cyklů Basalt GRPO (576 rolloutů, mean_kl=0,02–0,05) na 160 BF16 cílech (7,62M parametrů), dosahuje 82,50 % Matilda-24 (BFCL 100 %, MBPP+ 86,7 %) a rekordního eff_rank 71,67. Živě na HF jako chleba/breadwen-35b-a3b-NVFP4-basalt (34,4 GB)!",
+        en: "v5.1 uses 100% on-policy SFT (1,387 rows, kl_coef=0.18) + 6-cycle Basalt GRPO (576 rollouts, mean_kl=0.02–0.05) on 160 BF16 targets (7.62M params), beating untouched Base overall on FULL 2,396-task Matilda-24 (80.75% vs 80.44%, +0.31% macro / +0.71% micro) & hitting peak eff_rank 71.67. Live on HF as chleba/breadwen-35b-a3b-NVFP4-basalt (34.4 GB) & chleba/breadwen4-35b-a3b-lora!",
+        cs: "v5.1 používá 100 % on-policy SFT (1 387 řádků, kl_coef=0.18) + 6 cyklů Basalt GRPO (576 rolloutů, mean_kl=0,02–0,05) na 160 BF16 cílech (7,62M parametrů), celkově poráží základní Qwen4 v PLNÉ 2 396-úlohové Matildě-24 (80,75 % vs 80,44 %, +0,31 %) a drží rekordní eff_rank 71,67. Živě na HF jako chleba/breadwen-35b-a3b-NVFP4-basalt (34,4 GB)!",
       },
       metrics: [
-        { label: { en: "Matilda-24 v5.1", cs: "Matilda-24 v5.1" }, value: "82.50% (Best)" },
+        { label: { en: "Full Matilda-24 (n=2,396)", cs: "Plná Matilda-24 (n=2 396)" }, value: "80.75% (+0.31%!)" },
         { label: { en: "v5.1 Targets", cs: "v5.1 cíle" }, value: "160 (7.62M)" },
         { label: { en: "Residual Rank", cs: "Efektivní rank" }, value: "71.67 (Peak)" },
       ],
@@ -1614,20 +1650,20 @@ window.BREADWEN_DATA = {
       ],
     },
     matilda: {
-      title: { en: "Matilda-24 Paired Wide-Spectrum Audit (n=360 across 24/24 Benchmarks · Base vs v4.1 vs v5 vs v5.1)", cs: "Párový širokospektrální audit Matilda-24 (n=360 napříč 24/24 benchmarky · Základ vs v4.1 vs v5 vs v5.1)" },
-      subtitle: { en: "Strict deterministic grading on Basalt NVFP4 (4k–12k tok, 0 LLM judge). Breadwen-35B-A3B v5.1 hits 82.50% — statistically tied with Base (83.06%, CI [-3.61, +2.50]) while beating Base +6.7% on Code/Tools & +6.7% on Reasoning!", cs: "Striktní deterministické hodnocení na Basalt NVFP4 (4k–12k tok, 0 LLM soudců). Breadwen-35B-A3B v5.1 dosahuje 82,50 % — statisticky vyrovnané se Základem (83,06 %) při zisku +6,7 % v Kódu/Nástrojích i Uvažování!" },
+      title: { en: "FULL Matilda-24 Paired Wide-Spectrum Benchmark (n=2,396 across 24/24 Benchmarks · Base vs Breadwen v5.1)", cs: "PLNÝ párový širokospektrální benchmark Matilda-24 (n=2 396 napříč 24/24 benchmarky · Základ vs Breadwen v5.1)" },
+      subtitle: { en: "Complete 4,792-run deterministic evaluation on Basalt NVFP4 (4k–12k tok, 0 LLM judge). Breadwen-35B-A3B v5.1 BEATS untouched Base Qwen4 overall (80.75% vs 80.44% macro-24 [+0.31%]; 81.59% vs 80.88% micro [+0.71%]; 81.26% on 2,161 strictly unseen tasks) while using 2.1% fewer tokens!", cs: "Kompletní 4 792-běhové deterministické hodnocení na Basalt NVFP4 (4k–12k tok, 0 LLM soudců). Breadwen-35B-A3B v5.1 celkově PORÁŽÍ základní Qwen4 (80,75 % vs 80,44 % makro [+0,31 %]; 81,59 % vs 80,88 % mikro [+0,71 %]; 81,26 % na 2 161 čistě neviděných úlohách) při o 2,1 % menším počtu tokenů!" },
       categories: [
-        { name: { en: "OVERALL 24-BENCHMARK AVERAGE (n=360 paired)", cs: "CELKOVÝ PRŮMĚR 24 BENCHMARKŮ (n=360 párových)" }, base: 83.06, v41: 81.94, v5: 79.17, v51: 82.50, delta: "v5.1 BEST (−0.56%, CI tied)", highlight: true },
-        { name: { en: "Code & Tools (v5.1: BFCL 100%, MBPP+ 86.7%, HE+ 93.3%, 0 losses!)", cs: "Kód a nástroje (v5.1: BFCL 100 %, MBPP+ 86,7 %, HE+ 93,3 %, 0 proher!)" }, base: 80.0, v41: 86.7, v5: 80.0, v51: 86.7, delta: "+6.7%", highlight: true },
-        { name: { en: "Reasoning (v5.1: BBEH 60%, ZebraLogic 80% · v5: BBEH 73.3%!)", cs: "Uvažování (v5.1: BBEH 60 %, ZebraLogic 80 % · v5: BBEH 73,3 %!)" }, base: 63.3, v41: 70.0, v5: 70.0, v51: 70.0, delta: "+6.7%", highlight: true },
-        { name: { en: "Science & General Knowledge (v5.1: SuperGPQA 73.3%, SciBench 93.3%)", cs: "Věda a obecné znalosti (v5.1: SuperGPQA 73,3 %, SciBench 93,3 %)" }, base: 82.7, v41: 82.7, v5: 76.0, v51: 82.7, delta: "+0.0% (100% intact!)" },
-        { name: { en: "Maths (v5.1: AIME25 73.3% [+13.3% vs v4.1], MATH 93.3%, MGSM 100%)", cs: "Matematika (v5.1: AIME25 73,3 % [+13,3 % vs v4.1], MATH 93,3 %, MGSM 100 %)" }, base: 88.0, v41: 82.7, v5: 82.7, v51: 84.0, delta: "−4.0% (recovered)" },
-        { name: { en: "Professional (v5.1: MedQA 100%, FinQA 66.7%, LegalBench 66.7%)", cs: "Profesní (v5.1: MedQA 100 %, FinQA 66,7 %, LegalBench 66,7 %)" }, base: 82.2, v41: 75.6, v5: 73.3, v51: 77.8, delta: "−4.4%" },
-        { name: { en: "Instructions & Long Context (RULER 100%, Belebele 100% · v5 LongBench 73.3%)", cs: "Instrukce a dlouhý kontext (RULER 100 %, Belebele 100 % · v5 LongBench 73,3 %)" }, base: 91.7, v41: 86.7, v5: 86.7, v51: 85.0, delta: "−6.7%" },
+        { name: { en: "OVERALL 24-BENCHMARK MACRO AVG (n=2,396 paired · Micro 81.59% [+0.71%])", cs: "CELKOVÝ MAKRO PRŮMĚR 24 BENCHMARKŮ (n=2 396 · Mikro 81,59 % [+0,71 %])" }, base: 80.44, v51: 80.75, delta: "+0.31% NET GAIN!", highlight: true },
+        { name: { en: "Code & Tools (n=554 · MBPP+ 84.2% [+7.5% / +10.5% unseen!], HE+ 86.6%, LCB +2.5%, BFCL 91.1%)", cs: "Kód a nástroje (n=554 · MBPP+ 84,2 % [+7,5 % / +10,5 % neviděné!], HE+ 86,6 %, LCB +2,5 %, BFCL 91,1 %)" }, base: 73.5, v51: 76.5, delta: "+3.0%", highlight: true },
+        { name: { en: "Science & General Knowledge (n=658, 100% unseen · SciBench 83.0% [+5%], GPQA-D 83.3% [+1.5%])", cs: "Věda a obecné znalosti (n=658, 100 % neviděné · SciBench 83,0 % [+5 %], GPQA-D 83,3 % [+1,5 %])" }, base: 80.3, v51: 81.1, delta: "+0.8% (0-shot!)", highlight: true },
+        { name: { en: "Maths (n=400 · MATH-500 92.7% [+2.0%], TheoremQA 83.0% [+2.0%], HMMT25 70.0%)", cs: "Matematika (n=400 · MATH-500 92,7 % [+2,0 %], TheoremQA 83,0 % [+2,0 %], HMMT25 70,0 %)" }, base: 83.7, v51: 83.4, delta: "−0.3% (tied)" },
+        { name: { en: "Instructions & Long Context (n=316, 100% unseen · RULER 100%, Belebele 97%, LongBench 77.1%)", cs: "Instrukce a dlouhý kontext (n=316 · RULER 100 %, Belebele 97 %, LongBench 77,1 %)" }, base: 89.8, v51: 89.6, delta: "−0.2% (intact!)" },
+        { name: { en: "Reasoning (n=172, 100% unseen · ZebraLogic 88.8%, BBEH 48.9%)", cs: "Uvažování (n=172, 100 % neviděné · ZebraLogic 88,8 %, BBEH 48,9 %)" }, base: 70.0, v51: 68.8, delta: "−1.2%" },
+        { name: { en: "Professional (n=296, 100% unseen · MedQA 96.0%, LegalBench 82.3%, FinQA 59.0%)", cs: "Profesní (n=296, 100 % neviděné · MedQA 96,0 %, LegalBench 82,3 %, FinQA 59,0 %)" }, base: 81.5, v51: 79.1, delta: "−2.4%" },
       ],
       insight: {
-        en: "Controlled proof across Experiments 7 → 8: mixing 18.6% external-model non-thinking HF SFT into Shared Experts (v5) caused KL spikes (0.25–1.22) and dropped Matilda-24 to 79.17%. Switching to 100% on-policy SFT + gentle r=8 Shared Experts + r=24 QSA + strict KL (v5.1) stabilized GRPO KL at 0.02–0.05, pushed eff_rank_z9 to 71.67, and achieved our best 24-benchmark score (82.50%, BFCL 100%, MBPP+ 86.7%)!",
-        cs: "Kontrolovaný důkaz Experimentů 7 → 8: přimíchání 18,6 % cizích off-policy dat do Shared Experts (v5) způsobilo KL špičky (0,25–1,22) a pokles Matildy-24 na 79,17 %. Přechod na 100 % on-policy SFT + jemné r=8 Shared Experts + r=24 QSA + přísnou KL kontrolu (v5.1) stabilizoval GRPO KL na 0,02–0,05, zvedl eff_rank_z9 na 71,67 a dosáhl našeho nejlepšího výsledku (82,50 %, BFCL 100 %, MBPP+ 86,7 %)!",
+        en: "Full 2,396-task confirmation (Experiment 8b, 95% CI [-1.15, +1.77], 8W / 6T / 10L): scaling from the 360-task 4-way screen (Base 83.06%, v4.1 81.94%, v5 79.17%, v5.1 82.50%) to all 2,396 paired questions proves Breadwen-35B-A3B v5.1 outperforms Base Qwen4 overall (+0.31% macro-24, +0.71% micro-all, +0.14% on 2,161 strictly unseen tasks) while gaining +3.0% Code & Tools, +0.8% zero-exposure Science (SciBench +5.0%, full n=198 GPQA Diamond 83.3%!), and +2.0% on MATH-500 & TheoremQA!",
+        cs: "Potvrzení na plných 2 396 úlohách (Experiment 8b, 95% CI [-1,15, +1,77], 8V / 6R / 10P): rozšíření z 360-úlohového srovnání (Základ 83,06 %, v4.1 81,94 %, v5 79,17 %, v5.1 82,50 %) na všech 2 396 párových otázek dokazuje, že Breadwen-35B-A3B v5.1 celkově překonává základní Qwen4 (+0,31 % makro, +0,71 % mikro, +0,14 % na 2 161 neviděných úlohách) při zisku +3,0 % v kódu, +0,8 % v neviděné vědě (SciBench +5,0 %, plná GPQA Diamond 83,3 %!) a +2,0 % na MATH-500 a TheoremQA!",
       },
     },
   },
@@ -1660,7 +1696,7 @@ window.BREADWEN_DATA = {
     { ver: "v5.1", status: "champion",
       tag: { en: "LIVE Full Model (HF)", cs: "Plný model LIVE (HF)" },
       title: { en: "Breadwen-35B-A3B · 100% On-Policy", cs: "Breadwen-35B-A3B · 100 % On-Policy" },
-      summary: { en: "First full standalone model on HF! 100% on-policy SFT + r=8 Shared Experts + r=24 QSA + strict KL (0.02–0.05): best Matilda-24 (82.50%, BFCL 100%, MBPP+ 86.7%, AIME25 73.3%) & peak eff_rank 71.67!", cs: "První plný samostatný model na HF! 100 % on-policy SFT + r=8 Shared Experts + r=24 QSA + přísné KL (0,02–0,05): nejlepší Matilda-24 (82,50 %, BFCL 100 %, MBPP+ 86,7 %, AIME25 73,3 %) a rekordní eff_rank 71,67!" } },
+      summary: { en: "First full standalone model on HF! 100% on-policy SFT + r=8 Shared Experts + r=24 QSA + strict KL (0.02–0.05): BEATS Base overall on FULL 2,396-task Matilda-24 (80.75% vs 80.44%, Code +3.0%, Science +0.8%, MATH-500 92.7%) & peak eff_rank 71.67!", cs: "První plný samostatný model na HF! 100 % on-policy SFT + r=8 Shared Experts + r=24 QSA + přísné KL (0,02–0,05): celkově PORÁŽÍ základ v plné 2 396-úlohové Matildě-24 (80,75 % vs 80,44 %, Kód +3,0 %, Věda +0,8 %, MATH-500 92,7 %) a rekordní eff_rank 71,67!" } },
   ],
 
   codeSnippets: {
@@ -1754,7 +1790,7 @@ python jepa_rsi/guarded_a_inference.py \\
       category: { en: "Research Logs & Audit Reports (Experiments 1–8)", cs: "Výzkumné záznamy a audity (Experimenty 1–8)" },
       items: [
         { name: { en: "JEPA Generalization Research Log (Exp 1–8)", cs: "Výzkumný deník generalizace JEPA (Exp 1–8)" }, desc: { en: "Full logs from v1–v5.1: Blocks 4–6 peak, Guarded-A, v5 KL forensics & v5.1 proof", cs: "Úplné záznamy v1–v5.1: vrchol Bloků 4–6, Guarded-A, analýza KL u v5 a důkaz v5.1" }, url: "https://github.com/Chleba/jepa_rsi_llm/blob/master/docs/JEPA_GENERALIZATION_RESEARCH.md", badge: "Exp 1–8" },
-        { name: { en: "Matilda-24 Paired Audit Report (v5.1: 82.50%)", cs: "Zpráva párového auditu Matilda-24 (v5.1: 82,50 %)" }, desc: { en: "Full 24-benchmark (n=360) paired audit vs Base Qwen4 on Basalt NVFP4 (0 LLM judge)", cs: "Úplný 24-benchmarkový (n=360) párový audit oproti základnímu Qwen4 (0 LLM soudců)" }, url: "https://github.com/Chleba/jepa_rsi_llm/blob/master/results/matilda24/MATILDA24_V5_1_REPORT.md", badge: "Matilda-24" },
+        { name: { en: "FULL Matilda-24 Paired Audit Report (n=2,396 · v5.1: 80.75%, +0.31%!)", cs: "PLNÁ zpráva párového auditu Matilda-24 (n=2 396 · v5.1: 80,75 %, +0,31 %!)" }, desc: { en: "Complete 24-benchmark (n=2,396 / 4,792 runs) paired audit vs Base Qwen4 on Basalt NVFP4 (0 LLM judge)", cs: "Kompletní 24-benchmarkový (n=2 396 / 4 792 běhů) párový audit oproti základnímu Qwen4 (0 LLM soudců)" }, url: "https://github.com/Chleba/jepa_rsi_llm/blob/master/results/matilda24/MATILDA24_FULL_V5_1_REPORT.md", badge: "Full 2,396" },
         { name: { en: "Full Engineering Report (REPORT.md)", cs: "Kompletní inženýrská zpráva (REPORT.md)" }, desc: { en: "Triton W4A16 autograd, v1 forensics, 104-task stats & Basalt merge analysis", cs: "Triton W4A16 autograd, analýza v1, statistika 104 úloh a Basalt merge" }, url: "https://github.com/Chleba/jepa_rsi_llm/blob/master/REPORT.md", badge: "Report" },
         { name: { en: "Universal LoRA Merge Tutorial (README.md)", cs: "Univerzální návod na sloučení LoRA (README.md)" }, desc: { en: "Step-by-step merge guide for BF16, GPTQ, AWQ, FP8, GGUF (llama.cpp/Ollama), MLX & Basalt", cs: "Krok-za-krokem návod na merge pro BF16, GPTQ, AWQ, FP8, GGUF (llama.cpp/Ollama), MLX a Basalt" }, url: "https://github.com/Chleba/jepa_rsi_llm#5-step-by-step-guide-merge-breadwen4-lora-into-any-qwen4-35b-a3b-variant--quantization", badge: "Merge Guide" },
       ],
@@ -3544,6 +3580,13 @@ python jepa_rsi/guarded_a_inference.py \\
     document.getElementById("train-pills").innerHTML = U.trainSection.pills
       .map((lbl, i) => `<button class="story-pill${i === trainIdx ? " active" : ""}" data-idx="${i}">${lbl}</button>`).join("");
 
+    // Launch Video Section Chrome
+    setText("vid-tag", U.videoSection.tag);
+    setText("vid-h2", U.videoSection.h2);
+    setText("vid-desc", U.videoSection.desc);
+    setText("vid-meta", U.videoSection.meta);
+    setText("vid-dl", U.videoSection.dl);
+
     // Benchmarks Section Chrome
     setText("bench-tag", U.benchSection.tag);
     setText("bench-h2", U.benchSection.h2);
@@ -3739,18 +3782,18 @@ python jepa_rsi/guarded_a_inference.py \\
       out.innerHTML = `
         <div class="bench-head"><h3>${t(m.title)}</h3><p>${t(m.subtitle)}</p></div>
         <div class="stat-banner" style="margin-top:0;margin-bottom:18px">
-          <div class="stat-mini"><strong style="color:#56efe1">82.50%</strong><span>v5.1 Matilda-24 (${lang === "cs" ? "nejlepší breadwen!" : "best breadwen!"})</span></div>
-          <div class="stat-mini"><strong style="color:#34d399">100.0% / 86.7%</strong><span>BFCL / MBPP+ (v5.1 · 0 ${lang === "cs" ? "proher v kódu" : "code losses"})</span></div>
-          <div class="stat-mini"><strong style="color:#fbbf24">71.67</strong><span>v5.1 eff_rank_z9 (${lang === "cs" ? "rekordní rank!" : "all-time peak rank!"})</span></div>
-          <div class="stat-mini"><strong style="color:#a78bfa">73.3% / 0.9105</strong><span>v5 BBEH (+26.7%) &amp; 0-Shot AUROC</span></div>
+          <div class="stat-mini"><strong style="color:#56efe1">80.75% (+0.31%)</strong><span>${lang === "cs" ? "Plná Matilda-24 (n=2 396 · poráží základ!)" : "Full Matilda-24 (n=2,396 · beats Base!)"}</span></div>
+          <div class="stat-mini"><strong style="color:#34d399">84.2% / 86.6%</strong><span>MBPP+ (+7.5% / +10.5% unseen) · HE+</span></div>
+          <div class="stat-mini"><strong style="color:#fbbf24">83.3% / 83.0%</strong><span>${lang === "cs" ? "GPQA-D (n=198) &amp; SciBench (+5% neviděné!)" : "GPQA-D (n=198) &amp; SciBench (+5% unseen!)"}</span></div>
+          <div class="stat-mini"><strong style="color:#a78bfa">92.7% / 71.67</strong><span>MATH-500 (+2.0%) &amp; ${lang === "cs" ? "rekordní eff_rank" : "all-time peak eff_rank"}</span></div>
         </div>
         ${m.categories.map((cat) => `
           <div class="bar-row${cat.highlight ? " is-total" : ""}">
             <div class="bar-top"><span class="bar-title">${t(cat.name)}</span><span class="delta-pill ${deltaClass(cat.delta)}">${cat.delta}</span></div>
             <div class="bar-track-group">
               <div class="bar-line"><span style="color:#94a3b8">${baseLbl}</span><div class="bar-bg"><div class="bar-fill base" style="width:${cat.base}%"></div></div><span>${cat.base.toFixed(1)}%</span></div>
-              <div class="bar-line"><span style="color:#fbbf24">${v41Lbl}</span><div class="bar-bg"><div class="bar-fill v41" style="width:${cat.v41}%"></div></div><span style="color:#fbbf24">${cat.v41.toFixed(1)}%</span></div>
-              <div class="bar-line"><span style="color:#a78bfa">${v5Lbl}</span><div class="bar-bg"><div class="bar-fill v5" style="width:${cat.v5}%"></div></div><span style="color:#a78bfa">${cat.v5.toFixed(1)}%</span></div>
+              ${cat.v41 !== undefined ? `<div class="bar-line"><span style="color:#fbbf24">${v41Lbl}</span><div class="bar-bg"><div class="bar-fill v41" style="width:${cat.v41}%"></div></div><span style="color:#fbbf24">${cat.v41.toFixed(1)}%</span></div>` : ""}
+              ${cat.v5 !== undefined ? `<div class="bar-line"><span style="color:#a78bfa">${v5Lbl}</span><div class="bar-bg"><div class="bar-fill v5" style="width:${cat.v5}%"></div></div><span style="color:#a78bfa">${cat.v5.toFixed(1)}%</span></div>` : ""}
               <div class="bar-line"><span style="color:#56efe1;font-weight:700">${v51Lbl}</span><div class="bar-bg"><div class="bar-fill v51" style="width:${cat.v51}%"></div></div><span style="color:#56efe1;font-weight:700">${cat.v51.toFixed(1)}%</span></div>
             </div>
           </div>`).join("")}

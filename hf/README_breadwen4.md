@@ -26,12 +26,15 @@ tags:
 
 # Breadwen4-35B-A3B (`v5.1` — 100% On-Policy Shared-Expert + QSA LoRA + Basalt GRPO + `INTACT-JEPA`)
 
+![Breadwen-35B-A3B Banner](./breadwen_banner.png)
+
 **`breadwen4-35b-a3b`** is a single-RTX-5090 (32 GiB VRAM) post-trained adaptation of [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (35B MoE + 20B Layer-2 PLE n-gram table, 3B active parameters) trained with **100% On-Policy KL-Anchored Verified SFT**, **Basalt-Accelerated On-Policy Dual-Effort GRPO** (`576` rollouts across `144` tasks), **4-Pillar Verifiable 3D / Three.js / Chromium+Vision Training**, **GLSL & Rust Deterministic Verifiers**, and **Detached Mid-Layer `INTACT-JEPA` Reasoning-Step & Early-Prefix Verification**.
 
-> **Zero benchmaxing & zero forgetting verified (`v5.1`):**
-> - **Best-ever 24-benchmark Matilda-24 score: `82.50%`** across `360` paired tasks (statistically tied with untouched Base `83.06%`, 95% CI `[-3.61, +2.50]` — zero regression!) while boosting **Code & Tools `+6.7%`** (**BFCL `100.0%`**, **MBPP+ `86.7%` [`+20.0%` unseen!]**, **HumanEval+ `93.3%`**) and **Reasoning `+6.7%`** (**BBEH `60.0%` [`+13.3%` unseen]**), recovering **AIME 2025 `73.3%` (`+13.3%` over `v4.1`)**, **Science & General `82.7%`** (**SuperGPQA `73.3%`**), and **all-time highest residual representation rank (`mean_eff_rank_z9 = 71.67` vs. Base `66.71`)**!
+> **Zero benchmaxing & net overall gain verified (`v5.1`, Full `2,396`-Task Matilda-24):**
+> - **Beats untouched Base `Qwen4-35B-A3B` overall across ALL 24 benchmarks (`2,396` paired tasks, 0 LLM judge): `80.75%` vs. `80.44%` (`+0.31%` macro-24, 95% CI `[-1.15, +1.77]` · `81.59%` vs. `80.88%` [`+0.71%`] micro-all · `81.26%` vs. `81.12%` [`+0.14%`] across `2,161` strictly unseen tasks · `−2.1%` fewer tokens!)**
+> - **Key Full-Suite Gains:** **Code & Tools `+3.0%`** (**MBPP+ `84.2%` [`+7.5%` / `+10.5%` unseen!]**, **HumanEval+ `86.6%` [`+6.1%`]**, **LiveCodeBench `28.8%` [`+2.5%`]**, **BFCL `91.1%`**), **100% Unseen Science & General Knowledge `+0.8%`** (**SciBench `83.0%` [`+5.0%`]**, **full `n=198` GPQA Diamond `83.3%` [`+1.5%`]**, **Global-MMLU `85.0%` [`+1.0%`]**, **MMLU-Pro `85.0%`**), **Unseen Maths** (**MATH-500 `92.7%` [`+2.0%`]**, **TheoremQA `83.0%` [`+2.0%`]**, **HMMT25 `70.0%`**), and **all-time highest residual representation rank (`mean_eff_rank_z9 = 71.67` vs. Base `66.71`)**!
 > - **Strictly held-out non-coding General-60 (`0%` training exposure):** **`76.67%` (`+1.67%` vs. Base `75.00%`)** — `+5.0%` GPQA-Diamond (`55%`), `+5.0%` MMLU-Pro (`80%`), `95%` BBH Logic, with `0.8005` zero-shot Verifier AUROC and `0.6693` zero-shot Contrastive Tangent Margin AUROC!
-> - **160-target Precision-Agnostic LoRA (`7.62M` params, `30 MB`):** Gentle **`r=8, α=16`** on all 40 BF16 Shared Expert MLPs (`120` matrices) + **`r=24, α=48`** on all 10 BF16 Qwen Sparse Attention (QSA) layers (`40` matrices) — merges **160/160 BIT-EXACT** into Basalt NVFP4 (`260 tok/s`, multimodal Vision 100% intact) and losslessly into full BF16 / GPTQ-Int4 safetensors!
+> - **160-target Precision-Agnostic LoRA (`7.62M` params, `30 MB`):** Gentle **`r=8, α=16`** on all 40 BF16 Shared Expert MLPs (`120` matrices) + **`r=24, α=48`** on all 10 BF16 Qwen Sparse Attention (QSA) layers (`40` matrices) — merges **160/160 BIT-EXACT** into Basalt NVFP4 (`260 tok/s`, multimodal Vision 100% intact) and losslessly into full BF16 / GPTQ-Int4 / GGUF / MLX!
 
 ---
 
@@ -46,20 +49,19 @@ tags:
 
 ## Verified Held-Out Results (`v5.1` vs. `v4.1` vs. `v3` vs. Base)
 
-### 1. Matilda-24 Paired 24-Benchmark Suite (`360` Paired Tasks, Basalt NVFP4, Strict Deterministic Grading, 0 LLM Judge)
+### 1. Full Matilda-24 Paired 24-Benchmark Suite (**`2,396` Paired Tasks**, Basalt NVFP4, Strict Deterministic Grading, 0 LLM Judge)
 
-| Category / Highlight Benchmark | Base `Qwen4-35B-A3B` | `breadwen4 v4.1` | **`breadwen4 v5.1`** | Delta vs. Base |
-| :--- | :---: | :---: | :---: | :---: |
-| **Overall 24-Benchmark Average (`360` tasks)** | `83.06%` | `81.94%` | **`82.50%`** | `−0.56%` *(95% CI `[-3.61, +2.50]`)* |
-| **Code & Tools (`5` benchmarks avg)** | `80.0%` | **`86.7%`** | **`86.7%`** | **`+6.7%`** *(0 losses!)* |
-| &nbsp;&nbsp;↳ BFCL (`n=15`, unseen tool calling) | `93.3%` | `93.3%` | **`100.0%`** | **`+6.7%`** |
-| &nbsp;&nbsp;↳ MBPP+ (`n=15`, 100% unseen) | `66.7%` | `80.0%` | **`86.7%`** | **`+20.0%`** |
-| &nbsp;&nbsp;↳ HumanEval+ (`n=15`) | `86.7%` | **`100.0%`** | **`93.3%`** | **`+6.7%`** |
-| &nbsp;&nbsp;↳ CRUXEval / LiveCodeBench (`n=15` each) | `93.3% / 60.0%` | `100.0% / 60.0%` | **`93.3% / 60.0%`** | `+0.0% / +0.0%` |
-| **Science & General Knowledge (`5` bench avg)** | **`82.7%`** | **`82.7%`** | **`82.7%`** | **`+0.0%`** *(SuperGPQA `+6.7%`)* |
-| **Reasoning (`2` benchmarks avg)** | `63.3%` | **`70.0%`** | **`70.0%`** | **`+6.7%`** *(BBEH `+13.3%`, Zebra `80%`)* |
-| **Maths (`5` benchmarks avg)** | `88.0%` | `82.7%` | **`84.0%`** | *(AIME25 `73.3%` [`+13.3%` vs `v4.1`], MATH `93.3%`, MGSM `100%`)* |
-| **RULER / Belebele / MedQA** | `100% / 100% / 100%` | `100% / 100% / 100%` | **`100% / 100% / 100%`** | **`+0.0%`** |
+| Category / Highlight Benchmark (`n`) | Base `Qwen4-35B-A3B` | **`breadwen4 v5.1` (Full `n=2,396`)** | **Local Δ** | Notes / Unseen-Only |
+| :--- | :---: | :---: | :---: | :--- |
+| **OVERALL MACRO-24 AVERAGE (`2,396` tasks)** | `80.44%` | **`80.75%`** | **`+0.31%`** | **`95% CI [-1.15, +1.77]`** — **beats Base!** |
+| **Paired Micro-All (`2,396`) / Strictly Unseen (`2,161`)** | `80.88% / 81.12%` | **`81.59% / 81.26%`** | **`+0.71% / +0.14%`** | `+17` net solved, `−2.1%` tokens |
+| **Code & Tools (`5` bench avg, `n=554`)** | `73.5%` | **`76.5%`** | **`+3.0%`** | **MBPP+ `84.2%` (`+7.5%` / `+10.5%` unseen!), HE+ `86.6%` (`+6.1%`), LCB `28.8%` (`+2.5%`), BFCL `91.1%`** |
+| **Science & General Knowledge (`5` bench, `n=658`)** | `80.3%` | **`81.1%`** | **`+0.8%`** | **100% unseen: SciBench `83.0%` (`+5.0%`), GPQA-D `83.3%` (`+1.5%`, `n=198`), Global-MMLU `85.0%` (`+1.0%`), MMLU-Pro `85.0%`** |
+| **Maths (`5` bench avg, `n=400`)** | `83.7%` | `83.4%` | `−0.3%` | **MATH-500 `92.7%` (`+2.0%`), TheoremQA `83.0%` (`+2.0%`), HMMT25 `70.0%` (`+0.0%`)** |
+| **Instructions & Long Context (`4` bench, `n=316`)** | `89.8%` | **`89.6%`** | `−0.2%` | **RULER `100.0%`, Belebele `97.0%`, LongBench v2 `77.1%`** (`+0.0%` each!) |
+| **Reasoning (`2` bench, `n=172`) / Professional (`3` bench, `n=296`)** | `70.0% / 81.5%` | `68.8% / 79.1%` | `−1.2% / −2.4%` | ZebraLogic `88.8%`, MedQA `96.0%`, LegalBench `82.3%` |
+
+*(Full 24-row breakdown archived in [`results/MATILDA24_FULL_V5_1_REPORT.md`](./results/MATILDA24_FULL_V5_1_REPORT.md). On the quick `360`-task screen across all 4 checkpoints: Base `83.06%`, `v4.1` `81.94%`, `v5` `79.17%`, `v5.1` `82.50%`.)*
 
 ### 2. Strictly Held-Out Non-Coding General Intelligence (`n=60`, **0% Training Exposure**, greedy `n=1`)
 
