@@ -456,6 +456,7 @@ def run_pytorch_update_worker(args: argparse.Namespace) -> None:
             model.train()
             denom = float(k_n * args.grpo_accum_tasks)
             task_kl = 0.0
+            skipped_kl = 0
             for i, (full_ids, _, _, _, _) in enumerate(encoded):
                 curr_logp = _token_logprobs(model, full_ids, p_len)
                 log_ratio = (curr_logp - old_logps[i]).clamp(-10.0, 10.0)
@@ -466,17 +467,23 @@ def run_pytorch_update_worker(args: argparse.Namespace) -> None:
                 pg_loss = -torch.min(surr1, surr2).mean()
                 log_r = (ref_logps[i] - curr_logp).clamp(-10.0, 10.0)
                 kl = (torch.exp(log_r) - log_r - 1.0).mean()
-                task_kl += float(kl.item()) / k_n
+                kl_item = float(kl.item())
+                # Guard against outlier KL spikes (e.g. off-distribution formatting) destabilizing LoRA
+                if args.max_rollout_kl > 0.0 and kl_item > args.max_rollout_kl:
+                    skipped_kl += 1
+                    continue
+                task_kl += kl_item / k_n
                 ((pg_loss + args.kl_coef * kl) / denom).backward()
 
-            kl_vals.append(task_kl)
-            accum_count += 1
-            if accum_count >= args.grpo_accum_tasks:
-                torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
-                opt_lora.step()
-                opt_lora.zero_grad(set_to_none=True)
-                lora_steps += 1
-                accum_count = 0
+            if skipped_kl < k_n:
+                kl_vals.append(task_kl)
+                accum_count += 1
+                if accum_count >= args.grpo_accum_tasks:
+                    torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
+                    opt_lora.step()
+                    opt_lora.zero_grad(set_to_none=True)
+                    lora_steps += 1
+                    accum_count = 0
 
     if accum_count > 0:
         torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
@@ -571,6 +578,7 @@ def run_orchestrator(args: argparse.Namespace) -> None:
                 "--clip-eps", str(args.clip_eps),
                 "--format-bonus", str(args.format_bonus),
                 "--length-bonus", str(args.length_bonus),
+                "--max-rollout-kl", str(args.max_rollout_kl),
             ]
             subprocess.run(worker_cmd, check=True)
 
@@ -628,6 +636,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--clip-eps", type=float, default=0.2)
     p.add_argument("--format-bonus", type=float, default=0.05)
     p.add_argument("--length-bonus", type=float, default=0.06)
+    p.add_argument("--max-rollout-kl", type=float, default=2.0, help="Skip individual rollout backward if KL exceeds this safety ceiling")
     p.add_argument("--retire-threshold", type=float, default=0.80)
     p.add_argument("--seed", type=int, default=414)
     # Internal worker mode flags
