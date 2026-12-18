@@ -1,0 +1,303 @@
+{
+  "summary": {
+    "label": "base",
+    "pack": "/home/chleba/Documents/basalt/model/Inkling-2-Mini/Qwen4-35B-A3B-NVFP4.basalt",
+    "num_tasks": 40,
+    "pass@1": 0.675,
+    "by_source": {
+      "glsl_shader": {
+        "n": 20,
+        "passed": 16,
+        "pass@1": 0.8
+      },
+      "rust_systems": {
+        "n": 20,
+        "passed": 11,
+        "pass@1": 0.55
+      }
+    },
+    "elapsed_s": 67.0
+  },
+  "records": [
+    {
+      "task_id": "glsl/vert_gerstner_wave",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 0,
+      "error": "glsl_error:ERROR: 0:62: 'v_normal' : undeclared identifier "
+    },
+    {
+      "task_id": "glsl/vert_quat_skin_rotate",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/sdf_sphere",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_triplanar_mapping",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_water_ripples",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 0,
+      "error": "glsl_error:ERROR: #version: statement must appear first in es-profile shader; before comments or newlines"
+    },
+    {
+      "task_id": "glsl/vert_tbn_basis",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/vert_shadow_pass",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/vert_instanced_mesh",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/sdf_twist_torus",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_aces_tonemap",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_lava_emissive",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 0,
+      "error": "empty_glsl_code"
+    },
+    {
+      "task_id": "glsl/frag_fbm_clouds",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_toon_cel",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/vert_twist_deform",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/vert_skinned_2bone",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/sdf_ellipsoid",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_voronoi_caustics",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/vert_ripple_flag",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_blinn_phong",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "glsl/frag_shadow_pcf",
+      "source": "glsl_shader",
+      "effort": "low",
+      "passed": 0,
+      "error": "glsl_error:ERROR: 0:18: 'w' : vector swizzle selection out of range "
+    },
+    {
+      "task_id": "rust/rle_decode",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0425]: cannot find function `rle_decode` in this scope"
+    },
+    {
+      "task_id": "rust/ring_buffer",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0277]: the trait bound `Option<T>: Clone` is not satisfied"
+    },
+    {
+      "task_id": "rust/sieve_primes",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0425]: cannot find function `primes_up_to` in this scope"
+    },
+    {
+      "task_id": "rust/aabb_overlap",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/base64_hex_encode",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0425]: cannot find function `to_hex_lower` in this scope"
+    },
+    {
+      "task_id": "rust/word_freq_top",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/bezier_cubic",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/quat_rotate_vec",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/euler_to_quat",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rust_test_fail:thread 'main' (3645978) panicked at /tmp/jepa_rust_grnfxk0q/solution.rs:35:108:\nassertion failed: (q[0] - s).abs() < 1e-9 && (q[3] - s).abs() < 1e-9\nnote: run with `RUST_BACKTRACE=1` en"
+    },
+    {
+      "task_id": "rust/poly_horner",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/subarray_sum_k",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0425]: cannot find function `subarray_sum_count` in this scope"
+    },
+    {
+      "task_id": "rust/seg_dist_2d",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/csv_split_quoted",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/median_two_sorted",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0384]: cannot assign twice to immutable variable `hi`"
+    },
+    {
+      "task_id": "rust/min_heap_sort",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error: unknown start of token: `"
+    },
+    {
+      "task_id": "rust/gcd_lcm",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/hsv_to_rgb",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/merge_intervals",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 0,
+      "error": "rustc_error:error[E0425]: cannot find function `merge_intervals` in this scope"
+    },
+    {
+      "task_id": "rust/lis_length",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    },
+    {
+      "task_id": "rust/knapsack_01",
+      "source": "rust_systems",
+      "effort": "low",
+      "passed": 1,
+      "error": ""
+    }
+  ]
+}

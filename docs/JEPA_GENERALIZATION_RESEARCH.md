@@ -277,3 +277,34 @@ Command to evaluate any checkpoint (Base vs. v2 vs. v3 vs. v4):
 | **Suite 2: 42-Task High-Effort Hard** (`n=1`, `2048`) | `59.52%` | **`61.90%`** | `59.52%` | `57.14%` *(MATH `85%`, LCB `7/18`, **Ver AUROC = `0.9433`!!**)* |
 
 > **Promotion Verdict (`v4.1`):** **PROMOTE `breadwen4 v4.1` (`r=32` QSA LoRA + `v4` `intact_reasoning_jepa.pt`)** as the new all-around champion — shattering the General Intelligence record (**`81.67%`**, **GPQA-Diamond `70.0%` = `+20%` over Base!**), lifting low-effort coding `pass@1` over `v3` (`60.4% → 63.5%`, `−8%` faster), quadrupling unseen 3D graphics/robotics coding (`10% → 40%`), jumping executable Three.js scenes (`53.3% → 66.7%`), and hitting a record **`0.9433` Verifier AUROC** on Hard-42!
+
+### Experiment 7 — `v5` (160-Target Shared-Expert `r=32` + Gentle QSA `r=16`, 6-Domain SFT incl. Creative/Visual-3D + 10-Cycle Basalt GRPO, 2026-12-18)
+- **Hypothesis Tested:** Expanding LoRA from `40` global QSA projections (`6.88M` params) to `160` targets (`120` position-independent Shared Expert MLPs at `r=32, α=64` + gentle `r=16, α=32` QSA = `13.27M` params, **`160/160` BIT-EXACT in Basalt `dense_i8`**) while adding Chromium WebGL + Vision-critiqued 3D scenes, GLSL (`glslangValidator`), Rust (`rustc --test`), train-only IFEval/Long-Context anchors, anti-slop creative writing (`stindardlogic/creative-writing-sft-50k`, `reasoning_effort="off"`), and 10 cycles of Basalt-accelerated GRPO (`240` tasks × `4` rollouts = `960` rollouts, `100` tasks mastered & retired, peak VRAM `25.92 GiB`, total end-to-end automated overnight runtime `4h 41m`).
+- **Artifacts:** `results/matilda24/MATILDA24_V5_REPORT.md`, `results/eval_3d55_fixed_v5.json`, `results/eval_v5_extra_{base,v4_1,v5}.json`, `results/eval_general60_v5_c10.json`, `checkpoints/v5_stage1/cycle_010/`, standalone `/home/chleba/Documents/basalt/model/Inkling-2-Mini/breadwen4-35b-a3b-v5-NVFP4.basalt` (Vision `--vision dynamic` verified intact).
+
+| Held-Out Suite (Zero Cherry-Picking) | Base `Qwen4` | **`breadwen4 v4.1`** *(General Champion)* | **`breadwen4 v5`** *(3D & Verifier Specialist)* | Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **Suite 4: Fixed 55-Task 3D Suite** *(Basalt `~91s`)* | `60.00%` | `54.55%` | **`69.09%`** (**`+9.09%` vs Base, `+14.54%` vs `v4.1`!**) | **ALL-TIME 3D RECORD!** |
+| &nbsp;&nbsp;↳ `3d_graphics_robotics_code` (`n=10`) | `10.0%` | `40.0%` | **`50.0%`** (**`5×` Base!**) | Unseen 3D robotics/graphics algorithms |
+| &nbsp;&nbsp;↳ `3d_threejs_verified` (`n=15`, Node.js) | `53.3%` | `66.7%` | **`80.0%`** (**`+26.7%` vs Base!**) | Chromium+Vision loop + 3D GRPO |
+| &nbsp;&nbsp;↳ `3d_solid_geometry` (`n=15`) | `93.3%` | `73.3%` | **`93.3%`** | 100% recovered from `v4.1` |
+| &nbsp;&nbsp;↳ `3d_spatial_rotation` (`n=15`) | **`66.7%`** | `33.3%` | `46.7%` (`+13.4%` vs `v4.1`) | Still room to recover Base's `66.7%` |
+| **Suite 5: 40-Task GLSL + Rust** *(Basalt `~58s`)* | `67.50%` | **`80.00%`** *(ZERO GLSL/Rust train!)* | `75.00%` | **`v4.1` transferred `+20%` zero-shot to Rust!** |
+| &nbsp;&nbsp;↳ `glsl_shader` (`n=20`, `glslangValidator`) | `80.0%` | **`85.0%`** | `75.0%` | — |
+| &nbsp;&nbsp;↳ `rust_systems` (`n=20`, `rustc --test`) | `55.0%` | **`75.0%`** | **`75.0%`** | `+20.0%` over Base for both `v4.1` & `v5` |
+| **Suite 3: 60-Task Strictly Held-Out General** *(0% train)* | `75.00%` | **`81.67%`** (**`+6.67%`**) | `73.33%` (`−1.67%`) | `GPQA 55% / MMLU-Pro 75% / BBH 90%` |
+| &nbsp;&nbsp;↳ **Zero-Shot Latent Verifier AUROC** *(General-60)* | `0.3000` | `0.8534` | **`0.9105`** | **ALL-TIME ZERO-SHOT RECORD!** |
+| &nbsp;&nbsp;↳ **Zero-Shot Tangent Margin AUROC** *(General-60)* | — | `0.4045` | **`0.7770`** (**`+0.3725`!**) | First strong zero-shot general Tangent JEPA! |
+| &nbsp;&nbsp;↳ `mean_eff_rank_z9` *(residual representation rank)* | `66.71` | **`68.80`** | `61.37` (`−7.43` compression!) | Smoking-gun Shared-Expert KL compression |
+| **Matilda-24 Paired (`360` tasks, `24/24` benchmarks)** | **`83.06%`** | `81.94%` *(CI `[-4.44, +2.22]`, 5W/5L/14T)* | `79.17%` *(CI `[-7.50, -0.28]`, 3W/15L/6T)* | `v4.1` holds general parity; `v5` regressed |
+| &nbsp;&nbsp;↳ Matilda Highlights: **BBEH / MBPP+ / HE+** | `46.7 / 66.7 / 86.7%` | `60.0 / 80.0 / 100.0%` | **`73.3 / 86.7 / 93.3%`** | **`v5` BBEH `+26.7%` (ties Quokka 1 `74.3%`!)** |
+| &nbsp;&nbsp;↳ Matilda Long/Olympiad: **LongBench v2 / AIME25 / HMMT25** | `80.0 / 80.0 / 73.3%` | `60.0 / 60.0 / 60.0%` | `73.3 / 66.7 / 66.7%` | Gentle QSA `r=16` recovered `+13.3%` LongBench & `+6.7%` AIME/HMMT vs `v4.1`! |
+
+> **Honest Root-Cause Diagnosis & Promotion Verdict (`v5`):**
+> 1. **DO NOT promote `v5` over `breadwen4 v4.1` as the default general Hugging Face release** — `v4.1` remains the **General Champion** (`81.67%` General-60, `81.94%` Matilda-24, `80.0%` zero-shot GLSL+Rust), while `v5` is a **breakthrough 3D & Latent Verifier Specialist** (`69.09%` 3D-55, `80.0%` Three.js, `50.0%` 3D Robotics/Graphics, `73.3%` BBEH, `86.7%` MBPP+, **`0.9105` zero-shot General-60 Verifier AUROC**, **`0.7770` zero-shot Tangent Margin AUROC**).
+> 2. **Exact Smoking-Gun Cause of `v5`'s General Dip (proven directly in telemetry):**
+>    - In `checkpoints/v5_sft/sft_metrics.jsonl`, SFT KL divergence spiked to **`0.99–1.22`** (steps 60–70) and remained elevated at **`0.25–0.34`** through step 220 (`5×–10×` higher than `v4.1`'s `~0.05`), compressing Qwen4's shared residual representation (`mean_eff_rank_z9` fell `68.80 → 61.37`).
+>    - **Why:** Putting high-rank LoRA (`r=32, α=64`, `lr=2e-5`, `220` steps) on **all 40 Shared Expert MLPs** (which execute on *every* token in *every* layer!) while mixing **18.6% off-policy non-thinking (`reasoning_effort="off"`) external-model HF data** (`creative_writing` 14% + `threejs_rich` 4.6%) caused distribution-shift drift across analytical benchmarks (`FinQA −20%`, `GPQA −13.3%`, `ZebraLogic −13.3%`, `CRUXEval −13.3%`). Meanwhile, gentle QSA (`r=16`) *did* confirm our long-context hypothesis — recovering **`+13.3%` on LongBench v2** (`60% → 73.3%`) and **`+6.7%` on AIME25 & HMMT25** over `v4.1`!
+> 3. **Clear Path to `v5.1` (True All-Around Champion):**
+>    - **Rule 1 (100% On-Policy Only):** Never mix off-policy `reasoning_effort="off"` external-model completions into Shared-Expert SFT — self-distill creative/procedural prompts through Qwen4 itself!
+>    - **Rule 2 (Strict KL Ceiling `<= 0.06` on Shared Experts):** Use gentle Shared-Expert LoRA (`r=8` or `r=16`, `lr=6e-6`, `kl_coef=0.15`, `<= 120` SFT steps) OR test a clean BF16 weight-space blend of `v4.1` (general QSA) + `v5` (3D Shared Experts) before any new training!
