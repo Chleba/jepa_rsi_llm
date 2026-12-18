@@ -1,0 +1,360 @@
+{"task_id": "aime25/1", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 736, "error": ""}
+{"task_id": "aime25/2", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 6452, "error": ""}
+{"task_id": "aime25/3", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 938, "error": ""}
+{"task_id": "aime25/4", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 1017, "error": ""}
+{"task_id": "aime25/5", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 3166, "error": ""}
+{"task_id": "aime25/6", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 533, "error": ""}
+{"task_id": "aime25/7", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 8854, "error": ""}
+{"task_id": "aime25/8", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 2572, "error": ""}
+{"task_id": "aime25/9", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 0, "completion_tokens": 9364, "error": "mismatch:pred=5,gt=62"}
+{"task_id": "aime25/10", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 0, "completion_tokens": 9716, "error": "mismatch:pred=80,gt=81"}
+{"task_id": "aime25/11", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 1, "completion_tokens": 10074, "error": ""}
+{"task_id": "aime25/12", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 0, "completion_tokens": 9649, "error": "mismatch:pred=53,gt=510"}
+{"task_id": "aime25/13", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 0, "completion_tokens": 8135, "error": "mismatch:pred=229,gt=204"}
+{"task_id": "aime25/14", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": false, "passed": 0, "completion_tokens": 9875, "error": "mismatch:pred=93,gt=60"}
+{"task_id": "aime25/15", "category": "Maths", "benchmark": "AIME 2025", "in_train_set": true, "passed": 0, "completion_tokens": 9364, "error": "mismatch:pred=428,gt=735"}
+{"task_id": "hmmt25/1", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 624, "error": ""}
+{"task_id": "hmmt25/2", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 868, "error": ""}
+{"task_id": "hmmt25/3", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 4784, "error": ""}
+{"task_id": "hmmt25/4", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 3776, "error": ""}
+{"task_id": "hmmt25/5", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 4562, "error": ""}
+{"task_id": "hmmt25/6", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 9683, "error": "mismatch:pred=0,gt=\\frac{1311}{2017}"}
+{"task_id": "hmmt25/7", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 3054, "error": ""}
+{"task_id": "hmmt25/8", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 10229, "error": "mismatch:pred=\\dfrac{1}{2},gt=1-\\frac{2}{\\pi}"}
+{"task_id": "hmmt25/9", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 4077, "error": ""}
+{"task_id": "hmmt25/10", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 9927, "error": "mismatch:pred=p=3\\qquadp=-2,gt=\\frac{-1+\\sqrt{17}}{2}\\frac{-1-\\sqrt{17}}{2}"}
+{"task_id": "hmmt25/11", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 3044, "error": ""}
+{"task_id": "hmmt25/12", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 5797, "error": "mismatch:pred=28,gt=29"}
+{"task_id": "hmmt25/13", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 9904, "error": "mismatch:pred=168,gt=105"}
+{"task_id": "hmmt25/14", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 0, "completion_tokens": 9998, "error": "mismatch:pred=130,gt=2304"}
+{"task_id": "hmmt25/15", "category": "Maths", "benchmark": "HMMT 2025", "in_train_set": false, "passed": 1, "completion_tokens": 10297, "error": ""}
+{"task_id": "math500_test_precalculus_807", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 239, "error": ""}
+{"task_id": "math500_test_algebra_1349", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 318, "error": ""}
+{"task_id": "math500_test_prealgebra_1622", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 91, "error": ""}
+{"task_id": "math500_test_algebra_2036", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 255, "error": ""}
+{"task_id": "math500_test_number_theory_1032", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 547, "error": ""}
+{"task_id": "math500_test_geometry_248", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 137, "error": ""}
+{"task_id": "math500_test_precalculus_1303", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 286, "error": ""}
+{"task_id": "math500_test_geometry_434", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 3542, "error": ""}
+{"task_id": "math500_test_intermediate_algebra_1000", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 457, "error": ""}
+{"task_id": "math500_test_algebra_1098", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 740, "error": ""}
+{"task_id": "math500_test_counting_and_probability_525", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 980, "error": ""}
+{"task_id": "math500_test_prealgebra_1840", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 0, "completion_tokens": 249, "error": "mismatch:pred=\\78,gt=78"}
+{"task_id": "math500_test_precalculus_779", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 39, "error": ""}
+{"task_id": "math500_test_counting_and_probability_666", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 206, "error": ""}
+{"task_id": "math500_test_number_theory_864", "category": "Maths", "benchmark": "MATH-500", "in_train_set": false, "passed": 1, "completion_tokens": 102, "error": ""}
+{"task_id": "mgsm_en_000", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 207, "error": ""}
+{"task_id": "mgsm_en_001", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 241, "error": ""}
+{"task_id": "mgsm_en_002", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 49, "error": ""}
+{"task_id": "mgsm_en_003", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 150, "error": ""}
+{"task_id": "mgsm_en_004", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 124, "error": ""}
+{"task_id": "mgsm_en_005", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 33, "error": ""}
+{"task_id": "mgsm_en_006", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 80, "error": ""}
+{"task_id": "mgsm_en_007", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 149, "error": ""}
+{"task_id": "mgsm_en_008", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 91, "error": ""}
+{"task_id": "mgsm_en_009", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 55, "error": ""}
+{"task_id": "mgsm_en_010", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 76, "error": ""}
+{"task_id": "mgsm_en_011", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 104, "error": ""}
+{"task_id": "mgsm_en_012", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 65, "error": ""}
+{"task_id": "mgsm_en_013", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 83, "error": ""}
+{"task_id": "mgsm_en_014", "category": "Maths", "benchmark": "MGSM", "in_train_set": false, "passed": 1, "completion_tokens": 56, "error": ""}
+{"task_id": "theoremqa_0000", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 3429, "error": ""}
+{"task_id": "theoremqa_0001", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 5100, "error": ""}
+{"task_id": "theoremqa_0002", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 0, "completion_tokens": 466, "error": "mismatch:pred=(c)\\ J_g(\\theta)=2J_f(\\theta),gt=(c)"}
+{"task_id": "theoremqa_0003", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 2572, "error": ""}
+{"task_id": "theoremqa_0004", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 752, "error": ""}
+{"task_id": "theoremqa_0005", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 524, "error": ""}
+{"task_id": "theoremqa_0006", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 435, "error": ""}
+{"task_id": "theoremqa_0007", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 1124, "error": ""}
+{"task_id": "theoremqa_0008", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 604, "error": ""}
+{"task_id": "theoremqa_0009", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 285, "error": ""}
+{"task_id": "theoremqa_0010", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 407, "error": ""}
+{"task_id": "theoremqa_0011", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 982, "error": ""}
+{"task_id": "theoremqa_0012", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 935, "error": ""}
+{"task_id": "theoremqa_0013", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 834, "error": ""}
+{"task_id": "theoremqa_0014", "category": "Maths", "benchmark": "TheoremQA", "in_train_set": false, "passed": 1, "completion_tokens": 231, "error": ""}
+{"task_id": "bfcl_simple_10", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 82, "error": ""}
+{"task_id": "bfcl_simple_34", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 79, "error": ""}
+{"task_id": "bfcl_simple_39", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 85, "error": ""}
+{"task_id": "bfcl_simple_42", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 101, "error": ""}
+{"task_id": "bfcl_simple_54", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 73, "error": ""}
+{"task_id": "bfcl_simple_76", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 86, "error": ""}
+{"task_id": "bfcl_simple_82", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 182, "error": ""}
+{"task_id": "bfcl_simple_116", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 114, "error": ""}
+{"task_id": "bfcl_simple_123", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 128, "error": ""}
+{"task_id": "bfcl_simple_129", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 88, "error": ""}
+{"task_id": "bfcl_simple_151", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 132, "error": ""}
+{"task_id": "bfcl_simple_152", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 0, "completion_tokens": 207, "error": "tool_call_mismatch:calculate_mutual_fund_balance"}
+{"task_id": "bfcl_simple_173", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 146, "error": ""}
+{"task_id": "bfcl_simple_182", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 220, "error": ""}
+{"task_id": "bfcl_simple_183", "category": "Code and tools", "benchmark": "BFCL", "in_train_set": false, "passed": 1, "completion_tokens": 78, "error": ""}
+{"task_id": "cruxeval_sample_2", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 335, "error": ""}
+{"task_id": "cruxeval_sample_3", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 241, "error": ""}
+{"task_id": "cruxeval_sample_5", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 952, "error": ""}
+{"task_id": "cruxeval_sample_18", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 600, "error": ""}
+{"task_id": "cruxeval_sample_20", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 449, "error": ""}
+{"task_id": "cruxeval_sample_23", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 925, "error": ""}
+{"task_id": "cruxeval_sample_35", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 1151, "error": ""}
+{"task_id": "cruxeval_sample_40", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 424, "error": ""}
+{"task_id": "cruxeval_sample_66", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 2470, "error": ""}
+{"task_id": "cruxeval_sample_77", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 1042, "error": ""}
+{"task_id": "cruxeval_sample_80", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 182, "error": ""}
+{"task_id": "cruxeval_sample_89", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 255, "error": ""}
+{"task_id": "cruxeval_sample_95", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 170, "error": ""}
+{"task_id": "cruxeval_sample_98", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 3600, "error": ""}
+{"task_id": "cruxeval_sample_105", "category": "Code and tools", "benchmark": "CRUXEval", "in_train_set": false, "passed": 1, "completion_tokens": 879, "error": ""}
+{"task_id": "humaneval/HumanEval/0", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 2409, "error": ""}
+{"task_id": "humaneval/HumanEval/1", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 2585, "error": ""}
+{"task_id": "humaneval/HumanEval/2", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": false, "passed": 1, "completion_tokens": 935, "error": ""}
+{"task_id": "humaneval/HumanEval/3", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": false, "passed": 1, "completion_tokens": 919, "error": ""}
+{"task_id": "humaneval/HumanEval/4", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 1145, "error": ""}
+{"task_id": "humaneval/HumanEval/5", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": false, "passed": 1, "completion_tokens": 1569, "error": ""}
+{"task_id": "humaneval/HumanEval/6", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 2516, "error": ""}
+{"task_id": "humaneval/HumanEval/7", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 1884, "error": ""}
+{"task_id": "humaneval/HumanEval/8", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 1330, "error": ""}
+{"task_id": "humaneval/HumanEval/9", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 1450, "error": ""}
+{"task_id": "humaneval/HumanEval/10", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 2019, "error": ""}
+{"task_id": "humaneval/HumanEval/11", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 3289, "error": ""}
+{"task_id": "humaneval/HumanEval/12", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": false, "passed": 1, "completion_tokens": 1159, "error": ""}
+{"task_id": "humaneval/HumanEval/13", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": false, "passed": 1, "completion_tokens": 910, "error": ""}
+{"task_id": "humaneval/HumanEval/14", "category": "Code and tools", "benchmark": "HumanEval+", "in_train_set": true, "passed": 1, "completion_tokens": 779, "error": ""}
+{"task_id": "mbpp/Mbpp/4", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 773, "error": ""}
+{"task_id": "mbpp/Mbpp/6", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 1909, "error": ""}
+{"task_id": "mbpp/Mbpp/8", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 656, "error": ""}
+{"task_id": "mbpp/Mbpp/12", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 928, "error": ""}
+{"task_id": "mbpp/Mbpp/57", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 2079, "error": ""}
+{"task_id": "mbpp/Mbpp/67", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 0, "completion_tokens": 3359, "error": "assertion_error"}
+{"task_id": "mbpp/Mbpp/86", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 287, "error": ""}
+{"task_id": "mbpp/Mbpp/93", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 570, "error": ""}
+{"task_id": "mbpp/Mbpp/124", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 0, "completion_tokens": 3456, "error": "assertion_error"}
+{"task_id": "mbpp/Mbpp/145", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 823, "error": ""}
+{"task_id": "mbpp/Mbpp/160", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 0, "completion_tokens": 3864, "error": "assertion_error"}
+{"task_id": "mbpp/Mbpp/167", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 1040, "error": ""}
+{"task_id": "mbpp/Mbpp/170", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 2105, "error": ""}
+{"task_id": "mbpp/Mbpp/226", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 625, "error": ""}
+{"task_id": "mbpp/Mbpp/234", "category": "Code and tools", "benchmark": "MBPP+", "in_train_set": false, "passed": 1, "completion_tokens": 306, "error": ""}
+{"task_id": "lcb/abc387_f", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7316, "error": "runtime@test0:ValueError: list.index(x): x not in list"}
+{"task_id": "lcb/abc388_c", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 4363, "error": ""}
+{"task_id": "lcb/abc389_b", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 1434, "error": ""}
+{"task_id": "lcb/abc389_a", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 572, "error": ""}
+{"task_id": "lcb/abc389_g", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7086, "error": "runtime@test0:TypeError: 'int' object is not subscriptable"}
+{"task_id": "lcb/abc389_f", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7471, "error": "wrong_answer@test0"}
+{"task_id": "lcb/abc390_a", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 1278, "error": ""}
+{"task_id": "lcb/abc393_d", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 6184, "error": ""}
+{"task_id": "lcb/abc394_f", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7296, "error": "wrong_answer@test0"}
+{"task_id": "lcb/abc394_a", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 865, "error": ""}
+{"task_id": "lcb/abc396_b", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 915, "error": ""}
+{"task_id": "lcb/abc398_g", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 6830, "error": ""}
+{"task_id": "lcb/abc399_d", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7306, "error": "wrong_answer@test0"}
+{"task_id": "lcb/abc399_c", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 1, "completion_tokens": 2404, "error": ""}
+{"task_id": "lcb/abc400_d", "category": "Code and tools", "benchmark": "LiveCodeBench", "in_train_set": false, "passed": 0, "completion_tokens": 7627, "error": "syntax_error"}
+{"task_id": "matilda_gpqa_000", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 236, "error": ""}
+{"task_id": "matilda_gpqa_001", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 2319, "error": ""}
+{"task_id": "matilda_gpqa_002", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 992, "error": ""}
+{"task_id": "matilda_gpqa_003", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 1185, "error": ""}
+{"task_id": "matilda_gpqa_004", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 685, "error": ""}
+{"task_id": "matilda_gpqa_005", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 1158, "error": ""}
+{"task_id": "matilda_gpqa_006", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 1644, "error": ""}
+{"task_id": "matilda_gpqa_007", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 3805, "error": ""}
+{"task_id": "matilda_gpqa_008", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 526, "error": ""}
+{"task_id": "matilda_gpqa_009", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 0, "completion_tokens": 4089, "error": "mismatch:pred=C,gt=B"}
+{"task_id": "matilda_gpqa_010", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 6339, "error": ""}
+{"task_id": "matilda_gpqa_011", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 116, "error": ""}
+{"task_id": "matilda_gpqa_012", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 1754, "error": ""}
+{"task_id": "matilda_gpqa_013", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 1, "completion_tokens": 612, "error": ""}
+{"task_id": "matilda_gpqa_014", "category": "Science and general knowledge", "benchmark": "GPQA Diamond", "in_train_set": false, "passed": 0, "completion_tokens": 1235, "error": "mismatch:pred=B,gt=A"}
+{"task_id": "scibench_0000", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 0, "completion_tokens": 1407, "error": "mismatch:pred=16.6,gt=131"}
+{"task_id": "scibench_0001", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 874, "error": ""}
+{"task_id": "scibench_0002", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 565, "error": ""}
+{"task_id": "scibench_0003", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 0, "completion_tokens": 5189, "error": "mismatch:pred=-0.23,gt=-2.99"}
+{"task_id": "scibench_0004", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 1416, "error": ""}
+{"task_id": "scibench_0005", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 96, "error": ""}
+{"task_id": "scibench_0006", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 2179, "error": ""}
+{"task_id": "scibench_0007", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 513, "error": ""}
+{"task_id": "scibench_0008", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 820, "error": ""}
+{"task_id": "scibench_0009", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 2990, "error": ""}
+{"task_id": "scibench_0010", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 960, "error": ""}
+{"task_id": "scibench_0011", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 838, "error": ""}
+{"task_id": "scibench_0012", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 540, "error": ""}
+{"task_id": "scibench_0013", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 639, "error": ""}
+{"task_id": "scibench_0014", "category": "Science and general knowledge", "benchmark": "SciBench", "in_train_set": false, "passed": 1, "completion_tokens": 307, "error": ""}
+{"task_id": "supergpqa_c00cd3dabef1", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 249, "error": ""}
+{"task_id": "supergpqa_393dd89bd92c", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 3900, "error": ""}
+{"task_id": "supergpqa_e0c59ad3776a", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 762, "error": ""}
+{"task_id": "supergpqa_ea69332eeaf6", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 0, "completion_tokens": 999, "error": "mismatch:pred=D,gt=F"}
+{"task_id": "supergpqa_ff304152c9d2", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 157, "error": ""}
+{"task_id": "supergpqa_6a1d1e59a85b", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 0, "completion_tokens": 6198, "error": "mismatch:pred=A,gt=D"}
+{"task_id": "supergpqa_0207072d66f6", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 268, "error": ""}
+{"task_id": "supergpqa_fb7fdf48caf0", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 522, "error": ""}
+{"task_id": "supergpqa_56726f355adb", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 517, "error": ""}
+{"task_id": "supergpqa_618856c7e82d", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 825, "error": ""}
+{"task_id": "supergpqa_e05470d6f7c5", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 0, "completion_tokens": 195, "error": "mismatch:pred=J,gt=A"}
+{"task_id": "supergpqa_edc78ac6318c", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 616, "error": ""}
+{"task_id": "supergpqa_9a798914a5a0", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 483, "error": ""}
+{"task_id": "supergpqa_788ee080e9c1", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 0, "completion_tokens": 6150, "error": "mismatch:pred=C,gt=E"}
+{"task_id": "supergpqa_1c0c0aad8d6c", "category": "Science and general knowledge", "benchmark": "SuperGPQA", "in_train_set": false, "passed": 1, "completion_tokens": 361, "error": ""}
+{"task_id": "mmlu_pro_2805", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 54, "error": ""}
+{"task_id": "mmlu_pro_3010", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 23, "error": ""}
+{"task_id": "mmlu_pro_3077", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 14, "error": ""}
+{"task_id": "mmlu_pro_3095", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 12, "error": ""}
+{"task_id": "mmlu_pro_3268", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 0, "completion_tokens": 1512, "error": "mismatch:pred=J,gt=H"}
+{"task_id": "mmlu_pro_3289", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 126, "error": ""}
+{"task_id": "mmlu_pro_3422", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 434, "error": ""}
+{"task_id": "mmlu_pro_3457", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 737, "error": ""}
+{"task_id": "mmlu_pro_3506", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 57, "error": ""}
+{"task_id": "mmlu_pro_3513", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 113, "error": ""}
+{"task_id": "mmlu_pro_129", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 0, "completion_tokens": 1017, "error": "mismatch:pred=D,gt=I"}
+{"task_id": "mmlu_pro_177", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 4614, "error": ""}
+{"task_id": "mmlu_pro_238", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 887, "error": ""}
+{"task_id": "mmlu_pro_354", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 0, "completion_tokens": 188, "error": "mismatch:pred=D,gt=F"}
+{"task_id": "mmlu_pro_385", "category": "Science and general knowledge", "benchmark": "MMLU-Pro", "in_train_set": false, "passed": 1, "completion_tokens": 378, "error": ""}
+{"task_id": "global_mmlu_0000", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 42, "error": ""}
+{"task_id": "global_mmlu_0001", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 21, "error": ""}
+{"task_id": "global_mmlu_0002", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 15, "error": ""}
+{"task_id": "global_mmlu_0003", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 1787, "error": ""}
+{"task_id": "global_mmlu_0004", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 1244, "error": ""}
+{"task_id": "global_mmlu_0005", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 39, "error": ""}
+{"task_id": "global_mmlu_0006", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 0, "completion_tokens": 187, "error": "mismatch:pred=A,gt=B"}
+{"task_id": "global_mmlu_0007", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 716, "error": ""}
+{"task_id": "global_mmlu_0008", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 161, "error": ""}
+{"task_id": "global_mmlu_0009", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 561, "error": ""}
+{"task_id": "global_mmlu_0010", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 125, "error": ""}
+{"task_id": "global_mmlu_0011", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 0, "completion_tokens": 188, "error": "mismatch:pred=D,gt=B"}
+{"task_id": "global_mmlu_0012", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 64, "error": ""}
+{"task_id": "global_mmlu_0013", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 39, "error": ""}
+{"task_id": "global_mmlu_0014", "category": "Science and general knowledge", "benchmark": "Global-MMLU", "in_train_set": false, "passed": 1, "completion_tokens": 114, "error": ""}
+{"task_id": "finqa_0000", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 245, "error": "mismatch:pred=8.6\\%,gt=7%"}
+{"task_id": "finqa_0001", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 241, "error": "mismatch:pred=10.04\\%\\ \\left(\\tfrac{463}{4{,}612} \\app,gt=10%"}
+{"task_id": "finqa_0002", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 355, "error": "mismatch:pred=1920363,gt=3876875"}
+{"task_id": "finqa_0003", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 40, "error": ""}
+{"task_id": "finqa_0004", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 353, "error": "mismatch:pred=-150,gt=-26"}
+{"task_id": "finqa_0005", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 469, "error": ""}
+{"task_id": "finqa_0006", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 199, "error": "mismatch:pred=62.55\\%,gt=-62.5%"}
+{"task_id": "finqa_0007", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 463, "error": ""}
+{"task_id": "finqa_0008", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 233, "error": "mismatch:pred=4.83\\%\\ (\\approx 0.0483),gt=4.8%"}
+{"task_id": "finqa_0009", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 31, "error": ""}
+{"task_id": "finqa_0010", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 41, "error": ""}
+{"task_id": "finqa_0011", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 0, "completion_tokens": 145, "error": "mismatch:pred=11.1\\%,gt=107.6%"}
+{"task_id": "finqa_0012", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 210, "error": ""}
+{"task_id": "finqa_0013", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 108, "error": ""}
+{"task_id": "finqa_0014", "category": "Professional", "benchmark": "FinQA", "in_train_set": false, "passed": 1, "completion_tokens": 321, "error": ""}
+{"task_id": "legalbench_abercrombie_000", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 34, "error": ""}
+{"task_id": "legalbench_abercrombie_001", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 72, "error": ""}
+{"task_id": "legalbench_abercrombie_002", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 48, "error": ""}
+{"task_id": "legalbench_abercrombie_003", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 0, "completion_tokens": 120, "error": "mismatch:pred=suggestive,gt=descriptive"}
+{"task_id": "legalbench_abercrombie_004", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 0, "completion_tokens": 236, "error": "mismatch:pred=suggestive,gt=descriptive"}
+{"task_id": "legalbench_abercrombie_005", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 224, "error": ""}
+{"task_id": "legalbench_abercrombie_006", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 183, "error": ""}
+{"task_id": "legalbench_abercrombie_007", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 80, "error": ""}
+{"task_id": "legalbench_abercrombie_008", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 171, "error": ""}
+{"task_id": "legalbench_abercrombie_009", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 0, "completion_tokens": 365, "error": "mismatch:pred=arbitrary,gt=suggestive"}
+{"task_id": "legalbench_abercrombie_010", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 105, "error": ""}
+{"task_id": "legalbench_abercrombie_011", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 200, "error": ""}
+{"task_id": "legalbench_abercrombie_012", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 0, "completion_tokens": 125, "error": "mismatch:pred=arbitrary,gt=fanciful"}
+{"task_id": "legalbench_abercrombie_013", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 1661, "error": ""}
+{"task_id": "legalbench_abercrombie_014", "category": "Professional", "benchmark": "LegalBench", "in_train_set": false, "passed": 1, "completion_tokens": 493, "error": ""}
+{"task_id": "medqa_0000", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 791, "error": ""}
+{"task_id": "medqa_0001", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 71, "error": ""}
+{"task_id": "medqa_0002", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 15, "error": ""}
+{"task_id": "medqa_0003", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 290, "error": ""}
+{"task_id": "medqa_0004", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 142, "error": ""}
+{"task_id": "medqa_0005", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 203, "error": ""}
+{"task_id": "medqa_0006", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 357, "error": ""}
+{"task_id": "medqa_0007", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 147, "error": ""}
+{"task_id": "medqa_0008", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 428, "error": ""}
+{"task_id": "medqa_0009", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 373, "error": ""}
+{"task_id": "medqa_0010", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 1383, "error": ""}
+{"task_id": "medqa_0011", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 70, "error": ""}
+{"task_id": "medqa_0012", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 128, "error": ""}
+{"task_id": "medqa_0013", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 78, "error": ""}
+{"task_id": "medqa_0014", "category": "Professional", "benchmark": "MedQA", "in_train_set": false, "passed": 1, "completion_tokens": 53, "error": ""}
+{"task_id": "bbeh_0000", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 1404, "error": ""}
+{"task_id": "bbeh_0001", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 2163, "error": ""}
+{"task_id": "bbeh_0002", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 1705, "error": ""}
+{"task_id": "bbeh_0003", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 967, "error": ""}
+{"task_id": "bbeh_0004", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 7227, "error": ""}
+{"task_id": "bbeh_0005", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 6419, "error": "mismatch:pred=b,gt=(c)"}
+{"task_id": "bbeh_0006", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 6828, "error": ""}
+{"task_id": "bbeh_0007", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 7751, "error": ""}
+{"task_id": "bbeh_0008", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 7621, "error": "mismatch:pred=18.25,gt=5.84"}
+{"task_id": "bbeh_0009", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 7494, "error": "mismatch:pred=14.62,gt=14.37"}
+{"task_id": "bbeh_0010", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 8192, "error": "mismatch:pred=4. 2024,gt=6.0"}
+{"task_id": "bbeh_0011", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 4569, "error": "mismatch:pred=57.00,gt=57.0"}
+{"task_id": "bbeh_0012", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 1717, "error": ""}
+{"task_id": "bbeh_0013", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 0, "completion_tokens": 1854, "error": "mismatch:pred=no,gt=ambiguous"}
+{"task_id": "bbeh_0014", "category": "Reasoning", "benchmark": "BBEH", "in_train_set": false, "passed": 1, "completion_tokens": 175, "error": ""}
+{"task_id": "zebra_lgp-test-4x5-3", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 1539, "error": ""}
+{"task_id": "zebra_lgp-test-5x4-2", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 2114, "error": ""}
+{"task_id": "zebra_lgp-test-5x6-0", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 2498, "error": ""}
+{"task_id": "zebra_lgp-test-3x5-16", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 577, "error": ""}
+{"task_id": "zebra_lgp-test-4x3-10", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 805, "error": ""}
+{"task_id": "zebra_lgp-test-5x6-10", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 0, "completion_tokens": 9380, "error": "grid_cell_mismatch"}
+{"task_id": "zebra_lgp-test-5x5-0", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 7464, "error": ""}
+{"task_id": "zebra_lgp-test-5x6-3", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 4872, "error": ""}
+{"task_id": "zebra_lgp-test-3x6-26", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 0, "completion_tokens": 444, "error": "grid_cell_mismatch"}
+{"task_id": "zebra_lgp-test-3x6-4", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 0, "completion_tokens": 1242, "error": "grid_cell_mismatch"}
+{"task_id": "zebra_lgp-test-6x4-16", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 3731, "error": ""}
+{"task_id": "zebra_lgp-test-4x4-28", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 2223, "error": ""}
+{"task_id": "zebra_lgp-test-2x2-34", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 91, "error": ""}
+{"task_id": "zebra_lgp-test-5x2-7", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 1078, "error": ""}
+{"task_id": "zebra_lgp-test-3x5-39", "category": "Reasoning", "benchmark": "ZebraLogic", "in_train_set": false, "passed": 1, "completion_tokens": 9392, "error": ""}
+{"task_id": "ifeval_1000", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 2151, "error": ""}
+{"task_id": "ifeval_102", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 880, "error": ""}
+{"task_id": "ifeval_1040", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 1414, "error": ""}
+{"task_id": "ifeval_1107", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 255, "error": ""}
+{"task_id": "ifeval_1127", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 330, "error": ""}
+{"task_id": "ifeval_1128", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 212, "error": ""}
+{"task_id": "ifeval_1148", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 267, "error": ""}
+{"task_id": "ifeval_1180", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 723, "error": ""}
+{"task_id": "ifeval_122", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 1166, "error": ""}
+{"task_id": "ifeval_1237", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 605, "error": ""}
+{"task_id": "ifeval_1259", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 3164, "error": ""}
+{"task_id": "ifeval_1265", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 2377, "error": ""}
+{"task_id": "ifeval_1342", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 0, "completion_tokens": 653, "error": "ifeval_fail:length_constraints:number_paragraphs"}
+{"task_id": "ifeval_1375", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 0, "completion_tokens": 1418, "error": "ifeval_fail:length_constraints:number_paragraphs"}
+{"task_id": "ifeval_1379", "category": "Instructions, long context and reading", "benchmark": "IFEval", "in_train_set": false, "passed": 1, "completion_tokens": 1494, "error": ""}
+{"task_id": "longbench2_671b3cabbb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 543, "error": ""}
+{"task_id": "longbench2_66f78ecfbb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 2292, "error": "mismatch:pred=A,gt=B"}
+{"task_id": "longbench2_67062a63bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 545, "error": ""}
+{"task_id": "longbench2_66fbab85bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 2659, "error": "mismatch:pred=D,gt=C"}
+{"task_id": "longbench2_671b1335bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 1385, "error": ""}
+{"task_id": "longbench2_66ed1556821e", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 459, "error": ""}
+{"task_id": "longbench2_66eae4de5a08", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 140, "error": ""}
+{"task_id": "longbench2_671b2c67bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 368, "error": ""}
+{"task_id": "longbench2_66ec356a821e", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 210, "error": ""}
+{"task_id": "longbench2_66ee4287821e", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 548, "error": ""}
+{"task_id": "longbench2_66ec4370821e", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 1, "completion_tokens": 505, "error": ""}
+{"task_id": "longbench2_66ed2c87821e", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 495, "error": "mismatch:pred=D,gt=A"}
+{"task_id": "longbench2_671b17d5bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 44, "error": "mismatch:pred=C,gt=D"}
+{"task_id": "longbench2_66f91f2cbb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 506, "error": "mismatch:pred=D,gt=B"}
+{"task_id": "longbench2_66fa6867bb02", "category": "Instructions, long context and reading", "benchmark": "LongBench v2", "in_train_set": false, "passed": 0, "completion_tokens": 2109, "error": "mismatch:pred=C,gt=D"}
+{"task_id": "matilda_ruler_000", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 122, "error": ""}
+{"task_id": "matilda_ruler_001", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 67, "error": ""}
+{"task_id": "matilda_ruler_002", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 118, "error": ""}
+{"task_id": "matilda_ruler_003", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 71, "error": ""}
+{"task_id": "matilda_ruler_004", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 41, "error": ""}
+{"task_id": "matilda_ruler_005", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 204, "error": ""}
+{"task_id": "matilda_ruler_006", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 548, "error": ""}
+{"task_id": "matilda_ruler_007", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 68, "error": ""}
+{"task_id": "matilda_ruler_008", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 41, "error": ""}
+{"task_id": "matilda_ruler_009", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 67, "error": ""}
+{"task_id": "matilda_ruler_010", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 84, "error": ""}
+{"task_id": "matilda_ruler_011", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 68, "error": ""}
+{"task_id": "matilda_ruler_012", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 41, "error": ""}
+{"task_id": "matilda_ruler_013", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 67, "error": ""}
+{"task_id": "matilda_ruler_014", "category": "Instructions, long context and reading", "benchmark": "RULER", "in_train_set": false, "passed": 1, "completion_tokens": 41, "error": ""}
+{"task_id": "belebele_0000", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 48, "error": ""}
+{"task_id": "belebele_0001", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 38, "error": ""}
+{"task_id": "belebele_0002", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 63, "error": ""}
+{"task_id": "belebele_0003", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 34, "error": ""}
+{"task_id": "belebele_0004", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 16, "error": ""}
+{"task_id": "belebele_0005", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 128, "error": ""}
+{"task_id": "belebele_0006", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 57, "error": ""}
+{"task_id": "belebele_0007", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 122, "error": ""}
+{"task_id": "belebele_0008", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 89, "error": ""}
+{"task_id": "belebele_0009", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 402, "error": ""}
+{"task_id": "belebele_0010", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 40, "error": ""}
+{"task_id": "belebele_0011", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 33, "error": ""}
+{"task_id": "belebele_0012", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 79, "error": ""}
+{"task_id": "belebele_0013", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 38, "error": ""}
+{"task_id": "belebele_0014", "category": "Instructions, long context and reading", "benchmark": "Belebele", "in_train_set": false, "passed": 1, "completion_tokens": 45, "error": ""}

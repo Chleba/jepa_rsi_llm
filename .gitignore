@@ -15,3 +15,8 @@ __pycache__/
 *.tmp
 *.log
 results/*.pt
+results/*.ok
+results/audit/
+results/matilda24/quick360_backup/
+video/assets/*.wav
+video/preview_stills/
