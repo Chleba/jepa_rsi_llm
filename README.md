@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="results/terminal_bench_2_1/TB21_PURE_WEIGHTS_REPORT.md"><strong>Terminal-Bench 2.1 Report</strong></a> ·
-  <a href="results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md"><strong>Full Matilda-24 Report (95B)</strong></a> ·
+  <a href="results/matilda24_nemochonk/MATILDA24_FULL_V4_0_VS_BASE.md"><strong>Full Matilda-24 Report (95B v4.0)</strong></a> ·
   <a href="results/matilda24/MATILDA24_FULL_V5_4_REPORT.md"><strong>Full Matilda-24 Report (35B)</strong></a> ·
   <a href="https://huggingface.co/chleba/breadchonk-nano-95b"><strong>Hugging Face (`breadchonk-nano-95b`)</strong></a>
 </p>
@@ -56,7 +56,7 @@ Because Mistral v15 natively **preserves `[THINK]...[/THINK]` history across mul
 | **Held-Out 8K CUDA/Triton Kernel-24 (`n = 24`)** | `0.0%` (`0/24`) | `8.3%` (`2/24`) | **`16.7%` (`4/24`, `2×`)** | **`+16.7 pp`** |
 | **Fixed 3D-55 (`n = 55`, Node Three.js + Python)** | `96.4%` (`53/55`) | **`96.4%` (`53/55`)** | `94.5%` (`52/55`) | `-1.8 pp` (`100%` Three.js, Solid & Spatial) |
 
-Full 24-benchmark paired reports: [`results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md`](results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md) (`v3.0`) and [`chleba/breadchonk-nano-95b`](https://huggingface.co/chleba/breadchonk-nano-95b) (`v4.0` full 24/24 table).
+Full 24-benchmark paired reports: [`results/matilda24_nemochonk/MATILDA24_FULL_V4_0_VS_BASE.md`](results/matilda24_nemochonk/MATILDA24_FULL_V4_0_VS_BASE.md) (**`v4.0`**, default) and [`results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md`](results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md) (`v3.0` archive).
 *(Earlier 35B reference proof on Qwen4-35B-A3B: [`results/matilda24/MATILDA24_FULL_V5_4_REPORT.md`](results/matilda24/MATILDA24_FULL_V5_4_REPORT.md).)*
 
 ---
