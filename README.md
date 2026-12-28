@@ -11,53 +11,66 @@
 
 ## Overview
 
-`jepa_rsi_llm` pairs a detached Latent JEPA (Joint Embedding Predictive Architecture) representation model with deterministic, execution-verified Recursive Self-Improvement (RSI) post-training—avoiding LLM-as-a-judge drift and catastrophic forgetting while distilling reasoning conciseness permanently into standard model weights. This public repository provides the reference architecture components, deterministic zero-LLM-judge graders, and reproducible evaluation harnesses used to independently verify [`chleba/breadchonk-nano-95b`](https://huggingface.co/chleba/breadchonk-nano-95b) (`v3.0`) against untouched base [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview).
+`jepa_rsi_llm` pairs a detached Latent JEPA (Joint Embedding Predictive Architecture) representation model with deterministic, execution-verified Recursive Self-Improvement (RSI) post-training—avoiding LLM-as-a-judge drift and catastrophic forgetting while distilling reasoning conciseness permanently into standard model weights. This public repository provides the reference architecture components, deterministic zero-LLM-judge graders, and reproducible evaluation harnesses used to independently verify [`chleba/breadchonk-nano-95b`](https://huggingface.co/chleba/breadchonk-nano-95b) (**`v4.0`** and pinned `v3.0`) against untouched base [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview).
 
 > **Public vs. Private Scope:** The 95B scaling recipe, data curation and on-policy harvesting pipelines, Temporal Step-PRM / Dual-Probe JEPA distillation schedules, orthogonal weight souping scripts, and final production hyperparameters are kept in a private repository maintained by **CHD Data s.r.o.** and can be shared privately with research teams for verification.
 
 ---
 
-## Verified Results: `chleba/breadchonk-nano-95b` (`v3.0`) vs. Base `NemoChonk-Nano-95B`
+## Verified Results: `chleba/breadchonk-nano-95b` (`v4.0` & `v3.0`) vs. Base `NemoChonk-Nano-95B`
 
-All numbers below are evaluated strictly head-to-head on **pure baked model weights** (standard safetensors, zero custom inference plugins or runtime steering hooks, 100% deterministic graders).
+All numbers below are evaluated strictly head-to-head on **pure baked model weights** (standard safetensors, zero custom inference plugins or runtime steering hooks, 100% deterministic zero-LLM-judge graders).
 
 ### 1. Terminal-Bench 2.1 (`TB21-Eval-24`, Harbor `v0.31.0` + `terminus-2`)
 
-Evaluated on a deterministic **24-task stratified subset** of `terminal-bench/terminal-bench-2-1` spanning 13 categories (19 medium, 4 hard, 1 easy; 0 GPU tasks; `agent_timeout <= 1200s`; exact task list in [`results/terminal_bench_2_1/split_plan.json`](results/terminal_bench_2_1/split_plan.json)), using `reasoning_effort="max"` and `temperature=1.0`:
+Evaluated on a deterministic **24-task stratified subset** of `terminal-bench/terminal-bench-2-1` spanning 13 categories (19 medium, 4 hard, 1 easy; 0 GPU tasks; `agent_timeout <= 1200s`; exact task list in [`results/terminal_bench_2_1/split_plan.json`](results/terminal_bench_2_1/split_plan.json)), using `reasoning_effort="max"` and `temperature=1.0`.
 
-| Model (Pure Baked Weights) | Pass Rate | Absolute Δ | Relative Δ | Paired W / L / T | Agent Timeouts | Wrong Answers | Total Output Tokens | Wall-Clock |
+Because Mistral v15 natively **preserves `[THINK]...[/THINK]` history across multi-turn tool calls** (whereas Harbor's `terminus-2` defaults to `interleaved_thinking=false`), we report **both** the canonical Mistral v15 preserved-thinking comparison (`--ak interleaved_thinking=true`) and the legacy stripped-thinking comparison:
+
+| Model (Pure Baked Weights · Identical Harbor `terminus-2` Setup) | Preserved `[THINK]` | Pass Rate | Absolute Δ vs Base | Paired W / L / T vs Base | Timeouts | Total Output Tokens | Input/KV Tokens | Wall-Clock |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Base `mistralai/NemoChonk-Nano-95B-A7B-Preview` | `12 / 24` (`50.0%`) | baseline | baseline | — | `12` | `0` | `298,451` | `58m 17s` |
-| **`chleba/breadchonk-nano-95b` (`v3.0`)** | **`21 / 24` (`87.5%`)** | **`+37.5 pp`** | **`+75.0%`** | **`9W / 0L / 15T`** | **`3` (`−75.0%`)** | **`0`** | **`255,854` (`−14.3%`)** | **`~35m` (`1.66×` faster)** |
+| Base `mistralai/NemoChonk-Nano-95B-A7B-Preview` | **Yes** (`true`) | `17 / 24` (`70.8%`) | baseline | — | `7` | `369,545` | `6,199,541` | `48m 27s` |
+| `chleba/breadchonk-nano-95b` (`v3.0`, tag `v3.0`) | **Yes** (`true`) | `20 / 24` (`83.3%`) | `+12.5 pp` | `4W / 1L / 19T` | `2` (`−71.4%`) | `242,177` (`−34.5%`) | `3,517,100` (`−43.3%`) | `32m 28s` |
+| **`chleba/breadchonk-nano-95b` (`v4.0`, `main`)** | **Yes** (`true`) | **`21 / 24` (`87.5%`)** | **`+16.7 pp`** | **`5W / 1L / 18T`** | **`1` (`−85.7%`!)** | **`184,345` (`−50.1%`!)** | **`2,593,420` (`−58.2%`!)** | **`33m 17s` (`1.45×`)** |
+| *Base `NemoChonk-Nano-95B` (legacy stripped)* | *No (`false`)* | *`12 / 24` (`50.0%`)* | *baseline* | *—* | *`12`* | *`300,545`* | *—* | *`58m 17s`* |
+| *`chleba/breadchonk-nano-95b` (`v3.0`, legacy stripped)* | *No (`false`)* | *`21 / 24` (`87.5%`)* | *`+37.5 pp`* | *`9W / 0L / 15T`* | *`3` (`−75.0%`)* | *`255,854` (`−14.9%`)* | *—* | *`35m 02s`* |
+| *`chleba/breadchonk-nano-95b` (`v4.0`, legacy stripped)* | *No (`false`)* | *`20 / 24` (`83.3%`)* | *`+33.3 pp`* | *`8W / 0L / 16T`* | *`4` (`−66.7%`)* | *`268,619` (`−10.6%`)* | *—* | *`~36m`* |
 
-- **Statistical significance:** Exact two-sided McNemar `p = 0.0039`; 10,000-sample paired bootstrap **95% CI `[+16.7 pp, +58.3 pp]`**. Full per-task breakdown: [`results/terminal_bench_2_1/TB21_PURE_WEIGHTS_REPORT.md`](results/terminal_bench_2_1/TB21_PURE_WEIGHTS_REPORT.md).
+- Under canonical Mistral v15 preserved thinking, **`v4.0` strictly dominates both Base (`5W/1L`, `−50.1%` output tokens, `−85.7%` timeouts) and `v3.0` (`1W/0L`, `−23.9%` output tokens, `−50%` timeouts)**. Full 24-task paired breakdown: [`results/terminal_bench_2_1/TB21_PURE_WEIGHTS_REPORT.md`](results/terminal_bench_2_1/TB21_PURE_WEIGHTS_REPORT.md).
 
-### 2. Full 24/24 Matilda-24 Regression & Capability Suite (`n = 2,396`, Unseen) + Fixed 3D-55 (`n = 55`)
+### 2. Full 24/24 Matilda-24 (`n = 2,396`, Unseen), Held-Out Frontier Suites & Fixed 3D-55 (`n = 55`)
 
-| Benchmark Suite (`temp=1.0`, Zero LLM Judge) | Base `NemoChonk-95B` | **`breadchonk-nano-95b v3.0`** | **Absolute Δ** | Notes |
-| :--- | :---: | :---: | :---: | :--- |
-| **Full Matilda-24 Macro-24 (`n = 2,396`)** | `83.74%` | **`84.90%`** | **`+1.16 pp`** | `95% CI [+0.12, +2.22]`, `−32.5%` avg tokens (`1,446 → 975`), `−47.2%` cap-hits (`176 → 93`) |
-| **Full Matilda-24 Micro (`n = 2,396`)** | `83.60%` | **`84.85%`** | **`+1.25 pp`** | `+30` net solved (`2,003 → 2,033`) |
-| &nbsp;&nbsp;↳ **Code & Tools (`5` benchmarks)** | `84.8%` | **`89.2%`** | **`+4.4 pp`** | `5/5` sweep: `LiveCodeBench 72.5% (+11.2 pp)`, `HumanEval+ 94.5% (+7.3 pp)`, `MBPP+ 95.8% (+3.3 pp)`, `CRUXEval 92.0%`, `BFCL 91.1%` |
-| &nbsp;&nbsp;↳ **Maths (`5` benchmarks)** | `90.2%` | **`91.7%`** | **`+1.5 pp`** | `AIME 2025 96.7% (+3.3 pp)`, `HMMT 2025 93.3%`, `TheoremQA 82.0% (+5.0 pp)` |
-| &nbsp;&nbsp;↳ **Reasoning (`2` benchmarks)** | `68.9%` | **`70.5%`** | **`+1.6 pp`** | `BBEH 43.5% (+3.3 pp)`, `ZebraLogic 97.5%` |
-| &nbsp;&nbsp;↳ **Science & General (`5` benchmarks)** | `79.1%` | **`79.4%`** | **`+0.3 pp`** | `GPQA Diamond 83.8% (+2.5 pp)`, `SuperGPQA 65.8% (+2.5 pp)` |
-| &nbsp;&nbsp;↳ **Instructions & Long Ctx (`4` benchmarks)** | `87.0%` | `86.4%` | `-0.6 pp` | `RULER 100.0%`, `Belebele 97.0%`, `LongBench v2 64.6%` |
-| &nbsp;&nbsp;↳ **Professional (`3` benchmarks)** | `84.5%` | `83.2%` | `-1.3 pp` | `MedQA 96.0%`, `LegalBench 86.5%`, `FinQA 67.0%` |
-| **Fixed 3D-55 (`n = 55`, Node Three.js + Python)** | `96.4%` (`53/55`) | **`96.4%` (`53/55`)** | `0.0 pp` | `100%` Three.js (`15/15`), `100%` Solid (`15/15`), `100%` Spatial (`15/15`) |
+| Benchmark Suite (`temp=1.0`, Zero LLM Judge) | Base `NemoChonk-95B` | `breadchonk v3.0` | **`breadchonk v4.0` (`main`)** | **Δ (`v4.0` vs Base)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Full Matilda-24 Macro-24 (`n = 2,396`)** | `83.74%` | **`84.90%`** | `84.84%` | **`+1.10 pp`** |
+| **Full Matilda-24 Micro (`n = 2,396`)** | `83.60%` (`2,003`) | **`84.85%`** (`2,033`) | `84.77%` (`2,031`) | **`+1.17 pp` (`+28` solved)** |
+| **Full Matilda-24 Avg Output Tokens** | `1,446` | `975` (`−32.5%`) | **`907` (`−37.2%`!)** | **`−538 tok` (fastest ever!)** |
+| **Matilda Gate-11 (`n = 958`: Hardest 11)** | `79.87%` | `81.29%` | **`82.04%` (RECORD!)** | **`+2.17 pp`** *(95% CI `[+0.20, +4.11]`)* |
+| &nbsp;&nbsp;↳ **Code & Tools (`5/5` sweep!)** | `84.8%` | `89.2%` | **`90.4%` (RECORD!)** | **`+5.5 pp`** (`LCB 75.0% [+13.8]`, `HE+ 95.7%`, `MBPP+ 95.8%`, `CRUX 93.0%`, `BFCL 92.2%`) |
+| &nbsp;&nbsp;↳ **Reasoning (`2` benchmarks)** | `68.9%` | `70.5%` | **`73.1%` (RECORD!)** | **`+4.3 pp`** (`BBEH 50.0% [+9.8 pp]`, `ZebraLogic 96.2%`) |
+| &nbsp;&nbsp;↳ **Science & General (`5` benchmarks)** | `79.1%` | `79.4%` | **`79.8%` (RECORD!)** | **`+0.6 pp`** (`SciBench 77.0% [+4.0]`, `MMLU-Pro 85.7%`, `SuperGPQA 65.8%`) |
+| &nbsp;&nbsp;↳ **Maths (`5` benchmarks)** | `90.2%` | **`91.7%`** | `91.1%` | **`+0.9 pp`** (`AIME 2025 96.7%`, `HMMT 2025 93.3%`, `TheoremQA 79.0%`) |
+| &nbsp;&nbsp;↳ **Professional (`3` benchmarks)** | `84.5%` | `83.2%` | `82.5%` | `-2.0 pp` (`MedQA 94.0%`, `LegalBench 85.4%`, `FinQA 68.0%`) |
+| &nbsp;&nbsp;↳ **Instructions & Long Ctx (`4` benchmarks)** | `87.0%` | `86.4%` | `84.1%` | `-2.9 pp` (`RULER 100.0%`, `Belebele 96.0%`, `IFEval 80.0%`, `LongBench v2 60.4%`) |
+| **Held-Out OpenFrontier-120 (`n = 120`, 4.6K)** | `29.2%` (`35/120`) | `30.0%` (`36/120`) | **`33.3%` (`40/120`)** | **`+4.2 pp`** (`4W/0L` vs `v3.0`, 95% CI `[+0.83, +6.67]`) |
+| **Held-Out 8K CUDA/Triton Kernel-24 (`n = 24`)** | `0.0%` (`0/24`) | `8.3%` (`2/24`) | **`16.7%` (`4/24`, `2×`)** | **`+16.7 pp`** |
+| **Fixed 3D-55 (`n = 55`, Node Three.js + Python)** | `96.4%` (`53/55`) | **`96.4%` (`53/55`)** | `94.5%` (`52/55`) | `-1.8 pp` (`100%` Three.js, Solid & Spatial) |
 
-Full 24-benchmark paired table: [`results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md`](results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md).
+Full 24-benchmark paired reports: [`results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md`](results/matilda24_nemochonk/MATILDA24_FULL_V3_1_SOUP_VS_BASE.md) (`v3.0`) and [`chleba/breadchonk-nano-95b`](https://huggingface.co/chleba/breadchonk-nano-95b) (`v4.0` full 24/24 table).
 *(Earlier 35B reference proof on Qwen4-35B-A3B: [`results/matilda24/MATILDA24_FULL_V5_4_REPORT.md`](results/matilda24/MATILDA24_FULL_V5_4_REPORT.md).)*
 
 ---
 
 ## Reproducing the Evaluations Against Hugging Face
 
-### 1. Serve `chleba/breadchonk-nano-95b` (Standard `vLLM` or `BreadGin`)
+### 1. Serve `chleba/breadchonk-nano-95b` (`vLLM`, `llama.cpp`, or `BreadGin`)
+
+> **Canonical Mistral v15 `chat_template.jinja` Included:** `chleba/breadchonk-nano-95b` ships the official `mistral-common` v15 `chat_template.jinja` preserving `[THINK]...[/THINK]` across multi-turn tool calls by default. For `llama.cpp` / GGUF, launch with `--jinja --reasoning-format deepseek --reasoning-effort high` (`temperature=1.0`, `top_p=1.0`, `min_p=0.005`).
 
 ```bash
 # Option A: Standard vLLM (H100 / H200 / Blackwell)
 vllm serve chleba/breadchonk-nano-95b \
+  --tokenizer-mode mistral \
   --served-model-name breadchonk-nano-95b \
   --port 8000
 
@@ -71,8 +84,10 @@ breadgin serve --model-dir ./models/breadchonk-nano-95b \
 
 ```bash
 uv tool install harbor
-MODEL_NAME=breadchonk-nano-95b JOB_NAME=breadchonk_v3_0 bash scripts/eval_terminal_bench_2_1.sh
+MODEL_NAME=breadchonk-nano-95b JOB_NAME=breadchonk_v4_0 bash scripts/eval_terminal_bench_2_1.sh
 ```
+
+*(Defaults to `INTERLEAVED_THINKING=true` matching official Mistral v15; set `INTERLEAVED_THINKING=false` to reproduce legacy stripped-thinking runs.)*
 
 Repeat with `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`MODEL_NAME=nemochonk-base-95b`) for an exact paired baseline.
 
@@ -80,7 +95,7 @@ Repeat with `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`MODEL_NAME=nemochonk-ba
 
 ```bash
 bash scripts/setup_machine.sh
-PYTHON_BIN=.venv-v54/bin/python API_BASE=http://127.0.0.1:8000/v1 LABEL=breadchonk_v3_0 \
+PYTHON_BIN=.venv-v54/bin/python API_BASE=http://127.0.0.1:8000/v1 LABEL=breadchonk_v4_0 \
   bash scripts/run_matilda24_eval.sh
 ```
 

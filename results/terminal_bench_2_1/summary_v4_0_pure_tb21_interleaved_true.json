@@ -1,0 +1,231 @@
+{
+  "job": "v4_0_pure_tb21_interleaved_true",
+  "model": "breadchonk-nano-95b v4.0 (pure weights, jepa_mode=off, interleaved_thinking=true)",
+  "interleaved_thinking": true,
+  "passed": 21,
+  "total": 24,
+  "pass_rate": 87.5,
+  "timeouts": 1,
+  "fails": 2,
+  "total_out_tokens": 184345,
+  "total_in_tokens": 2593420,
+  "elapsed_sec": 2003,
+  "tasks": {
+    "terminal-bench/adaptive-rejection-sampler": {
+      "task": "terminal-bench/adaptive-rejection-sampler",
+      "passed": false,
+      "reward": 0.0,
+      "status": "TIMEOUT",
+      "out_tok": 1621,
+      "in_tok": 53895,
+      "exc": "AgentTimeoutError"
+    },
+    "terminal-bench/break-filter-js-from-html": {
+      "task": "terminal-bench/break-filter-js-from-html",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 3656,
+      "in_tok": 45204,
+      "exc": null
+    },
+    "terminal-bench/build-pmars": {
+      "task": "terminal-bench/build-pmars",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 7343,
+      "in_tok": 159928,
+      "exc": null
+    },
+    "terminal-bench/chess-best-move": {
+      "task": "terminal-bench/chess-best-move",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 15275,
+      "in_tok": 378982,
+      "exc": null
+    },
+    "terminal-bench/code-from-image": {
+      "task": "terminal-bench/code-from-image",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 3379,
+      "in_tok": 57266,
+      "exc": null
+    },
+    "terminal-bench/configure-git-webserver": {
+      "task": "terminal-bench/configure-git-webserver",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 7257,
+      "in_tok": 93782,
+      "exc": null
+    },
+    "terminal-bench/constraints-scheduling": {
+      "task": "terminal-bench/constraints-scheduling",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 2991,
+      "in_tok": 16349,
+      "exc": null
+    },
+    "terminal-bench/count-dataset-tokens": {
+      "task": "terminal-bench/count-dataset-tokens",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 13317,
+      "in_tok": 116019,
+      "exc": null
+    },
+    "terminal-bench/db-wal-recovery": {
+      "task": "terminal-bench/db-wal-recovery",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 2922,
+      "in_tok": 20764,
+      "exc": null
+    },
+    "terminal-bench/git-multibranch": {
+      "task": "terminal-bench/git-multibranch",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 12918,
+      "in_tok": 173274,
+      "exc": null
+    },
+    "terminal-bench/large-scale-text-editing": {
+      "task": "terminal-bench/large-scale-text-editing",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 9250,
+      "in_tok": 175627,
+      "exc": null
+    },
+    "terminal-bench/log-summary-date-ranges": {
+      "task": "terminal-bench/log-summary-date-ranges",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 2478,
+      "in_tok": 24189,
+      "exc": null
+    },
+    "terminal-bench/merge-diff-arc-agi-task": {
+      "task": "terminal-bench/merge-diff-arc-agi-task",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 5350,
+      "in_tok": 76099,
+      "exc": null
+    },
+    "terminal-bench/model-extraction-relu-logits": {
+      "task": "terminal-bench/model-extraction-relu-logits",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 16039,
+      "in_tok": 186876,
+      "exc": null
+    },
+    "terminal-bench/multi-source-data-merger": {
+      "task": "terminal-bench/multi-source-data-merger",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 4030,
+      "in_tok": 16003,
+      "exc": null
+    },
+    "terminal-bench/nginx-request-logging": {
+      "task": "terminal-bench/nginx-request-logging",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 3184,
+      "in_tok": 15137,
+      "exc": null
+    },
+    "terminal-bench/overfull-hbox": {
+      "task": "terminal-bench/overfull-hbox",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 14336,
+      "in_tok": 204067,
+      "exc": null
+    },
+    "terminal-bench/password-recovery": {
+      "task": "terminal-bench/password-recovery",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 4954,
+      "in_tok": 53984,
+      "exc": null
+    },
+    "terminal-bench/pytorch-model-cli": {
+      "task": "terminal-bench/pytorch-model-cli",
+      "passed": false,
+      "reward": 0.0,
+      "status": "FAIL",
+      "out_tok": 7857,
+      "in_tok": 135090,
+      "exc": null
+    },
+    "terminal-bench/pytorch-model-recovery": {
+      "task": "terminal-bench/pytorch-model-recovery",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 13533,
+      "in_tok": 186458,
+      "exc": null
+    },
+    "terminal-bench/query-optimize": {
+      "task": "terminal-bench/query-optimize",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 12185,
+      "in_tok": 215768,
+      "exc": null
+    },
+    "terminal-bench/sparql-university": {
+      "task": "terminal-bench/sparql-university",
+      "passed": false,
+      "reward": 0.0,
+      "status": "FAIL",
+      "out_tok": 6149,
+      "in_tok": 37089,
+      "exc": null
+    },
+    "terminal-bench/sqlite-db-truncate": {
+      "task": "terminal-bench/sqlite-db-truncate",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 4171,
+      "in_tok": 17316,
+      "exc": null
+    },
+    "terminal-bench/tune-mjcf": {
+      "task": "terminal-bench/tune-mjcf",
+      "passed": true,
+      "reward": 1.0,
+      "status": "PASS",
+      "out_tok": 10150,
+      "in_tok": 134254,
+      "exc": null
+    }
+  }
+}
